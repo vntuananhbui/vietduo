@@ -108,7 +108,7 @@ export const DEFAULT_MAX_PENDING_RUNS = 3;
 export const MAX_PENDING_RUNS_LIMIT = 50;
 const maxPendingRunsSchema = z.number().int().min(1).max(MAX_PENDING_RUNS_LIMIT);
 
-const runOnSchema = z.enum(["duo", "cloud"]);
+const runOnSchema = z.enum(["vietduo", "cloud"]);
 const deliverySchema = z.enum(["run", "post"]);
 const eventTypesSchema = z.array(z.string()).max(20).optional();
 export const PAYLOAD_FILTER_MAX_FIELDS = 10;
@@ -266,10 +266,10 @@ function cleanInput(input: WebhookTriggerInput): CleanWebhookInput {
   const name = input.name.trim().slice(0, 80);
   const prompt = input.prompt.trim().slice(0, 20_000);
   const botId = input.botId.trim();
-  const runOn = input.runOn ?? "duo";
+  const runOn = input.runOn ?? "vietduo";
   if (!name) fail(400, "Give the webhook a name");
   if (!botId) fail(400, "Choose a DUO");
-  if (runOn !== "duo" && runOn !== "cloud") fail(400, "Choose where this webhook runs");
+  if (runOn !== "vietduo" && runOn !== "cloud") fail(400, "Choose where this webhook runs");
   const eventTypes = Array.from(new Set(
     (input.eventTypes ?? [])
       .map((value) => value.trim().slice(0, 200))

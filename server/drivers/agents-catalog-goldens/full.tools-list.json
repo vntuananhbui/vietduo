@@ -2233,7 +2233,7 @@
           "run_on": {
             "type": "string",
             "enum": [
-              "duo",
+              "vietduo",
               "box"
             ],
             "description": "Omit normally: duo (default) = the bot's configured computer, INCLUDING a self-hosted VPS; box = its cloud computer."

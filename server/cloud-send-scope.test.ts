@@ -26,11 +26,11 @@ describe("a move of some bots", () => {
   });
 
   it("takes a room only when every bot in it goes, the helper every place has aside", () => {
-    const helper = (id: string) => (id === "duo" ? { defaultBot: { v: 1 } } : {});
+    const helper = (id: string) => (id === "vietduo" ? { defaultBot: { v: 1 } } : {});
     expect(roomGoes({ memberIds: ["a", "b"] }, new Set(["a", "b"]), helper)).toBe(true);
-    expect(roomGoes({ memberIds: ["a", "duo"] }, new Set(["a"]), helper)).toBe(true);
+    expect(roomGoes({ memberIds: ["a", "vietduo"] }, new Set(["a"]), helper)).toBe(true);
     expect(roomGoes({ memberIds: ["a", "b"] }, new Set(["a"]), helper), "b stays, and works in it here").toBe(false);
-    expect(roomGoes({ memberIds: ["duo"] }, new Set(["a"]), helper), "none of its bots go").toBe(false);
+    expect(roomGoes({ memberIds: ["vietduo"] }, new Set(["a"]), helper), "none of its bots go").toBe(false);
   });
 
   it("names any number of bots once, and an answer that names no known choice is never read as all of them", async () => {

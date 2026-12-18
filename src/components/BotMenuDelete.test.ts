@@ -5,7 +5,7 @@ import { allThreadRows, closedThreadRows, deleteAllThreads, deleteAllThreadsCopy
 vi.mock("@/state/store", async (original) => ({ ...await original<typeof import("@/state/store")>(), api: vi.fn() }));
 
 const bot: Bot = {
-  id: "duo", threadId: "open", name: "Duo", title: "", description: "", notifications: true,
+  id: "vietduo", threadId: "open", name: "Duo", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "fake", model: "test" },
   tasks: [
     { threadId: "open", title: "Open chat", createdAt: 3 },
@@ -34,7 +34,7 @@ describe("delete all threads", () => {
 
   it("sends every thread, running ones too, and says plainly which were kept", async () => {
     const post = vi.mocked(api);
-    post.mockResolvedValueOnce({ deleted: ["pinned", "run"], refused: [{ threadId: "open", reason: "busy" }], bot: { id: "duo" } });
+    post.mockResolvedValueOnce({ deleted: ["pinned", "run"], refused: [{ threadId: "open", reason: "busy" }], bot: { id: "vietduo" } });
     const dispatch = vi.fn();
 
     await deleteAllThreads({ ...bot, busy: true, activity: "working" }, dispatch);
@@ -74,7 +74,7 @@ describe("delete closed threads", () => {
 
   it("sends only the closed threads", async () => {
     const post = vi.mocked(api);
-    post.mockResolvedValueOnce({ deleted: ["done", "done-run", "old"], refused: [], bot: { id: "duo" } });
+    post.mockResolvedValueOnce({ deleted: ["done", "done-run", "old"], refused: [], bot: { id: "vietduo" } });
     const dispatch = vi.fn();
 
     await deleteAllThreads(closedBot, dispatch, "closed");
@@ -95,7 +95,7 @@ describe("delete closed threads", () => {
 
   it("says how many were kept because they were reopened or pinned meanwhile", async () => {
     const post = vi.mocked(api);
-    post.mockResolvedValueOnce({ deleted: ["old"], refused: [{ threadId: "done", reason: "not-closed" }], bot: { id: "duo" } });
+    post.mockResolvedValueOnce({ deleted: ["old"], refused: [{ threadId: "done", reason: "not-closed" }], bot: { id: "vietduo" } });
     const dispatch = vi.fn();
 
     await deleteAllThreads(closedBot, dispatch, "closed");

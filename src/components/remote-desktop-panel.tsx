@@ -401,7 +401,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
         <RoutineEditor
           bots={[bot]}
           lockedBotId={bot.id}
-          defaultRunOn={cloudRoutineReady ? "cloud" : "duo"}
+          defaultRunOn={cloudRoutineReady ? "cloud" : "vietduo"}
           onClose={() => setCreatingRoutine(false)}
         />
       )}

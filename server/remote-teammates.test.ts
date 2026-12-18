@@ -55,7 +55,7 @@ describe("remoteAddress", () => {
     // A blob: URL's origin is the https one inside it.
     expect(() => remoteAddress("blob:https://duo.example.com/x", "b1")).toThrow(/must start with https/);
     expect(() => remoteAddress("https://me:pw@duo.example.com", "b1")).toThrow(/without a sign-in/);
-    expect(() => remoteAddress("duo", "b1")).toThrow(/not a server address/);
+    expect(() => remoteAddress("vietduo", "b1")).toThrow(/not a server address/);
   });
 
   it("refuses link-local and cloud metadata hosts, and an address too long to keep", () => {

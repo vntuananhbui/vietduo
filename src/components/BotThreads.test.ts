@@ -15,7 +15,7 @@ vi.mock("@/lib/interface-mode", async (original) => ({
 }));
 
 const bot: Bot = {
-  id: "duo", threadId: "idle", name: "Duo", title: "", description: "", notifications: true,
+  id: "vietduo", threadId: "idle", name: "Duo", title: "", description: "", notifications: true,
   color: "green", unread: true, busy: true, activity: "working", messages: [],
   modelSelection: { instanceId: "fake", model: "test" },
   tasks: [

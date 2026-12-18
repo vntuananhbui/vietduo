@@ -127,8 +127,8 @@ describe("plans", () => {
     expect(steps.find((step) => step.kind === "append-once")).toEqual({ kind: "append-once", path: "/etc/caddy/Caddyfile", line: "import /etc/caddy/vietduo.d/*.caddy" });
     expect(argvOf(steps)).toEqual(["systemctl daemon-reload", "systemctl enable --now vietduo-fence.service", "systemctl reload caddy"]);
     expect(() => initPlan({ domain: "not a domain", node: "n", script: "s", layout })).toThrow("domain name");
-    const withAgent = initPlan({ domain: "agentada.cc", node: "/usr/bin/node", script: "/usr/lib/node_modules/vietduo/cli.js", operator: "duo", layout });
-    expect(withAgent.registry.operator).toBe("duo");
+    const withAgent = initPlan({ domain: "agentada.cc", node: "/usr/bin/node", script: "/usr/lib/node_modules/vietduo/cli.js", operator: "vietduo", layout });
+    expect(withAgent.registry.operator).toBe("vietduo");
     const agent = withAgent.steps.find((step) => step.kind === "write" && step.path === "/etc/systemd/system/vietduo-fleet.service");
     expect(agent).toMatchObject({ content: expect.stringContaining("fleet agent --socket /run/vietduo/fleet.sock --group duo") });
     expect(agent).toMatchObject({ content: expect.stringContaining("RuntimeDirectory=vietduo") });

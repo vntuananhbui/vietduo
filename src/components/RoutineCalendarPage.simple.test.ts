@@ -60,14 +60,14 @@ const room: Group = {
 };
 const routine: Routine = {
   id: "brief", name: "Morning brief", prompt: "Summarise my inbox and calendar.", target: "bot", botId: bot.id,
-  runOn: "duo", enabled: true, schedule: { type: "daily", time: "06:30", weekdays: [0, 1, 2, 3, 4, 5, 6] },
+  runOn: "vietduo", enabled: true, schedule: { type: "daily", time: "06:30", weekdays: [0, 1, 2, 3, 4, 5, 6] },
   durationMinutes: 30, nextRunAt: Date.now() + 3_600_000, createdAt: 0, updatedAt: 0, resultsThreadId: "brief-thread",
 };
 const cronRoutine: Routine = {
   ...routine, id: "cron", name: "Office hours check", schedule: { type: "cron", expression: "*/20 9-17 * * 1-5", timeZone: "UTC" },
 };
 const runAt = (day: number, status: RoutineRun["status"]): RoutineRun => ({
-  id: `run-${day}`, routineId: routine.id, routineName: routine.name, target: "bot", botId: bot.id, runOn: "duo",
+  id: `run-${day}`, routineId: routine.id, routineName: routine.name, target: "bot", botId: bot.id, runOn: "vietduo",
   scheduledFor: day * 86_400_000, createdAt: day * 86_400_000, startedAt: day * 86_400_000,
   finishedAt: day * 86_400_000 + 95_000, status, manual: false,
 });
@@ -358,7 +358,7 @@ describe("routine editor", () => {
 
   it("prefills and saves a scheduled room message without a one-on-one destination", async () => {
     fixture.state = { ...fixture.state!, bots: [bot, other], groups: [room] };
-    const saved = { ...routine, target: "room-message" as const, groupId: room.id, runOn: "duo" as const };
+    const saved = { ...routine, target: "room-message" as const, groupId: room.id, runOn: "vietduo" as const };
     fixture.api.mockResolvedValueOnce({ routine: saved });
     const onClose = vi.fn(), onSavedRoutine = vi.fn();
     const props = {
@@ -380,14 +380,14 @@ describe("routine editor", () => {
     expect([path, init.method]).toEqual(["/api/routines", "POST"]);
     expect(JSON.parse(init.body)).toMatchObject({
       name: "Daily standup", target: "room-message", groupId: room.id, botId: bot.id,
-      runOn: "duo", prompt: "@everyone Share today's plan", attachments: [], continuity: false,
+      runOn: "vietduo", prompt: "@everyone Share today's plan", attachments: [], continuity: false,
     });
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("saves the composer picks with a new scheduled message, and leaves them out once its words change", async () => {
     fixture.state = { ...fixture.state!, bots: [bot, other], groups: [room] };
-    fixture.api.mockResolvedValue({ routine: { ...routine, target: "room-message", groupId: room.id, runOn: "duo" } });
+    fixture.api.mockResolvedValue({ routine: { ...routine, target: "room-message", groupId: room.id, runOn: "vietduo" } });
     const props = {
       bots: [bot, other], initialBotId: bot.id, initialTarget: "room-message" as const,
       initialGroupId: room.id, initialDescription: "@Other report", initialMentions: [other.id], plain: true, onClose: vi.fn(), onSavedRoutine: vi.fn(),
@@ -412,7 +412,7 @@ describe("routine editor", () => {
 
   it("repairs a scheduled message whose saved owner left the room", async () => {
     fixture.state = { ...fixture.state!, bots: [bot, other], groups: [room] };
-    const stale: Routine = { ...routine, target: "room-message", groupId: room.id, botId: "gone", runOn: "duo" };
+    const stale: Routine = { ...routine, target: "room-message", groupId: room.id, botId: "gone", runOn: "vietduo" };
     fixture.api.mockResolvedValue({ routine: stale });
     const props = { seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [stale.botId], routine: stale }, bots: [bot, other], onClose: vi.fn(), onSavedCall: vi.fn() };
     const save = buttons(capture(() => EventEditor(props))).get("Save")!;

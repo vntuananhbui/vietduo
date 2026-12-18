@@ -14,7 +14,7 @@ const { BotThreadList, botRowProps } = await import("./Sidebar");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const bot: Bot = {
-  id: "duo", threadId: "loose", name: "Duo", title: "", description: "", notifications: true,
+  id: "vietduo", threadId: "loose", name: "Duo", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "fake", model: "test" },
   projects: [{ id: "folder", name: "Taxes" }, { id: "other", name: "Trips" }],
   tasks: [

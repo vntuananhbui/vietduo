@@ -430,8 +430,8 @@ it("gives the edge only its routing name and the server the contract, never a ga
   expect(edge.VIETDUO_CLOUD_PUBLIC_HOST).toBe(cloudHomeHost(config));
   expect(JSON.stringify(edge)).not.toContain(token);
   expect(JSON.stringify(edge)).not.toContain(secret);
-  expect(passwdIds("root:x:0:0::/root:/bin/sh\nduo:x:1001:1002::/data:/bin/bash\n", "duo")).toEqual({ uid: 1001, gid: 1002 });
-  expect(passwdIds("root:x:0:0::/root:/bin/sh\n", "duo")).toBeNull();
+  expect(passwdIds("root:x:0:0::/root:/bin/sh\nduo:x:1001:1002::/data:/bin/bash\n", "vietduo")).toEqual({ uid: 1001, gid: 1002 });
+  expect(passwdIds("root:x:0:0::/root:/bin/sh\n", "vietduo")).toBeNull();
 });
 
 // The fallback CA's address is written into the edge's config, so nothing but a plain address may reach it.
@@ -646,7 +646,7 @@ it("ships an edge and a Fly template that keep the server private", () => {
 it("the Cloud launcher starts the server again when it asks to after a restore or after a crash (with a pause), and only a few times in a row", () => {
   const launcher = readFileSync(join(import.meta.dirname, "cloud-home-start.ts"), "utf8");
   expect(launcher).toContain("const policy = restartPolicy();");
-  // The volume is prepared (and the previous machine's lease cleared) through one helper, as `duo`, before any child starts.
+  // The volume is prepared (and the previous machine's lease cleared) through one helper, as `vietduo`, before any child starts.
   expect(launcher).toContain("const prepare = () => prepareCloudHomeData(home, cloudHomeDataDir(env, home), config.machineId);");
   expect(launcher.indexOf("prepared = prepare();")).toBeLessThan(launcher.indexOf("\n  runServer();"));
   expect(launcher).toContain("if (!policy.again(code, stopping, signal)) return false;");

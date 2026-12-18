@@ -105,8 +105,8 @@ export function sanitizeInput(input: RoutineInput, after: number, kept?: Routine
   // Security: a room goal is a team's, so only a bot routine may opt in to borrowing one person's computer.
   const useLentComputer = input.useLentComputer === true && target === "bot";
   const groupId = typeof input.groupId === "string" ? input.groupId.trim() : "";
-  const runOn = input.runOn ?? "duo";
-  if (runOn !== "duo" && runOn !== "cloud") throw new Error("Choose where this routine runs");
+  const runOn = input.runOn ?? "vietduo";
+  if (runOn !== "vietduo" && runOn !== "cloud") throw new Error("Choose where this routine runs");
   const attachments = cleanAttachments(input.attachments);
   const timeoutMinutes = cleanTimeoutMinutes(input.timeoutMinutes);
   if (roomTarget && runOn === "cloud") {
@@ -147,7 +147,7 @@ export function sanitizeInput(input: RoutineInput, after: number, kept?: Routine
   if (script && (target !== "bot" || checks || schedule.type === "limit_reset")) throw userErrorThrown("serverError.routine.script");
   if (input.access != null && input.access !== "read-and-draft") throw userErrorThrown("serverError.routine.access");
   if (input.deliver != null && (input.deliver !== "brief" || target !== "bot")) throw userErrorThrown("serverError.routine.deliver");
-  if (input.computer != null && !routineComputer(input.computer, { target: "bot", runOn: "duo" })) throw new Error("Choose a computer for this routine");
+  if (input.computer != null && !routineComputer(input.computer, { target: "bot", runOn: "vietduo" })) throw new Error("Choose a computer for this routine");
   const computer = routineComputer(input.computer, { target, runOn });
   const botIds = cleanRoutineBots(botId, input.botIds);
   const mentions = target === "room-message" ? parseMentionPicks(input.mentions) : undefined;

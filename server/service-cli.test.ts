@@ -25,7 +25,7 @@ describe("vietduo service", () => {
   });
 
   it("writes the unit next to the data and prints how to install it; under npx, runs a copy kept beside the data", () => {
-    const code = runServiceCommand({ action: "install", dataDir: dir, port: 8799, domain: "duo.example.com", script: "/usr/lib/node_modules/vietduo/cli.js", node: "/usr/bin/node", platform: "linux", home: "/home/duo", user: "duo" }, io);
+    const code = runServiceCommand({ action: "install", dataDir: dir, port: 8799, domain: "duo.example.com", script: "/usr/lib/node_modules/vietduo/cli.js", node: "/usr/bin/node", platform: "linux", home: "/home/duo", user: "vietduo" }, io);
     expect(code).toBe(0);
     const unit = readFileSync(join(dir, "vietduo.service"), "utf8");
     expect(unit).toContain("--domain duo.example.com");
@@ -34,7 +34,7 @@ describe("vietduo service", () => {
     expect(out.join("\n")).toContain("no setcap is needed");
 
     out.length = 0;
-    const npx = { action: "install" as const, dataDir: join(dir, "x"), port: 8799, publicUrl: "https://duo.example.com", script: "/home/duo/.npm/_npx/deadbeef/node_modules/vietduo/dist-server/vietduo.js", node: "/usr/bin/node", platform: "linux" as const, home: "/home/duo", user: "duo" };
+    const npx = { action: "install" as const, dataDir: join(dir, "x"), port: 8799, publicUrl: "https://duo.example.com", script: "/home/duo/.npm/_npx/deadbeef/node_modules/vietduo/dist-server/vietduo.js", node: "/usr/bin/node", platform: "linux" as const, home: "/home/duo", user: "vietduo" };
     const installs: string[] = [];
     expect(runServiceCommand({ ...npx, installCopy: (prefix) => { installs.push(prefix); return false; } }, io)).toBe(1);
     expect(err.join("\n")).toContain(`npm install --prefix ${join(dir, "x", "app", "latest")} vietduo@latest`);

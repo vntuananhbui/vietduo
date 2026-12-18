@@ -33,9 +33,9 @@ it.each(["complete", "cancel"] as const)("runs a scheduled room message through 
     const prompt = "@everyone Share today's plan";
     const { routine } = await api("POST", "/api/routines", {
       name: "Daily standup", prompt, target: "room-message", groupId: room.id, botId: first.id,
-      runOn: "duo", schedule: { type: "once", at: Date.now() + (outcome === "complete" ? 2_000 : 60_000) },
+      runOn: "vietduo", schedule: { type: "once", at: Date.now() + (outcome === "complete" ? 2_000 : 60_000) },
     }, 201);
-    expect(routine).toMatchObject({ target: "room-message", groupId: room.id, runOn: "duo" });
+    expect(routine).toMatchObject({ target: "room-message", groupId: room.id, runOn: "vietduo" });
     if (outcome === "complete") await expect.poll(async () => (await api("GET", "/api/routines")).runs.some((candidate: any) => candidate.routineId === routine.id), { timeout: 20_000 }).toBe(true);
     const run = outcome === "cancel" ? (await api("POST", `/api/routines/${routine.id}/run`, undefined, 201)).run : (await api("GET", "/api/routines")).runs.find((candidate: any) => candidate.routineId === routine.id);
     expect(run.triggerSource).toBe(outcome === "complete" ? "schedule" : "manual");
@@ -101,7 +101,7 @@ it("addresses the bot picked from the @ list when room members share a name", as
     }));
     const { routine } = await api("POST", "/api/routines", {
       name: "Twin standup", prompt: "@Twin fixture report", target: "room-message", groupId: room.id, botId: first.id,
-      mentions: [second.id], runOn: "duo", schedule: { type: "once", at: Date.now() + 60_000 },
+      mentions: [second.id], runOn: "vietduo", schedule: { type: "once", at: Date.now() + 60_000 },
     }, 201);
     expect(routine.mentions).toEqual([second.id]);
     const { run } = await api("POST", `/api/routines/${routine.id}/run`, undefined, 201);
@@ -143,7 +143,7 @@ it("fails the receipt when every selected responder stays busy", async () => {
     await expect.poll(() => existsSync(busyReady), { timeout: 20_000 }).toBe(true);
     const { routine } = await api("POST", "/api/routines", {
       name: "Busy standup", prompt: "@Busy fixture report", target: "room-message", groupId: scheduledRoom.id, botId: bot.id,
-      runOn: "duo", schedule: { type: "once", at: Date.now() + 60_000 },
+      runOn: "vietduo", schedule: { type: "once", at: Date.now() + 60_000 },
     }, 201);
     const { run } = await api("POST", `/api/routines/${routine.id}/run`, undefined, 201);
     const readRun = async () => (await api("GET", "/api/routines")).runs.find((candidate: any) => candidate.id === run.id);

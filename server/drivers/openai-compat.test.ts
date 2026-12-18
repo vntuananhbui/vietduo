@@ -1605,7 +1605,7 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
             enabled: true,
             headers: [
               { name: "X-Duo-Thread-ID", value: "{threadId}", required: false },
-              { name: "X-Gateway-Client", value: "duo", required: true },
+              { name: "X-Gateway-Client", value: "vietduo", required: true },
             ],
           },
         }),
@@ -1613,7 +1613,7 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
       });
       await expect(optInst.generateText!("summarize")).resolves.toBe("non-stream ok");
       const nonStreamReq = seenRequests.at(-1)!;
-      expect(nonStreamReq.headers["x-gateway-client"]).toBe("duo");
+      expect(nonStreamReq.headers["x-gateway-client"]).toBe("vietduo");
       expect(nonStreamReq.headers["x-duo-thread-id"]).toBeUndefined();
       expect(nonStreamReq.redirect).toBe("error");
       await optInst.dispose();

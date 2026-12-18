@@ -195,7 +195,7 @@ RUN echo "engines: ${CLOUD_HOME_ENGINES:-none} ${ENGINES_CACHE_TAG}" \
   && rm -rf /tmp/vd-build-home /tmp/node-compile-cache
 COPY deploy/fly/Caddyfile deploy/fly/Caddyfile.tls deploy/fly/Caddyfile.tunnel deploy/fly/edge-routes.caddy /app/cloud/
 # The root supervisor runs /app's code and hands the server its secrets, so
-# no file there may be one `duo` can change: unlike the server image's, these
+# no file there may be one `vietduo` can change: unlike the server image's, these
 # copies stay root's. Only the /data volume is duo's; the launcher refuses to
 # start otherwise (codeTrustProblem), and this check refuses to build.
 # DuckDB and resvg change on a version bump, not per commit: beneath the app files.
@@ -222,9 +222,9 @@ EXPOSE 8080
 # Fly uses the checks in fly.toml; this one serves a plain `docker run`.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
   CMD curl -sf http://127.0.0.1:8080/api/health | grep -q vietduo || exit 1
-# Starts as root: hands a fresh volume to `duo`, runs the server and the edge
-# as `duo`, and hands the server its secrets over a pipe, never an
-# environment `duo` could read (server/cloud-home-start.ts). It runs only
+# Starts as root: hands a fresh volume to `vietduo`, runs the server and the edge
+# as `vietduo`, and hands the server its secrets over a pipe, never an
+# environment `vietduo` could read (server/cloud-home-start.ts). It runs only
 # root's code from the image, never anything on the volume.
 USER root
 # tini is PID 1 where the host gives the container no init, and collects the

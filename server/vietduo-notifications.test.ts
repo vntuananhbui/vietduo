@@ -9,7 +9,7 @@ import { PASS } from "./routes/table.ts";
 import type { BotRecord } from "./store.ts";
 
 const NOW = 1_000_000_000;
-const DUO = { id: "duo", name: "VietDuo", defaultBot: {} } as BotRecord;
+const DUO = { id: "vietduo", name: "VietDuo", defaultBot: {} } as BotRecord;
 const ALL_KINDS = ["approval", "question", "done", "routine-failed", "routine-deferred", "turn-failed", "incident", "sign-in", "delegation-settled", "mention", "spend", "brief", "wait"] satisfies NotifyKind[];
 const entry = (id: string, kind: string, extra: Partial<NotificationLogEntry> = {}): NotificationLogEntry =>
   ({ id, kind, botId: "pip", botName: "Pip", threadId: `t-${id}`, title: `Title ${id}`, body: `Body ${id}`, at: NOW - 5 * 60_000, read: false, ...extra }) as NotificationLogEntry;
@@ -33,7 +33,7 @@ afterEach(() => readTeamRolesWith(() => null));
 describe("reading unread notifications", () => {
   it("lists only unread ones with a lean, trimmed text, an age and where each opens", () => {
     const { host } = setup([entry("a", "done"), entry("b", "question", { body: "x".repeat(900) }), entry("c", "done", { read: true }), entry("d", "mystery")]);
-    const result = listUnread(host, "duo");
+    const result = listUnread(host, "vietduo");
     expect(result.ok).toBe(true);
     const [json, hint] = (result as { text: string }).text.split("\n");
     const parsed = JSON.parse(json!);
@@ -47,14 +47,14 @@ describe("reading unread notifications", () => {
 
   it("bounds the list and says how many are left out", () => {
     const { host } = setup(Array.from({ length: 55 }, (_, index) => entry(`n${index}`, "done")));
-    const text = (listUnread(host, "duo") as { text: string }).text;
+    const text = (listUnread(host, "vietduo") as { text: string }).text;
     expect(JSON.parse(text.split("\n")[0]!)).toMatchObject({ unread: 55, shown: 40 });
     expect(text).toContain("15 older unread are not shown");
   });
 
   it("classifies every kind the app knows", () => {
     const { host } = setup(ALL_KINDS.map((kind, index) => entry(`k${index}`, kind)));
-    const leans = JSON.parse((listUnread(host, "duo") as { text: string }).text.split("\n")[0]!).notifications.map((n: any) => n.lean);
+    const leans = JSON.parse((listUnread(host, "vietduo") as { text: string }).text.split("\n")[0]!).notifications.map((n: any) => n.lean);
     expect(leans).not.toContain("unrecognised");
   });
 });
@@ -62,7 +62,7 @@ describe("reading unread notifications", () => {
 describe("marking read", () => {
   it("marks finished work and notices, leaves what needs the person, and says both", () => {
     const { host, rows, announceRead } = setup([entry("a", "done"), entry("b", "approval"), entry("c", "delegation-settled", { threadId: "t-a" }), entry("d", "mystery"), entry("e", "turn-failed"), entry("f", "routine-deferred")]);
-    const result = markRead(host, "duo", ["a", "b", "c", "d", "e", "f", "gone", "a"]);
+    const result = markRead(host, "vietduo", ["a", "b", "c", "d", "e", "f", "gone", "a"]);
     expect(rows.map((row) => [row.id, row.read])).toEqual([["a", true], ["b", false], ["c", true], ["d", false], ["e", false], ["f", false]]);
     expect(announceRead).toHaveBeenCalledExactlyOnceWith("t-a", ["a", "c"]);
     const text = (result as { text: string }).text;
@@ -75,14 +75,14 @@ describe("marking read", () => {
 
   it.each(["approval", "question", "sign-in", "incident", "turn-failed", "routine-failed", "routine-deferred", "mention", "spend", "brief"] satisfies NotifyKind[])("never marks a %s", (kind) => {
     const { host, rows, announceRead } = setup([entry("x", kind)]);
-    expect((markRead(host, "duo", ["x"]) as { text: string }).text).toContain("Marked none read.");
+    expect((markRead(host, "vietduo", ["x"]) as { text: string }).text).toContain("Marked none read.");
     expect(rows[0]!.read).toBe(false);
     expect(announceRead).not.toHaveBeenCalled();
   });
 
   it.each([undefined, [], "all", [1], [""], Array.from({ length: 41 }, (_, index) => `n${index}`)])("refuses ids %j and teaches the shape", (ids) => {
     const { host, rows } = setup([entry("a", "done")]);
-    expect(markRead(host, "duo", ids)).toMatchObject({ ok: false, error: expect.stringContaining('{"ids":["…"]}') });
+    expect(markRead(host, "vietduo", ids)).toMatchObject({ ok: false, error: expect.stringContaining('{"ids":["…"]}') });
     expect(rows[0]!.read).toBe(false);
   });
 });
@@ -105,8 +105,8 @@ describe("who may", () => {
 
   it("refuses on any shared workspace, even for a VietDuo with no person", () => {
     const { host, rows } = setup([entry("a", "done")], [DUO], true);
-    expect(listUnread(host, "duo")).toMatchObject({ ok: false, error: expect.stringContaining("read in the app") });
-    expect(markRead(host, "duo", ["a"])).toMatchObject({ ok: false });
+    expect(listUnread(host, "vietduo")).toMatchObject({ ok: false, error: expect.stringContaining("read in the app") });
+    expect(markRead(host, "vietduo", ["a"])).toMatchObject({ ok: false });
     expect(rows[0]!.read).toBe(false);
   });
 
@@ -132,14 +132,14 @@ describe("the internal route", () => {
   }
 
   it("lists and marks for VietDuo, 403 for any other bot, 400 for a bad body, and passes other paths", async () => {
-    expect((await call("duo", "GET", "/api/internal/notifications")).status).toBe(200);
-    const marked = await call("duo", "POST", "/api/internal/notifications/read", { ids: ["a", "b"] });
+    expect((await call("vietduo", "GET", "/api/internal/notifications")).status).toBe(200);
+    const marked = await call("vietduo", "POST", "/api/internal/notifications/read", { ids: ["a", "b"] });
     expect([marked.status, marked.rows.map((row) => row.read)]).toEqual([200, [true, false]]);
-    expect((await call("duo", "POST", "/api/internal/notifications/read", null)).status).toBe(400);
+    expect((await call("vietduo", "POST", "/api/internal/notifications/read", null)).status).toBe(400);
     expect((await call("pip", "GET", "/api/internal/notifications")).status).toBe(403);
     const denied = await call("pip", "POST", "/api/internal/notifications/read", { ids: ["a"] });
     expect([denied.status, denied.rows[0]!.read]).toEqual([403, false]);
-    expect((await call("duo", "DELETE", "/api/internal/notifications")).outcome).toBe(PASS);
-    expect((await call("duo", "POST", "/api/internal/notifications/read-all")).outcome).toBe(PASS);
+    expect((await call("vietduo", "DELETE", "/api/internal/notifications")).outcome).toBe(PASS);
+    expect((await call("vietduo", "POST", "/api/internal/notifications/read-all")).outcome).toBe(PASS);
   });
 });

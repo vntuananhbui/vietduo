@@ -21,13 +21,13 @@ vi.mock("./VietDuoCustomize", () => ({ VietDuoCustomize: () => null }));
 const { VietDuoWelcome } = await import("./VietDuoWelcome");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const duo = (turns: number) => ({ id: "duo", threadId: "t1", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome",
+const duo = (turns: number) => ({ id: "vietduo", threadId: "t1", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome",
   mascotBody: null, avatarUrl: null, unread: false, modelSelection: { instanceId: "claude", model: "sonnet" }, createdAt: 1, defaultBot: {}, messages: [],
   tasks: [{ threadId: "t1", title: "", createdAt: 1, ...(turns ? { usage: { input: 1, output: 1, costUsd: null, turns } } : {}) }] });
 let host: HTMLDivElement, root: Root;
 const showAs = async (viewer: WelcomeViewer) => { await act(async () => { root.render(createElement(VietDuoWelcome, { viewer })); }); };
 const show = () => showAs(LOCAL_VIEWER);
-const opened = () => f.welcoming.mock.calls.some(([id]) => id === "duo");
+const opened = () => f.welcoming.mock.calls.some(([id]) => id === "vietduo");
 beforeEach(() => {
   setLocale("en");
   f.welcoming.mockReset();
@@ -108,7 +108,7 @@ it("Escape keeps the card as seen, so it does not come back and claim every late
   const dialog = document.querySelector<HTMLElement>("[data-vietduo-welcome] [role=dialog]");
   expect(dialog).toBeTruthy();
   await act(async () => { dialog!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
-  expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "duo", patch: { welcomed: true } });
+  expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "vietduo", patch: { welcomed: true } });
   expect(document.querySelector("[data-vietduo-welcome]"), "closed").toBeNull();
 });
 

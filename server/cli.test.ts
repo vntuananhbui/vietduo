@@ -36,8 +36,8 @@ describe("vietduo command line", () => {
     });
     expect(parseArgs(["fleet", "users", "acme", "add", "bob@acme.test", "--chat-only"], {})).toMatchObject({ command: "fleet", fleetAction: "users", slug: "acme", fleetUserAction: "add", email: "bob@acme.test", chatOnly: true });
     expect(parseArgs(["fleet", "delete", "acme", "--yes", "--keep-data"], {})).toMatchObject({ fleetAction: "delete", slug: "acme", yes: true, keepData: true });
-    expect(parseArgs(["fleet", "init", "--domain", "AgentAda.cc", "--operator", "duo"], {})).toMatchObject({ fleetAction: "init", domain: "agentada.cc", operator: "duo" });
-    expect(parseArgs(["fleet", "agent", "--socket", "/run/x.sock", "--group", "duo"], {})).toMatchObject({ fleetAction: "agent", socket: "/run/x.sock", group: "duo" });
+    expect(parseArgs(["fleet", "init", "--domain", "AgentAda.cc", "--operator", "vietduo"], {})).toMatchObject({ fleetAction: "init", domain: "agentada.cc", operator: "vietduo" });
+    expect(parseArgs(["fleet", "agent", "--socket", "/run/x.sock", "--group", "vietduo"], {})).toMatchObject({ fleetAction: "agent", socket: "/run/x.sock", group: "vietduo" });
     expect(parseArgs(["fleet"], {})).toMatchObject({ error: expect.stringContaining("fleet needs one of") });
     expect(parseArgs(["fleet", "create"], {})).toMatchObject({ error: "fleet create needs a workspace name" });
     expect(parseArgs(["fleet", "users", "acme"], {})).toMatchObject({ error: expect.stringContaining("add|remove") });

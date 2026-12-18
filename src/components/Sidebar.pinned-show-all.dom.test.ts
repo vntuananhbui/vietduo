@@ -21,7 +21,7 @@ const filed = [
   { threadId: "filed-plain", title: "Filed plain", createdAt: 1_001, projectId: "folder" },
 ];
 const bot: Bot = {
-  id: "duo", threadId: "loose-8", name: "Duo", title: "", description: "", notifications: true,
+  id: "vietduo", threadId: "loose-8", name: "Duo", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "fake", model: "test" },
   projects: [{ id: "folder", name: "Taxes" }],
   tasks: [...loose, ...filed],
@@ -75,7 +75,7 @@ describe("a bot's Show all threads", () => {
     await unmount();
 
     forgetSidebarShowAllForTests(); // read it back from storage, as a reload would
-    expect(saved()).toEqual(["duo"]);
+    expect(saved()).toEqual(["vietduo"]);
     await mount();
     expect(host.textContent).toContain("Loose chat 0");
     expect(button("Show all 11 threads")).toBeUndefined();

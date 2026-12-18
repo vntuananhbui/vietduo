@@ -16,7 +16,7 @@ protocols:
 publish:
   - provider: github
     owner: vntuananhbui
-    repo: VietDuo
+    repo: vietduo
 
 directories:
   buildResources: build

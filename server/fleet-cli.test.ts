@@ -168,7 +168,7 @@ describe("vietduo fleet", () => {
       beta: { slug: "beta", host: "beta.agentada.cc", port: 8820, webhookPort: 8821, status: "suspended", createdAt: "" },
       old: { slug: "old", host: "old.agentada.cc", port: 8830, webhookPort: 8831, status: "retained", createdAt: "" },
     };
-    const prior = { ...emptyRegistry("agentada.cc"), operator: "duo", nextPort: 8840, workspaces };
+    const prior = { ...emptyRegistry("agentada.cc"), operator: "vietduo", nextPort: 8840, workspaces };
     const ready = machine({ root: true, files: { [registryFile]: JSON.stringify(prior) } });
     const result = io();
     expect(await runFleetCommand({ ...base, action: "init", domain: "fresh.example.test", yes: true }, result.io, ready.deps)).toBe(0);

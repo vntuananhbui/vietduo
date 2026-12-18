@@ -50,8 +50,8 @@ export { intervalHasRestrictions } from "./routine-intervals.ts";
 export { nextOccurrence, RoutineScheduleError } from "./routine-schedules.ts";
 export type { RoutineIntervalSchedule, RoutineIntervalScheduleInput, RoutineSchedule, RoutineScheduleInput } from "./routine-schedules.ts";
 
-/** `cloud` runs the agent inside the bot's Boat VM; `duo` runs the bot's own provider and borrows only its computer tools. */
-export type RoutineRunOn = "duo" | "cloud";
+/** `cloud` runs the agent inside the bot's Boat VM; `vietduo` runs the bot's own provider and borrows only its computer tools. */
+export type RoutineRunOn = "vietduo" | "cloud";
 export type RoutineTarget = "bot" | "room-goal" | "room-message";
 export type RoutineGoalStatus = Exclude<GroupGoalRunStatus, "working">;
 export interface Routine extends RoutineTroubleCode {
@@ -1144,8 +1144,8 @@ export class RoutineManager {
             await this.options.startTurn(
               run.botId,
               task.threadId,
-              startPrompt(run, prompt, composeExecutionPrompt({ id: run.routineId, name: run.routineName, trigger: triggerSource, runOn: run.runOn ?? "duo" }, prompt, run.attachments, continuityCarry(run, this.routines, this.runs)), (first) => this.options.promptSaid?.(task.threadId, first) === true),
-              run.runOn ?? "duo",
+              startPrompt(run, prompt, composeExecutionPrompt({ id: run.routineId, name: run.routineName, trigger: triggerSource, runOn: run.runOn ?? "vietduo" }, prompt, run.attachments, continuityCarry(run, this.routines, this.runs)), (first) => this.options.promptSaid?.(task.threadId, first) === true),
+              run.runOn ?? "vietduo",
               triggerSource,
               (message) => this.failThread(task.threadId, message, { cause: "refused" }), run.id,
             );

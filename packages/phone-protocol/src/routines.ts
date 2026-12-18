@@ -42,7 +42,7 @@ export type RoutineScheduleInput =
     endsAt?: number | null;
   };
 
-export type RoutineRunOn = "duo" | "cloud";
+export type RoutineRunOn = "vietduo" | "cloud";
 
 export type RoutineTarget = "bot" | "room-goal" | "room-message";
 export type RoutineGoalStatus =

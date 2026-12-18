@@ -9,15 +9,15 @@ const bot = (id: string, fields: DefaultBotFields = {}): DefaultBotFields & { id
 describe("VietDuo in the sidebar", () => {
   it("leaves out a VietDuo whose Show switch is off, and on a Team Cloud other people's, but keeps the viewer's own", () => {
     const bots = [
-      bot("duo", { defaultBot: {} }),
+      bot("vietduo", { defaultBot: {} }),
       bot("ada-duo", { defaultBot: { person: "ada@example.com" } }),
       bot("bea-duo", { defaultBot: { person: "bea@example.com" } }),
       bot("writer"),
     ];
     const shown = (viewerEmail: string | null) => partitionSidebarBots(bots, { viewerEmail }).unsectionedBots.map((entry) => entry.id);
-    expect(shown("ada@example.com")).toEqual(["duo", "ada-duo", "writer"]);
-    expect(shown(null)).toEqual(["duo", "writer"]);
-    bots[0] = bot("duo", { defaultBot: {}, sidebarHidden: true });
+    expect(shown("ada@example.com")).toEqual(["vietduo", "ada-duo", "writer"]);
+    expect(shown(null)).toEqual(["vietduo", "writer"]);
+    bots[0] = bot("vietduo", { defaultBot: {}, sidebarHidden: true });
     expect(shown(null)).toEqual(["writer"]);
     expect(hiddenFromSidebar(bots[0]!, null)).toBe(true);
     expect(someoneElsesDefaultBot(bots[2]!, "ADA@example.com".toLowerCase())).toBe(true);
@@ -34,18 +34,18 @@ describe("VietDuo in the sidebar", () => {
     expect(myDefaultBot(team, undefined)).toBeUndefined();
     expect(myDefaultBot(team, "ada@example.com")?.id).toBe("ada-duo");
     expect(myDefaultBot(team, "bea@example.com")).toBeUndefined();
-    const place = [bot("writer"), bot("duo", { defaultBot: {} })];
-    expect(myDefaultBot(place, null)?.id).toBe("duo");
-    expect(myDefaultBot(place, "owner@example.com")?.id).toBe("duo");
+    const place = [bot("writer"), bot("vietduo", { defaultBot: {} })];
+    expect(myDefaultBot(place, null)?.id).toBe("vietduo");
+    expect(myDefaultBot(place, "owner@example.com")?.id).toBe("vietduo");
   });
 });
 
 describe("VietDuo's identity is its mark, never its name", () => {
   it("keeps finding a renamed VietDuo for the Settings switch and the sidebar, and keeps it out of the list while its welcome is open", () => {
-    const bots = [bot("writer"), { ...bot("duo", { defaultBot: {} }), name: "Jarvis" }];
-    expect(myDefaultBot(bots, null)?.id).toBe("duo");
-    expect(partitionSidebarBots(bots, { viewerEmail: null }).unsectionedBots.map((entry) => entry.id)).toEqual(["writer", "duo"]);
-    expect(partitionSidebarBots(bots, { viewerEmail: null, welcoming: "duo" }).unsectionedBots.map((entry) => entry.id)).toEqual(["writer"]);
+    const bots = [bot("writer"), { ...bot("vietduo", { defaultBot: {} }), name: "Jarvis" }];
+    expect(myDefaultBot(bots, null)?.id).toBe("vietduo");
+    expect(partitionSidebarBots(bots, { viewerEmail: null }).unsectionedBots.map((entry) => entry.id)).toEqual(["writer", "vietduo"]);
+    expect(partitionSidebarBots(bots, { viewerEmail: null, welcoming: "vietduo" }).unsectionedBots.map((entry) => entry.id)).toEqual(["writer"]);
   });
 });
 
@@ -92,7 +92,7 @@ describe("what VietDuo offers to set up", () => {
 });
 
 describe("the first run's Chief step", () => {
-  const duo = { id: "duo", defaultBot: {}, chiefOfStaff: true };
+  const duo = { id: "vietduo", defaultBot: {}, chiefOfStaff: true };
 
   it("shows for a VietDuo not yet introduced, where it is the Chief or there is none", () => {
     expect(meetsVietDuo([duo], duo)).toBe(true);
@@ -114,11 +114,11 @@ describe("the first run's Chief step", () => {
 
 describe("who becomes the Chief of Staff on the first run", () => {
   type Candidate = { id: string; defaultBot?: { person?: string }; chiefOfStaff?: boolean; section?: string; hidden?: boolean };
-  const duo: Candidate = { id: "duo", defaultBot: {}, chiefOfStaff: true };
+  const duo: Candidate = { id: "vietduo", defaultBot: {}, chiefOfStaff: true };
   const research: Candidate = { id: "research" };
 
   it("finds the Chief in VietDuo's own department, never a department's or a hidden one", () => {
-    expect(chiefFor([duo, research], duo)?.id).toBe("duo");
+    expect(chiefFor([duo, research], duo)?.id).toBe("vietduo");
     expect(chiefFor([{ ...duo, chiefOfStaff: false }, { ...research, chiefOfStaff: true }], duo)?.id).toBe("research");
     expect(chiefFor([{ ...duo, chiefOfStaff: false }, { id: "sales", section: "Sales", chiefOfStaff: true }], duo)).toBeUndefined();
     expect(chiefFor([{ ...duo, chiefOfStaff: false }, { id: "old", chiefOfStaff: true, hidden: true }], duo)).toBeUndefined();

@@ -404,7 +404,7 @@ describe("on a Team Cloud", () => {
   });
 
   it("gives an admin's team app to the team's bots without asking, never to a person's own helper", async () => {
-    fixture.state.bots = [bot("scout", { connectorScopes: { apps: {} } }), bot("duo", { connectorScopes: { apps: {} }, defaultBot: { person: "ada@acme.test" } } as Partial<Bot>)];
+    fixture.state.bots = [bot("scout", { connectorScopes: { apps: {} } }), bot("vietduo", { connectorScopes: { apps: {} }, defaultBot: { person: "ada@acme.test" } } as Partial<Bot>)];
     await open();
     await connectApollo();
     expect(prompt()).toBeNull();
@@ -413,7 +413,7 @@ describe("on a Team Cloud", () => {
   });
 
   it("leaves each person's own helper out of the choice", async () => {
-    fixture.state.bots = [bot("scout"), bot("duo", { defaultBot: { person: "ada@acme.test" } } as Partial<Bot>)];
+    fixture.state.bots = [bot("scout"), bot("vietduo", { defaultBot: { person: "ada@acme.test" } } as Partial<Bot>)];
     fixture.services = { apollo: { connected: true, accounts: [{ id: "ca_old", status: "ACTIVE" }] } };
     await open();
     await click(button(tile(), "Which bots can use Apollo?"));

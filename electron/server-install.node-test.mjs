@@ -96,7 +96,7 @@ test("a fresh Linux machine: install, start, tunnel, pair, then saved with its s
   assert.equal(view.status, "done", JSON.stringify(view.failure));
   assert.deepEqual(view.result, { id: "new-id", name: "Box", version: "0.1.193" });
   assert.deepEqual(view.notes, ["linger"]);
-  assert.equal(view.machine.user, "duo");
+  assert.equal(view.machine.user, "vietduo");
   assert.deepEqual(client.runs.map((run) => run.target), Array(4).fill("duo@10.0.0.5"));
   assert.deepEqual(tunnels.opened.get("new-id"), { target: "duo@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".vietduo-server" });
   assert.deepEqual(saved, [{ id: "new-id", origin: "http://127.0.0.1:47001", name: "Box", ssh: { target: "duo@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".vietduo-server" } }]);
@@ -277,7 +277,7 @@ test("an older or unreadable version there is updated to this app's, never below
 test("one install reached by another name is the entry already saved; template clones stay separate", async () => {
   const ID = "0f1e2d3c4b5a69788796a5b4c3d2e1f0";
   const installing = (id) => ["@@step package", ...(id ? [`@@fact install_id=${id}`] : []), "@@fact port=8799", "@@fact version=0.1.193", "@@done"];
-  const key = installKey({ install_id: ID, user: "duo" });
+  const key = installKey({ install_id: ID, user: "vietduo" });
   const saved0 = { id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8799, localPort: 47_555, folder: ".vietduo-server", install: key } };
   // Machines cloned from one template share the machine id, host keys, host name, user and folder: only the id each
   // install wrote tells them apart.
@@ -307,7 +307,7 @@ test("one install reached by another name is the entry already saved; template c
   const wiped = setup({ environments: [saved0], client: fakeClient({ facts: withFacts(template), install: installing("1f1e2d3c4b5a69788796a5b4c3d2e1f0") }) });
   wiped.install.start({ target: "box" });
   assert.equal((await wiped.settled()).status, "done");
-  assert.deepEqual([wiped.saved[0].id, wiped.saved[0].ssh.localPort, wiped.saved[0].ssh.install], ["kept", 47_555, installKey({ install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "duo" })]);
+  assert.deepEqual([wiped.saved[0].id, wiped.saved[0].ssh.localPort, wiped.saved[0].ssh.install], ["kept", 47_555, installKey({ install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "vietduo" })]);
   assert.deepEqual([...wiped.tunnels.opened.keys()], ["kept"]);
 
   // Saved before installs had ids: found by its target only, never by anything about the machine, and it learns the id.

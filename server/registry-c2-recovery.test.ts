@@ -131,7 +131,7 @@ describe("the stop: one record, one line, and nothing piling up when a service r
   });
 
   it("a service unit does not start a stop that needs a choice again in a loop", () => {
-    expect(systemdUnit({ node: "/usr/bin/node", script: "/x/cli.mjs", serveArgs: [], user: "duo", home: "/home/duo", dataDir: "/home/duo/.vietduo" } as never)).toContain("RestartPreventExitStatus=78");
+    expect(systemdUnit({ node: "/usr/bin/node", script: "/x/cli.mjs", serveArgs: [], user: "vietduo", home: "/home/duo", dataDir: "/home/duo/.vietduo" } as never)).toContain("RestartPreventExitStatus=78");
   });
 });
 

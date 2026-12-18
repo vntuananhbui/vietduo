@@ -8,7 +8,7 @@ import type { LimitResetRepeat } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
 import type { RoutineScript } from "./routines.ts";
 
-export type RoutineRequestRunOn = "duo" | "cloud";
+export type RoutineRequestRunOn = "vietduo" | "cloud";
 
 export interface RoutineRequestIntervalWindow {
   start: string;

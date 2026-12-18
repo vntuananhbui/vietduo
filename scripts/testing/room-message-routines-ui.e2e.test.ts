@@ -65,7 +65,7 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   await ui("click", "--name", "Schedule message");
   await expect.poll(async () => (await api("GET", "/api/routines")).routines.length).toBe(1);
   const [routine] = (await api("GET", "/api/routines")).routines;
-  expect(routine).toMatchObject({ name: "Fixture standup", target: "room-message", groupId: group.id, prompt: "@everyone Share the fixture plan", runOn: "duo" });
+  expect(routine).toMatchObject({ name: "Fixture standup", target: "room-message", groupId: group.id, prompt: "@everyone Share the fixture plan", runOn: "vietduo" });
   await expect.poll(() => evaluate(`document.querySelector(${JSON.stringify(composer)}).value`)).toBe("");
   expect((await api("GET", "/api/routines")).runs).toHaveLength(0);
   console.log(`Scheduled room message screenshots: ${fixture!.logPath}.room-message-{midnight,daylight}-{1440,390}.png`);

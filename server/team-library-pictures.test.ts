@@ -6,9 +6,9 @@ import { withCatalogPictures } from "./team-library-pictures.ts";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 
 const catalogWith = (pictures: string[]): TeamCatalog => ({
-  format: "vietduo.catalog", version: 1, repositoryUrl: "https://github.com/vntuananhbui/vietduo-teams",
+  format: "vietduo.catalog", version: 1, repositoryUrl: "https://github.com/vntuananhbui/vietduo-digitalworker",
   teams: [{
-    slug: "studio", name: "Studio", summary: "Pictures.", category: "Creative", manifest: "teams/studio/team.duoteam.json",
+    slug: "studio", name: "Studio", summary: "Pictures.", category: "Creative", manifest: "teams/studio/team.vietduoteam.json",
     readme: "teams/studio/README.md", members: pictures.length, skills: [], requires: { apps: [] },
     avatars: pictures.map((picture, index) => ({ key: `bot-${index}`, name: `Bot ${index}`, color: "cyan", picture })),
   }],

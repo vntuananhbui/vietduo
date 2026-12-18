@@ -29,7 +29,7 @@ test("ssh config: Host names only, without patterns, comments or duplicates", ()
 
 test("ssh -G: where a Host goes, and git hosts left out", () => {
   const resolved = parseSshG("user duo\nhostname 10.0.0.5\nport 2222\nidentityfile ~/.ssh/id_ed25519\n");
-  assert.deepEqual(resolved, { hostname: "10.0.0.5", user: "duo", port: 2222 });
+  assert.deepEqual(resolved, { hostname: "10.0.0.5", user: "vietduo", port: 2222 });
   assert.equal(offeredHost(resolved), true);
   assert.equal(offeredHost(parseSshG("hostname github.com\nport 22\n")), false);
   assert.equal(offeredHost(parseSshG("hostname ssh.github.com\n")), false);
@@ -505,15 +505,15 @@ test("semver order", () => {
 });
 
 test("an install is known by the id it wrote there and the user, never by the machine's own id or keys", () => {
-  const facts = { install_id: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "duo" };
+  const facts = { install_id: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "vietduo" };
   const key = installKey(facts);
   assert.match(key, /^[0-9a-f]{32}$/);
   assert.equal(installKey({ ...facts, machine_id: "4c4c4544004d3510804bb4c04f4e3732", hostname: "ubuntu" }), key);
   assert.notEqual(installKey({ ...facts, user: "other" }), key, "another user there is another install");
   assert.notEqual(installKey({ ...facts, install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0" }), key, "a template clone has its own id");
-  assert.equal(installKey({ user: "duo", install_id: "" }), null);
+  assert.equal(installKey({ user: "vietduo", install_id: "" }), null);
   assert.equal(installKey({ ...facts, user: "" }), null);
-  assert.equal(installKey({ user: "duo", install_id: "$(id)" }), null);
+  assert.equal(installKey({ user: "vietduo", install_id: "$(id)" }), null);
 });
 
 test("ssh's own words when the far end hangs up", () => {

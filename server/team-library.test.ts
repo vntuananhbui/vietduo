@@ -38,7 +38,7 @@ const catalog = {
       name: "Engineering Team",
       summary: "Plan and ship software.",
       category: "Engineering",
-      manifest: "teams/engineering/team.duoteam.json",
+      manifest: "teams/engineering/team.vietduoteam.json",
       readme: "teams/engineering/README.md",
       members: 1,
       skills: ["teams/engineering/skills/release/SKILL.md"],
@@ -57,7 +57,7 @@ function response(value: unknown, status = 200): Response {
 describe("team library", () => {
   it("validates catalog paths and adds the trusted repository URL", () => {
     const parsed = parseTeamCatalog(catalog);
-    expect(parsed.repositoryUrl).toBe("https://github.com/vntuananhbui/vietduo-teams");
+    expect(parsed.repositoryUrl).toBe("https://github.com/vntuananhbui/vietduo-digitalworker");
     expect(parsed.teams[0]).toMatchObject({ slug: "engineering", members: 1 });
 
     const unsafe = structuredClone(catalog);
@@ -98,7 +98,7 @@ describe("team library", () => {
     const entry = catalog.teams[0]!;
     const teams = Array.from({ length: 500 }, (_, index) => {
       const slug = `bot-${index}`;
-      return { ...entry, slug, manifest: `teams/${slug}/team.duoteam.json`, readme: `teams/${slug}/README.md`, skills: [] };
+      return { ...entry, slug, manifest: `teams/${slug}/team.vietduoteam.json`, readme: `teams/${slug}/README.md`, skills: [] };
     });
     expect(parseTeamCatalog({ ...catalog, teams }).teams).toHaveLength(500);
   });
@@ -107,7 +107,7 @@ describe("team library", () => {
     const fetcher = vi.fn(async (url: string | URL | Request) => {
       const target = String(url);
       if (target === TEAM_LIBRARY_CATALOG_URL) return response(catalog);
-      if (target === `${TEAM_LIBRARY_RAW_ROOT}/teams/engineering/team.duoteam.json`) return response(manifest);
+      if (target === `${TEAM_LIBRARY_RAW_ROOT}/teams/engineering/team.vietduoteam.json`) return response(manifest);
       return response({}, 404);
     }) as unknown as typeof fetch;
 
@@ -121,16 +121,16 @@ describe("team library", () => {
     expect(githubManifestUrls("https://github.com/acme/team")).toEqual([
       "https://raw.githubusercontent.com/acme/team/main/botmrr.md",
       "https://raw.githubusercontent.com/acme/team/main/team.md",
-      "https://raw.githubusercontent.com/acme/team/main/team.duoteam.json",
+      "https://raw.githubusercontent.com/acme/team/main/team.vietduoteam.json",
       "https://raw.githubusercontent.com/acme/team/master/botmrr.md",
       "https://raw.githubusercontent.com/acme/team/master/team.md",
-      "https://raw.githubusercontent.com/acme/team/master/team.duoteam.json",
+      "https://raw.githubusercontent.com/acme/team/master/team.vietduoteam.json",
     ]);
-    expect(githubManifestUrls("https://github.com/acme/team/blob/main/presets/seo.duoteam.json")).toEqual([
-      "https://raw.githubusercontent.com/acme/team/main/presets/seo.duoteam.json",
+    expect(githubManifestUrls("https://github.com/acme/team/blob/main/presets/seo.vietduoteam.json")).toEqual([
+      "https://raw.githubusercontent.com/acme/team/main/presets/seo.vietduoteam.json",
     ]);
-    expect(githubManifestUrls("https://raw.githubusercontent.com/acme/team/main/team.duoteam.json")).toEqual([
-      "https://raw.githubusercontent.com/acme/team/main/team.duoteam.json",
+    expect(githubManifestUrls("https://raw.githubusercontent.com/acme/team/main/team.vietduoteam.json")).toEqual([
+      "https://raw.githubusercontent.com/acme/team/main/team.vietduoteam.json",
     ]);
     expect(() => githubManifestUrls("http://example.com/team.json")).toThrow("public HTTPS GitHub");
     expect(() => githubManifestUrls("https://github.com/acme/team/blob/main/run.sh")).toThrow("Markdown playbook");
@@ -138,7 +138,7 @@ describe("team library", () => {
 
   it("falls back from main to master for a repository link", async () => {
     const fetcher = vi.fn(async (url: string | URL | Request) =>
-      String(url).endsWith("team.duoteam.json") && String(url).includes("/master/")
+      String(url).endsWith("team.vietduoteam.json") && String(url).includes("/master/")
         ? response(manifest)
         : response({}, 404),
     ) as unknown as typeof fetch;
@@ -162,7 +162,7 @@ describe("team library", () => {
 describe("the team library as a Chief of Staff reads it", () => {
   const entry = (slug: string, name: string, summary: string, file: { package?: string }) => ({
     ...catalog.teams[0]!, slug, name, summary, ...file,
-    manifest: `teams/${slug}/team.duoteam.json`, readme: `teams/${slug}/README.md`, members: 2, skills: [],
+    manifest: `teams/${slug}/team.vietduoteam.json`, readme: `teams/${slug}/README.md`, members: 2, skills: [],
   });
   const fixture = (name: string) => readFileSync(join(import.meta.dirname, "..", "shared", "package-fixtures", name), "utf8");
   const long = { ...manifest, team: { ...manifest.team, members: [{ ...manifest.team.members[0]!, description: `Plans the work.\n\n${"Checks every step. ".repeat(30)}` }] } };
@@ -179,10 +179,10 @@ describe("the team library as a Chief of Staff reads it", () => {
   const fetcher = vi.fn(async (url: string | URL | Request) => {
     const target = String(url).slice(TEAM_LIBRARY_RAW_ROOT.length + 1);
     if (String(url) === TEAM_LIBRARY_CATALOG_URL) return response(library);
-    if (target === "teams/engineering/team.duoteam.json") return response(manifest);
+    if (target === "teams/engineering/team.vietduoteam.json") return response(manifest);
     if (target === "packages/signal-desk.md") return new Response(fixture("legacy-botmrr.v1.md"));
-    if (target === "teams/sales-desk/team.duoteam.json") return new Response(fixture("full-team.v2.json"));
-    if (target === "teams/long/team.duoteam.json") return response(long);
+    if (target === "teams/sales-desk/team.vietduoteam.json") return new Response(fixture("full-team.v2.json"));
+    if (target === "teams/long/team.vietduoteam.json") return response(long);
     return response({}, 404);
   }) as unknown as typeof fetch;
 

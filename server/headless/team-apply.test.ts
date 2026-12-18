@@ -79,7 +79,7 @@ function workspace(seed: { bots?: Rec[]; groups?: Rec[]; routines?: Rec[]; secti
     if (m[1] === "groups" && method === "DELETE") { state.groups = state.groups.filter((group) => group.id !== m[2]); return { ok: true }; }
     if (url.pathname === "/api/routines" && method === "GET") return { routines: state.routines };
     if (url.pathname === "/api/routines" && method === "POST") {
-      const routine = { id: `routine-${++ids}`, target: "bot", runOn: "duo", enabled: true, ...body };
+      const routine = { id: `routine-${++ids}`, target: "bot", runOn: "vietduo", enabled: true, ...body };
       if (routine.overlap === "skip") delete routine.overlap;
       if (!routine.sameConversation) delete routine.sameConversation;
       state.routines.push(routine);
@@ -434,7 +434,7 @@ describe("team apply", () => {
 
 describe("routinePatch", () => {
   const existing = {
-    id: "r1", target: "bot", botId: "b1", name: "Weekly triage", prompt: "Run triage.", enabled: true, runOn: "duo",
+    id: "r1", target: "bot", botId: "b1", name: "Weekly triage", prompt: "Run triage.", enabled: true, runOn: "vietduo",
     schedule: { type: "cron", expression: "45 8 * * 3", timeZone: "Europe/Madrid" },
   };
   const base: DesiredRoutine = {
@@ -444,7 +444,7 @@ describe("routinePatch", () => {
 
   it("finds nothing to change when fields match and leaves omitted optional fields untouched", () => {
     expect(routinePatch(base, existing)).toEqual({ patch: {}, changes: [] });
-    expect(routinePatch({ ...base, overlap: "skip", sameConversation: false, runOn: "duo" }, existing)).toEqual({ patch: {}, changes: [] });
+    expect(routinePatch({ ...base, overlap: "skip", sameConversation: false, runOn: "vietduo" }, existing)).toEqual({ patch: {}, changes: [] });
     expect(routinePatch({ ...base, prompt: undefined }, existing)).toEqual({ patch: {}, changes: [] });
   });
 });
@@ -554,17 +554,17 @@ describe("team export", () => {
     const { client, writes, state } = workspace();
     await reconcile(client, file(), options());
     state.routines.push(
-      { id: "r1", target: "bot", botId: "bot-1", name: "Weekly triage", prompt: "Run inbox triage.", enabled: true, overlap: "queue", sameConversation: true, runOn: "duo", timeoutMinutes: 15,
+      { id: "r1", target: "bot", botId: "bot-1", name: "Weekly triage", prompt: "Run inbox triage.", enabled: true, overlap: "queue", sameConversation: true, runOn: "vietduo", timeoutMinutes: 15,
         schedule: { type: "cron", expression: "45 8 * * 3", timeZone: "Europe/Madrid" } },
-      { id: "r2", target: "bot", botId: "bot-1", name: "Secret check", prompt: `Ping with ${KEY}`, enabled: false, runOn: "duo",
+      { id: "r2", target: "bot", botId: "bot-1", name: "Secret check", prompt: `Ping with ${KEY}`, enabled: false, runOn: "vietduo",
         schedule: { type: "cron", expression: "0 9 * * 1", timeZone: "UTC" } },
-      { id: "r3", target: "bot", botId: "bot-1", name: "Interval poll", prompt: "Poll", enabled: true, runOn: "duo",
+      { id: "r3", target: "bot", botId: "bot-1", name: "Interval poll", prompt: "Poll", enabled: true, runOn: "vietduo",
         schedule: { type: "interval", everyMinutes: 30 } },
-      { id: "r4", target: "bot", botId: "bot-1", name: "Confined check", prompt: "Draft", enabled: true, runOn: "duo", access: "read-and-draft",
+      { id: "r4", target: "bot", botId: "bot-1", name: "Confined check", prompt: "Draft", enabled: true, runOn: "vietduo", access: "read-and-draft",
         schedule: { type: "cron", expression: "0 10 * * *", timeZone: "UTC" } },
-      { id: "r5", target: "bot", botId: "bot-1", name: "weekly triage", prompt: "Duplicate case", enabled: false, runOn: "duo",
+      { id: "r5", target: "bot", botId: "bot-1", name: "weekly triage", prompt: "Duplicate case", enabled: false, runOn: "vietduo",
         schedule: { type: "cron", expression: "0 11 * * *", timeZone: "UTC" } },
-      { id: "r6", target: "bot", botId: "bot-1", name: "Daily\nreport", prompt: "Multiline name", enabled: false, runOn: "duo",
+      { id: "r6", target: "bot", botId: "bot-1", name: "Daily\nreport", prompt: "Multiline name", enabled: false, runOn: "vietduo",
         schedule: { type: "cron", expression: "0 12 * * *", timeZone: "UTC" } },
     );
     const dir = mkdtempSync(join(tmpdir(), "vd-team-export-routines-"));

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { availableTools, catalogProfileFromEnv, fullInputSchema } from "./agents-catalog.ts";
 import { VIETDUO_TOOL_DEFINITIONS } from "./agents-vietduo-tools.ts";
 
-const listed = (env: Record<string, string>) => availableTools(catalogProfileFromEnv({ VIETDUO_BOT_ID: "duo", VIETDUO_CHIEF_OF_STAFF: "1", ...env }));
+const listed = (env: Record<string, string>) => availableTools(catalogProfileFromEnv({ VIETDUO_BOT_ID: "vietduo", VIETDUO_CHIEF_OF_STAFF: "1", ...env }));
 
 describe("VietDuo's two notification tools on the wire", () => {
   const duo = listed({ VIETDUO_VIETDUO: "1" }).slice(-2) as Array<{ name: string; inputSchema: Record<string, any> }>;
