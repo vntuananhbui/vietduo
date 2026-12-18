@@ -2,9 +2,14 @@ name: Package macOS (unsigned)
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub Release v<package.json version> with the installers"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   mac:
@@ -28,6 +33,12 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: pnpm package:prepare && pnpm build:speech && pnpm build:pointer && pnpm build:cua && pnpm exec electron-builder --mac --publish never -c.mac.notarize=false -c.mac.identity=null
+      - name: Add version-free copies for stable download links
+        run: |
+          version=$(node -p "require('./package.json').version")
+          cp "release/VietDuo-$version-arm64.dmg" release/VietDuo-arm64.dmg
+          cp "release/VietDuo-$version-x64.dmg" release/VietDuo-x64.dmg
+          ls -lh release/*.dmg release/*.zip release/*.yml
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: VietDuo-mac
@@ -36,3 +47,17 @@ jobs:
             release/*.zip
           if-no-files-found: error
           retention-days: 14
+      - name: Publish the GitHub Release
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          gh release create "v$version" \
+            --target "$GITHUB_SHA" \
+            --title "VietDuo $version" \
+            --notes-file docs/release-notes/v$version.md \
+            release/VietDuo-arm64.dmg release/VietDuo-x64.dmg \
+            release/VietDuo-$version-*.dmg release/VietDuo-$version-*.zip \
+            release/latest-mac.yml
