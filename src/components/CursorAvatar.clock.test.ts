@@ -60,8 +60,11 @@ afterEach(() => {
   host.remove();
 });
 
+// A custom body colour keeps DuoAvatar on the drawn CursorAvatar body this suite exercises: the plain default (no
+// tint, no custom face) now wears the static mascot picture instead, which this file does not test.
+const CUSTOM_TINT = "#009957";
 const render = (avatars: Array<Partial<DuoAvatarProps> & { ref?: React.Ref<DuoAvatarHandle> }>) =>
-  act(() => root.render(avatars.map((props, key) => createElement(DuoAvatar, { key, color: "green", ...props }))));
+  act(() => root.render(avatars.map((props, key) => createElement(DuoAvatar, { key, color: "green", bodyColor: CUSTOM_TINT, ...props }))));
 const run = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const eyePaths = () => [...host.querySelectorAll("svg")].map((svg) => svg.querySelector("g[clip-path] path")!.getAttribute("d"));
 const toPath = (ring: Array<[number, number]>) => "M" + ring.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
@@ -150,7 +153,7 @@ describe("CursorAvatar on the shared clock", () => {
 
   it("lets an unread mascot play its notice, then draws nothing while the news waits", () => {
     function Row({ unread }: { unread: boolean }) {
-      return createElement(DuoAvatar, { color: "green", state: unread ? "notifying" : "idle", size: 42, animated: useUnreadNotice(unread) });
+      return createElement(DuoAvatar, { color: "green", bodyColor: CUSTOM_TINT, state: unread ? "notifying" : "idle", size: 42, animated: useUnreadNotice(unread) });
     }
     act(() => root.render(createElement(Row, { unread: false })));
     run(200);

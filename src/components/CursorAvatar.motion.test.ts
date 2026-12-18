@@ -48,8 +48,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// A custom body colour keeps DuoAvatar on the drawn CursorAvatar body this suite exercises: the plain default (no
+// tint, no custom face) now wears the static mascot picture instead, which this file does not test.
+const CUSTOM_TINT = "#009957";
 const render = (avatars: Array<Partial<DuoAvatarProps> & { ref?: React.Ref<DuoAvatarHandle> }>) =>
-  act(() => root.render(avatars.map((props, key) => createElement(DuoAvatar, { key, color: "green", ...props }))));
+  act(() => root.render(avatars.map((props, key) => createElement(DuoAvatar, { key, color: "green", bodyColor: CUSTOM_TINT, ...props }))));
 const run = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const svgs = () => [...host.querySelectorAll("svg")];
 const bodyOf = (svg: SVGSVGElement) => svg.querySelector(":scope > g > g:nth-child(2)")!;
@@ -283,7 +286,7 @@ describe("CursorAvatar at rest and under the pointer", () => {
   it("follows from anywhere in its row and lets go when the pointer leaves the row", () => {
     const adds = vi.spyOn(document, "addEventListener");
     const removes = vi.spyOn(document, "removeEventListener");
-    act(() => root.render(createElement("button", { type: "button" }, createElement(DuoAvatar, { color: "green", state: "idle", size: 36, animated: false }))));
+    act(() => root.render(createElement("button", { type: "button" }, createElement(DuoAvatar, { color: "green", bodyColor: CUSTOM_TINT, state: "idle", size: 36, animated: false }))));
     run(200);
     const svg = svgs()[0]!;
     placeAt(svg, 36);

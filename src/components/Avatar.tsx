@@ -2,6 +2,7 @@ import {
   forwardRef,
   memo,
   useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -12,6 +13,7 @@ import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
 import { CHROME_EYES, CHROME_GRADIENT, DUO_COLORS, type DuoColor, type DuoMotion, type DuoState } from "@/lib/mascot";
 import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
 import { ACTIVE_STATES } from "./mascot-motion";
+import { usePrefersReducedMotion } from "./mascot-clock";
 import { MOTION_FACE, useBeatState } from "./mascot-beat";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, mascotFaceInk, mascotMaterialSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
 import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
@@ -138,6 +140,62 @@ function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandl
   return <GradientAvatar ref={ref} {...props} />;
 }
 
+/** Every bot with no picture and no custom face or body tint of its own: the robot mascot mark, framed in a circle of
+ * the bot's colour so bots stay distinguishable. Replaces CursorAvatar's drawn body and face for this one case; it
+ * does not touch CursorAvatar (other bodies, materials, and its own tests still use it as before). Its ref keeps the
+ * same blink/spin/setExpression shape so a caller holding a `DuoAvatarHandle` still compiles; blink and spin play as
+ * a brief Web Animations API tween on the mark itself (skipped under prefers-reduced-motion) since there is no face
+ * or body to animate. */
+function MascotPictureAvatarComponent(
+  { size, picture, gradient, state, animated, label }: {
+    size: number;
+    picture: string;
+    gradient: [string, string, string];
+    state: DuoState;
+    animated?: boolean;
+    label?: string | null;
+  },
+  ref: React.Ref<CursorAvatarHandle>,
+) {
+  // Same prefix CursorAvatar's own `uid` uses, so dom-diffing tests that fold a React useId down to a placeholder
+  // (matching the trailing `r<id>`) still normalise this one the same way.
+  const reactId = useId();
+  const uid = "mascot" + reactId.replace(/[^a-zA-Z0-9]/g, "");
+  const node = useRef<SVGSVGElement | null>(null);
+  const reduced = usePrefersReducedMotion();
+  useImperativeHandle(ref, () => ({
+    blink: () => { if (!reduced) node.current?.animate([{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], { duration: 260, easing: "ease-in-out" }); },
+    spin: (durationMs = 700) => { if (!reduced) node.current?.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: durationMs, easing: "ease-in-out" }); },
+    setExpression: () => {},
+  }));
+  const live = !reduced && (animated ?? ACTIVE_STATES.has(state));
+  const inset = size * 0.09;
+  return (
+    <svg
+      ref={node}
+      width={`${size}px`}
+      height={`${size}px`}
+      viewBox={`0 0 ${size} ${size}`}
+      data-mascot-picture=""
+      data-avatar-live={live ? "" : undefined}
+      role={label ? "img" : undefined}
+      aria-label={label ?? undefined}
+      aria-hidden={label ? undefined : true}
+    >
+      <defs>
+        <linearGradient id={`${uid}-grad`} x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={gradient[0]} />
+          <stop offset="55%" stopColor={gradient[1]} />
+          <stop offset="100%" stopColor={gradient[2]} />
+        </linearGradient>
+      </defs>
+      <circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${uid}-grad)`} />
+      <image href={picture} x={inset} y={inset} width={size - inset * 2} height={size - inset * 2} preserveAspectRatio="xMidYMid meet" />
+    </svg>
+  );
+}
+const MascotPictureAvatar = forwardRef(MascotPictureAvatarComponent);
+
 function GradientAvatarComponent(
   {
     color,
@@ -171,6 +229,9 @@ function GradientAvatarComponent(
   const chrome = color === "chrome" && !custom;
   const paint = custom ? gradientFor(color, custom) : gradient ?? gradientFor(color);
   const faceInk = mascotFaceInk(faceColor);
+  // No body or face tint of its own: this is the plain default mascot, so it wears the robot mark (framed in its
+  // colour) instead of the drawn cursor/triangle shape. A custom tint still gets the drawn body, so it stays visible.
+  const picture = !custom && !faceInk ? steelBodyImage(silhouette.id, size, globalThis.devicePixelRatio ?? 1) : null;
   const inner = useRef<CursorAvatarHandle>(null);
   useImperativeHandle(ref, () => ({
     blink: () => inner.current?.blink(),
@@ -192,27 +253,31 @@ function GradientAvatarComponent(
       {...avatarMarks(kind, "mascot")}
       className="inline-flex shrink-0"
     >
-      <CursorAvatar
-        ref={inner}
-        state={motionState ?? state}
-        expression={expression}
-        size={size}
-        silhouette={silhouette}
-        gradient={paint}
-        picture={chrome && !faceInk ? steelBodyImage(silhouette.id, size, globalThis.devicePixelRatio ?? 1) : null}
-        eyeColor={faceInk ?? (chrome ? CHROME_EYES : undefined)}
-        title={label ?? null}
-        lookAround={lookAround ?? (forward ? 0 : 1)}
-        gaze={gaze}
-        glance={glance}
-        turn={turn}
-        spring={spring}
-        eyeScale={eyeScale}
-        showMouth={showMouth}
-        mouthStroke={mouthStroke}
-        resting={!live}
-        pointerGaze={trackPointer ? (forward ? POINTER_GAZE.forward : POINTER_GAZE.authored) : 0}
-      />
+      {picture ? (
+        <MascotPictureAvatar ref={inner} size={size} picture={picture} gradient={paint} state={motionState ?? state} animated={live} label={label ?? null} />
+      ) : (
+        <CursorAvatar
+          ref={inner}
+          state={motionState ?? state}
+          expression={expression}
+          size={size}
+          silhouette={silhouette}
+          gradient={paint}
+          picture={null}
+          eyeColor={faceInk ?? (chrome ? CHROME_EYES : undefined)}
+          title={label ?? null}
+          lookAround={lookAround ?? (forward ? 0 : 1)}
+          gaze={gaze}
+          glance={glance}
+          turn={turn}
+          spring={spring}
+          eyeScale={eyeScale}
+          showMouth={showMouth}
+          mouthStroke={mouthStroke}
+          resting={!live}
+          pointerGaze={trackPointer ? (forward ? POINTER_GAZE.forward : POINTER_GAZE.authored) : 0}
+        />
+      )}
     </span>
   );
 }

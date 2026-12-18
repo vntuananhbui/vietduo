@@ -15,6 +15,10 @@ import { MASCOT_BODIES } from "../../shared/mascot-bodies";
 const render = (props: Partial<DuoAvatarProps>) =>
   renderToStaticMarkup(createElement(DuoAvatar, { color: "green", animated: false, ...props }));
 
+// A custom body colour keeps DuoAvatar on the drawn CursorAvatar body: the plain default (no tint, no custom face)
+// wears the static mascot picture instead, which has no body shape or face of its own to assert on.
+const renderTinted = (props: Partial<DuoAvatarProps>) => render({ bodyColor: "#009957", ...props });
+
 const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
   renderToStaticMarkup(
     createElement(BotAvatar, { bot: { color: "green", ...bot }, animated: false }),
@@ -22,7 +26,7 @@ const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
 
 describe("DuoAvatar body", () => {
   it("wears the cursor when no body is given", () => {
-    expect(render({})).toContain(MASCOT_BODIES.cursor.fit);
+    expect(renderTinted({})).toContain(MASCOT_BODIES.cursor.fit);
   });
 
   it("draws every shape but the flat cursor with the Open Bot Avatar engine", () => {
@@ -49,7 +53,7 @@ describe("DuoAvatar body", () => {
   it("falls back to the cursor for an unknown body", () => {
     // SAFETY: "hexagram" is deliberately not a MascotBodyId, to exercise the runtime fallback for persisted or streamed
     // data.
-    expect(render({ bodyId: "hexagram" as DuoAvatarProps["bodyId"] })).toContain(
+    expect(renderTinted({ bodyId: "hexagram" as DuoAvatarProps["bodyId"] })).toContain(
       MASCOT_BODIES.cursor.fit,
     );
   });
@@ -76,8 +80,10 @@ describe("mascot facial feature colors", () => {
   });
 
   it("cuts the features out of the body when no colour is set", () => {
-    expect(renderBot({ color: "chrome", mascotFaceColor: null })).toContain('stroke="#1E2833"');
-    for (const markup of [renderBot({ mascotBody: "ghost" }), renderBot({})]) {
+    // Chrome's own metallic eye ink only showed on its old default picture; every colour's plain, uncustomized
+    // mascot now wears the robot mark instead, chrome included.
+    expect(renderBot({ color: "chrome", mascotFaceColor: null })).toContain("data-mascot-picture");
+    for (const markup of [renderBot({ mascotBody: "ghost" }), renderBot({ mascotBodyColor: "#009957" })]) {
       expect(markup).toContain("<mask");
       expect(markup).not.toMatch(/stroke="#(?:ffffff|0d0a10)"/);
     }

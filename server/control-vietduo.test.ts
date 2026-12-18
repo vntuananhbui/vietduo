@@ -50,7 +50,7 @@ describe("control-vietduo command mapping", () => {
     try {
       const handle = join(dir, "ui.json");
       writeFileSync(handle, JSON.stringify({
-        url: "http://127.0.0.1:19999", previewUrl: "http://127.0.0.1:5199/__threads.html", session: "vd-ui-19999",
+        url: "http://127.0.0.1:19999", previewUrl: "http://127.0.0.1:5299/__threads.html", session: "vd-ui-19999",
         binary: "/fixture/agent-browser", home: join(dir, "gone"), botId: "bot-1", logPath: "/fixture/server.log", chrome: null,
       }));
       await expect(runControlOmb(["ui", "snapshot", "--ui", handle])).rejects.toMatchObject({

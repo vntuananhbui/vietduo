@@ -6,8 +6,8 @@ import { appPermissionAllowed, appPermissionHandlers, emailDraftUrl, externalLin
 import { cloudPlanSnapshot, createCloudAccountClient } from "./cloud-account.mjs";
 import { myCloudOrigin, rememberedCloudHome } from "./cloud-home.mjs";
 
-const LOCAL_ORIGIN = "http://127.0.0.1:5199";
-const LOCAL_PAGE = "http://127.0.0.1:5199/chat?botId=bot-1";
+const LOCAL_ORIGIN = "http://127.0.0.1:5299";
+const LOCAL_PAGE = "http://127.0.0.1:5299/chat?botId=bot-1";
 
 test("grants notifications, clipboard, and fullscreen to the local renderer page", () => {
   for (const permission of ["notifications", "clipboard-read", "clipboard-sanitized-write", "fullscreen"]) {
@@ -40,8 +40,8 @@ test("allows media for audio (microphone) and guarded display-capture, denies vi
 test("refuses permissions to any other origin", () => {
   assert.equal(appPermissionAllowed("notifications", "https://other.example/chat", LOCAL_ORIGIN), false);
   assert.equal(appPermissionAllowed("clipboard-read", "http://127.0.0.1:5200/", LOCAL_ORIGIN), false);
-  assert.equal(appPermissionAllowed("media", "https://127.0.0.1:5199/", LOCAL_ORIGIN), false);
-  assert.equal(appPermissionAllowed("fullscreen", "http://localhost:5199/", LOCAL_ORIGIN), false);
+  assert.equal(appPermissionAllowed("media", "https://127.0.0.1:5299/", LOCAL_ORIGIN), false);
+  assert.equal(appPermissionAllowed("fullscreen", "http://localhost:5299/", LOCAL_ORIGIN), false);
 });
 
 test("keeps every privileged capability off even for the local renderer page", () => {

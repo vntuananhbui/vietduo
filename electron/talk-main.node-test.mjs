@@ -59,7 +59,7 @@ function harness({ packaged = true, appleSpeech = true, windowsSpeech = false, r
       finish: owner => { h.finished.push(owner); },
       busy: failing("busy", () => h.busy),
     },
-    packaged, devUrl: "http://127.0.0.1:5199", iconPath: join(here, "resources", "app-icon.png"),
+    packaged, devUrl: "http://127.0.0.1:5299", iconPath: join(here, "resources", "app-icon.png"),
     nativeImage: { createFromPath: () => ({ isEmpty: () => false, resize: () => ({ toPNG: () => Buffer.from("png") }) }) },
     openLink: link => { h.links.push(link); }, reveal: failing("reveal", () => { h.reveals += 1; }), log: line => { h.log.push(line); },
     fetch: url => { h.requests.push(["dev", String(url)]); return answer(`${url.pathname}${url.search}`); },
@@ -200,7 +200,7 @@ test("a press listens until the key's modifiers are let go, and asks this comput
   const dev = harness({ packaged: false });
   dev.start();
   dev.press();
-  assert.deepEqual(dev.requests, [["dev", "http://127.0.0.1:5199/api/bots?messages=0"]]);
+  assert.deepEqual(dev.requests, [["dev", "http://127.0.0.1:5299/api/bots?messages=0"]]);
   dev.talk.close();
 });
 

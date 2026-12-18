@@ -116,7 +116,7 @@ it("is offered only on the desktop app's own local page, and never where cloud d
   const config = { box: { configured: false, keySaved: false, signIn: NONE } };
   for (const port of ["8799", "18799", "28799"]) expect(boatSignInShown(config, { hostname: "127.0.0.1", port })).toEqual(NONE);
   expect(boatSignInShown(config, { hostname: "localhost", port: "8799" })).toEqual(NONE);
-  for (const page of [{ hostname: "127.0.0.1", port: "5199" }, { hostname: "127.0.0.1", port: "" }, { hostname: "my-server.example", port: "8799" }, { hostname: "192.168.1.20", port: "8799" }]) {
+  for (const page of [{ hostname: "127.0.0.1", port: "5299" }, { hostname: "127.0.0.1", port: "" }, { hostname: "my-server.example", port: "8799" }, { hostname: "192.168.1.20", port: "8799" }]) {
     expect(boatSignInShown(config, page), JSON.stringify(page)).toBeNull();
   }
   const local = { hostname: "127.0.0.1", port: "8799" };

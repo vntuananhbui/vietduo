@@ -523,7 +523,7 @@ describe("a pasted API key beside the sign-in", () => {
 
   it("only the three registered ports are ever a return address", () => {
     const signIn = signInWith(memory().persistence);
-    expect(() => signIn.start("owner", 5199)).toThrow();
+    expect(() => signIn.start("owner", 5299)).toThrow();
     expect(() => signIn.start("owner", 8800)).toThrow();
     for (const port of BOAT_SIGN_IN_PORTS) expect(new URL(signIn.start("owner", port).url).searchParams.get("redirect_uri")).toBe(`http://127.0.0.1:${port}/api/boat/oauth/callback`);
   });
@@ -767,7 +767,7 @@ describe("on the server", () => {
   });
 
   it("is not offered on a self-hosted server, a hosted Cloud or any other port: paste a key only", async () => {
-    for (const more of [{ desktop: false }, { hosted: true }, { port: 5199 }, { port: 8800 }]) {
+    for (const more of [{ desktop: false }, { hosted: true }, { port: 5299 }, { port: 8800 }]) {
       make(more);
       // Exactly what the config said before sign-in existed: nothing added.
       expect(host.statusPart(), JSON.stringify(more)).toEqual({});
