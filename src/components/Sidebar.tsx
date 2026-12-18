@@ -89,6 +89,7 @@ export { TeamMenuItems };
 import { SidebarResizeHandle, useSidebarWidth } from "./SidebarResizeHandle";
 import { SidebarPinnedArea } from "./SidebarPinnedArea";
 import { PHONE_TOP_BUTTON, SIMPLE_DESK_BUTTON, SIMPLE_ROW_FOCUS, SIMPLE_TOP_BUTTON, SidebarIconsSearch, SidebarSearchPill, sidebarCorner } from "./SidebarSimpleTop"; import { departmentCardTint } from "./SidebarTeamColor";
+import { DuoLogo, DuoMark } from "./DuoLogo";
 import { isSidebarToggle } from "@/lib/keyboard-shortcuts";
 import { SidebarRailSeparator, SimpleRailFooter } from "./SidebarSimpleRail";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -1283,6 +1284,7 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
       </div>
 
       {density === "icons" && !rail && !placeList?.coversRail && <DesktopWorkspaceSwitcher compact cloudHome={state.config?.cloudHome === true} place={state.config?.team?.name} owner={cloudOwner} howTo={state.cloudHowTo} onMenuClosed={endHowTo} />}
+      {density === "icons" ? <div data-sidebar-logo className="flex justify-center py-1"><DuoMark size={28} /></div> : <div data-sidebar-logo className="px-4 pb-2 pt-1"><DuoLogo /></div>}
       <OrganizationIdentity compact={density === "icons"} />
       {!phone && density !== "icons" && !inlineSearch && (!simple || lights) && (
         <div className={simple ? "px-4 pb-2" : "px-3 pb-2 pt-1"}>{searchPill}</div>

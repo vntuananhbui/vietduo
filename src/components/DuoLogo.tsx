@@ -1,10 +1,8 @@
-import { useId } from "react";
-
 const DW_SHAPE = "M29.5 14.6c0-3.1 3.4-5 6.1-3.4l20.6 12.9c4.6 2.9 4.6 9.6 0 12.5L35.6 49.5c-2.7 1.7-6.1-.3-6.1-3.4z";
 
 /** The VietDuo mark: a person (circle) and their digital worker (the mascot's rounded play shape) overlapping. */
 export function DuoMark({ size = 24, className }: { size?: number; className?: string }) {
-  const id = useId().replace(/:/g, "");
+  const id = "vietduo-mark";
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={className}>
       <defs>

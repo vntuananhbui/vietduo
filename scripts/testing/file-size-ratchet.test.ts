@@ -21,7 +21,7 @@ const LINES: Record<string, number> = {
   "electron/main.mjs": 3004,
   "electron/home-window.node-test.mjs": 1027,
   "server/store.ts": 2227,
-  "src/components/Sidebar.tsx": 1660,
+  "src/components/Sidebar.tsx": 1662,
   "server/drivers/claude.ts": 1781,
   "server/drivers/acp/core.ts": 1512,
   "server/drivers/codex.ts": 1570,
