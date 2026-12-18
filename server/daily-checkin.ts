@@ -11,7 +11,9 @@ import { z } from "zod";
 import { writeFileAtomic } from "./atomic.ts";
 
 // The app's own PostHog project; the phc_ token is a write-only public key, the same one the app's pages send with.
-const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
+// Empty unless VIETDUO_POSTHOG_KEY is set (read fresh, not cached at import, so tests can set it); opened() sends
+// nothing then.
+const token = (env: NodeJS.ProcessEnv = process.env) => env.VIETDUO_POSTHOG_KEY ?? "";
 const ENDPOINT = "https://us.i.posthog.com/i/v0/e/";
 const SEND_TIMEOUT_MS = 10_000;
 export const DAILY_CHECKIN_FILE = "daily-checkin.json";
@@ -55,7 +57,8 @@ export function createDailyCheckin(deps: DailyCheckinDeps) {
   return {
     /** A page opened this server: today's check-in goes, unless it already went or the switch is off. */
     async opened(): Promise<boolean> {
-      if (!deps.enabled()) {
+      const apiKey = token();
+      if (!apiKey || !deps.enabled()) {
         rmSync(file, { force: true });
         return false;
       }
@@ -68,7 +71,7 @@ export function createDailyCheckin(deps: DailyCheckinDeps) {
       try {
         const response = await send(ENDPOINT, {
           method: "POST", redirect: "error", cache: "no-store", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-          body: JSON.stringify({ api_key: TOKEN, event: "app_active", distinct_id: id, timestamp: new Date(now()).toISOString(), properties: {
+          body: JSON.stringify({ api_key: apiKey, event: "app_active", distinct_id: id, timestamp: new Date(now()).toISOString(), properties: {
             app_version: deps.version, platform: deps.kind, $os: OS[deps.platform ?? process.platform] ?? "other",
             $process_person_profile: false, $geoip_disable: true,
           } }),

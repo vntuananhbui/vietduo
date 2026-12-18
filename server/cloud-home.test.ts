@@ -104,10 +104,13 @@ it.each<[string, NodeJS.ProcessEnv]>([
   ["a short secret", contract({ OMB_CLOUD_BOOTSTRAP_SECRET: "S".repeat(42) })],
   ["a secret with padding", contract({ OMB_CLOUD_BOOTSTRAP_SECRET: `${"S".repeat(42)}=` })],
   ["the desktop app", contract({ OMB_DESKTOP_PARENT: "1" })],
-  ["a hosted team workspace too", contract({ OMB_ADMIN_URL: "https://cloud.example.test" })],
-  ["a hosted team workspace with a gateway", withGateway({ OMB_ADMIN_URL: "https://cloud.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_ADMIN_MEMBERSHIP: "portal" })],
 ])("refuses to start with %s", (_why, env) => {
   expect(() => cloudHomeConfiguration(env)).toThrow(/Cloud home configuration is invalid/);
+});
+
+it("no longer refuses OMB_ADMIN_* alongside a Cloud home contract: a hosted team workspace was an enterprise feature, and this build never loads a licence layer", () => {
+  expect(() => cloudHomeConfiguration(contract({ OMB_ADMIN_URL: "https://cloud.example.test" }))).not.toThrow();
+  expect(() => cloudHomeConfiguration(withGateway({ OMB_ADMIN_URL: "https://cloud.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_ADMIN_MEMBERSHIP: "portal" }))).not.toThrow();
 });
 
 it("never echoes a secret or token in its refusal", () => {

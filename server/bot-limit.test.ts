@@ -28,18 +28,23 @@ it("OMB_MAX_WORKSPACE_BOTS never lowers the limit, and anything but a whole numb
   }
 });
 
-it("a Cloud home, a Cloud team or a hosted workspace keeps the plan's 100 bots and says the setting was ignored", () => {
+it("a Cloud home or a Cloud team keeps the plan's 100 bots and says the setting was ignored", () => {
   const cloudHome = { OMB_CLOUD_ROLE: "home", OMB_MAX_WORKSPACE_BOTS: "5000" }, cloudTeam = { OMB_CLOUD_ROLE: "team", OMB_MAX_WORKSPACE_BOTS: "5000" };
-  const hosted = { OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_MAX_WORKSPACE_BOTS: "5000" };
-  // The server's own signal (server/index.ts): self-hosted is neither a Cloud home nor a hosted workspace.
+  // The server's own signal (server/index.ts): self-hosted is neither a Cloud home nor a hosted workspace. This build
+  // never loads a licence layer, so hostedWorkspaceConfigured() is always false: only a Cloud home or team is managed.
   const selfHosted = (env: NodeJS.ProcessEnv) => !cloudHomeConfigured(env) && !hostedWorkspaceConfigured(env);
-  for (const env of [cloudHome, cloudTeam, hosted]) {
+  for (const env of [cloudHome, cloudTeam]) {
     expect(selfHosted(env)).toBe(false);
     expect(workspaceBotLimit(env, selfHosted(env))).toMatchObject({ limit: 100, ignored: expect.stringContaining("ignored on a MausBot Cloud or hosted workspace") });
   }
   expect(workspaceBotLimit({ OMB_CLOUD_ROLE: "home" }, false)).toEqual({ limit: 100, ignored: null });
   const own = { OMB_MAX_WORKSPACE_BOTS: "5000" };
   expect(workspaceBotLimit(own, selfHosted(own))).toEqual({ limit: 5000, ignored: null });
+  // Setting OMB_ADMIN_URL alone no longer makes a server "hosted": that required an enterprise licence this build never
+  // loads, so such a server raises its own bot limit like any other self-hosted one.
+  const hosted = { OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_MAX_WORKSPACE_BOTS: "5000" };
+  expect(selfHosted(hosted)).toBe(true);
+  expect(workspaceBotLimit(hosted, selfHosted(hosted))).toEqual({ limit: 5000, ignored: null });
 });
 
 it("event logs are trimmed past a default ceiling where no limit is set, and past the person's limit where one is", () => {

@@ -4,7 +4,9 @@
 import { gunzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 
-const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token.
+const TOKEN = "phc_test-stand-in-key";
+vi.stubEnv("VITE_POSTHOG_KEY", TOKEN);
 const STORED = `ph_${TOKEN}_posthog`;
 const FIRST_PAGE = "https://first-tenant.mausbot.cloud/rooms/FIRST-ROOM?share-computer=FIRST-COMPUTER&utm_source=first-campaign";
 const REFERRER = "https://referrer.example/search?q=SECRET-REFERRER";

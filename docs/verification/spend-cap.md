@@ -22,33 +22,19 @@
 
 ## User path
 
-Settings → Usage → **Monthly spend limit** and **Sell prices** (enterprise).
-The History card shows a billable column once prices exist; the composer's
-send is refused with the limit message once the cap is reached.
+Settings → Usage → **Monthly spend limit** and **Sell prices** (gated behind
+the `budgets` / `billing` entitlements, which this build never grants: see
+Driving it below). The History card shows a billable column once prices
+exist; the composer's send is refused with the limit message once the cap is
+reached.
 
 ## Driving it
 
-```sh
-pnpm exec vitest run --no-file-parallelism server/spend-cap-api.test.ts
-```
-
-The test writes a stand-in enterprise layer (the folder shape core loads,
-granting `budgets` and `billing`) and launches the `control-omb` fixture with
-it through `launchVerificationServer(..., { dir, licenseKey })`. It sets a
-$0.015 cap and a default price list, sends two turns that the fake engine
-books at $0.01 each, and checks the third is refused with 409 `spend_cap`,
-that `/api/usage` reports the cap exceeded, warned, and priced, that the CSV
-carries `billable_usd`, and that raising the cap lets the next turn through.
-It also holds an admin and a chat-only event stream open across the two turns
-and checks the admin gets exactly one warning and one cap notice and the
-chat-only device gets neither.
-It prints the fixture's server log path and removes its temporary homes.
-The memory regression also proves that one helper reaching the cap blocks
-the next step in that same upkeep pass, and that raising the cap resumes it.
-
-For the same by hand, launch a fixture with `OMB_ENTERPRISE_DIR` pointing at a
-folder whose `server/index.js` exports such a `register()`, and
-`OMB_LICENSE_KEY` set to any value, then use the normal chat-turn commands.
+This build never loads a licence layer (server/enterprise.ts), so `entitled()`
+is always false and `spendState`/`assertWithinBudget` always return inert
+(`null` / never throws): the cap, its notices and the billable column cannot
+be exercised end to end here. The unit regressions below cover the same logic
+with an injected `isEntitled` predicate instead.
 
 ## Unit regressions
 

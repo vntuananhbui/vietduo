@@ -1,12 +1,17 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { checkinSilenced, createDailyCheckin, DAILY_CHECKIN_FILE } from "./daily-checkin.ts";
 
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+// A stand-in key: daily-checkin.ts reads VIETDUO_POSTHOG_KEY, not a hardcoded token.
+beforeEach(() => { vi.stubEnv("VIETDUO_POSTHOG_KEY", "phc_test-stand-in-key"); });
+afterEach(() => {
+  vi.unstubAllEnvs();
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 function server(options: { enabled?: () => boolean; ok?: boolean } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "omb-checkin-"));
@@ -51,6 +56,14 @@ describe("a server's daily check-in", () => {
     one.nextDay();
     expect(await one.checkin.opened()).toBe(false);
     expect(one.sent).toHaveLength(1);
+    expect(existsSync(one.file)).toBe(false);
+  });
+
+  it("sends nothing and deletes its id without VIETDUO_POSTHOG_KEY set", async () => {
+    vi.stubEnv("VIETDUO_POSTHOG_KEY", "");
+    const one = server();
+    expect(await one.checkin.opened()).toBe(false);
+    expect(one.sent).toHaveLength(0);
     expect(existsSync(one.file)).toBe(false);
   });
 

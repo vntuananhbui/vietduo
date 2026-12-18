@@ -4,7 +4,8 @@ import type { CaptureResult, PostHog } from "posthog-js";
 import { appVersion } from "@/lib/app-links";
 import { desktopSwitch, onUsageDataChange, OPT_OUT_KEY, setLocalUsageChoice, usageDataOn, usageEventsMayStart } from "./usage-data";
 
-const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
+// Empty unless the build sets VITE_POSTHOG_KEY; nothing is sent without one.
+const TOKEN = (import.meta.env.VITE_POSTHOG_KEY as string | undefined) ?? "";
 
 /** A page the desktop app shows: the app's bridge says so, in its own window and on a server's page alike. */
 const desktopPage = () => Boolean(globalThis.window?.ogb);
@@ -67,7 +68,7 @@ export function initAnalytics(): Promise<void> {
   keepStoredOptOut();
   wanted = true;
   if (!analyticsEnabled()) pending = [];
-  if (client || !analyticsEnabled() || !usageEventsMayStart()) return Promise.resolve();
+  if (client || !TOKEN || !analyticsEnabled() || !usageEventsMayStart()) return Promise.resolve();
   loading ??= import("posthog-js")
     .then(({ default: posthog }) => start(posthog))
     .catch(() => {
@@ -80,7 +81,7 @@ export function initAnalytics(): Promise<void> {
 }
 
 function start(posthog: PostHog) {
-  if (!analyticsEnabled()) {
+  if (!TOKEN || !analyticsEnabled()) {
     pending = [];
     return;
   }

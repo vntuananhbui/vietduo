@@ -20,9 +20,10 @@ vi.mock("./codex-release.ts", async (importOriginal) => ({
 describe("CodexDriver turns (fake app-server)", () => {
   const fx = useCodexTurns();
 
+  // A hosted, admin-managed workspace was an enterprise-licensed feature (OMB_ADMIN_URL alone no longer counts as one:
+  // this build never loads a licence layer), so only a Cloud home forces the device code here.
   it.each([
     ["Cloud home", "OMB_CLOUD_ROLE", "home"],
-    ["hosted enterprise", "OMB_ADMIN_URL", "https://admin.example.test"],
   ])("signs each added ChatGPT account in on %s with Codex's device code, in a Codex home of its own", async (_name, variable, value) => {
     vi.stubEnv(variable, value);
     const planCalls = (["models", "accessToken", "snapshot", "start", "signOut"] as const)

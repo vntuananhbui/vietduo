@@ -8,7 +8,9 @@ import { expect, it, vi } from "vitest";
 
 /** What Electron makes of the packaged app's name and version, the same on every platform but for the system part. */
 const DESKTOP_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) OpenMausBot/0.1.186 Chrome/150.0.7871.250 Electron/43.8.13 Safari/537.36";
-const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token.
+const TOKEN = "phc_test-stand-in-key";
+vi.stubEnv("VITE_POSTHOG_KEY", TOKEN);
 
 const sent: Array<{ url: string; body: unknown }> = [];
 class RecordingXhr {

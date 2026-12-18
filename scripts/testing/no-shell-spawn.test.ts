@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { hostTimeout } from "../../server/testing/host-timeout.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
-const ROOTS = ["server", "electron", "src", "shared", "companion", "connector", "relay", "scripts", "enterprise"];
+const ROOTS = ["server", "electron", "src", "shared", "companion", "connector", "relay", "scripts"];
 const SKIP_DIRS = new Set(["node_modules", "vendor", "dist", "dist-native", "dist-server", "target", "fixtures", "testing"]);
 const TEST = /(?:\.test\.|\.node-test\.|\.e2e\.test\.|\/testing\/)/;
 const SOURCE = /\.(?:ts|tsx|mts|mjs|cjs|js|jsx)$/;
@@ -158,9 +158,9 @@ describe("no spawn builds a command line through a shell", () => {
   it("product code has no `shell: true` spawn option (SECURITY.md)", () => {
     const offenders_ = ROOTS.flatMap((root) => {
       const dir = join(ROOT, root);
-      // A root this checkout does not carry (the open-source edition drops enterprise/); anything else — a permission
-      // error, a symlink to an unreadable target — is a real failure and must not read as a clean scan. `stat`, not
-      // `existsSync`: Node answers `false` for a path it cannot stat, which would hide exactly those failures.
+      // A root this checkout does not carry; anything else — a permission error, a symlink to an unreadable target —
+      // is a real failure and must not read as a clean scan. `stat`, not `existsSync`: Node answers `false` for a path
+      // it cannot stat, which would hide exactly those failures.
       try { statSync(dir); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; }
       return walk(dir).flatMap((file) => {
         const source = readFileSync(file, "utf8");
