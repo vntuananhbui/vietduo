@@ -9,6 +9,7 @@ import { isPlaceId } from "@/lib/place-chat";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { ComputerCard } from "./ComputerTab";
 import { BotConversations } from "./Conversations";
+import { MembersCard } from "./MembersCard";
 import type { SimplePageId } from "./page-registry";
 import { PendingCard } from "./Pending";
 import { RoutinesCard } from "./Routines";
@@ -51,6 +52,7 @@ export function DetailsTab({ bot, derived, onOpen }: {
 }) {
   return (
     <div data-panel-tabpanel="details" className={panelTabStackCls}>
+      <MembersCard bot={bot} />
       <BotConversations bot={bot} onOpen={onOpen} />
       <RoutinesCard bot={bot} routines={derived.botRoutines} onOpen={onOpen} />
       {!isPlaceId(bot.id) && <PendingCard key={bot.id} bot={bot} />}

@@ -111,6 +111,35 @@ describe("importing a whole team", () => {
     expect(app.events.filter((kind) => kind === "bot")).toHaveLength(3);
   });
 
+  it("saves the DW's own picture once and pins its URL and emoji on every member, distinct from each bot's own avatar", async () => {
+    const app = await installation();
+    const document: PackageDocument = app.parsePackageDocument(fixture("team-avatar.v2.json"));
+    const result = app.importer.importPackageDocument(document, { trust: "file", mode: "add" }, app.deps);
+    if (result.alreadyAdded) throw new Error("unexpected");
+    const bots = result.bots.map((bot) => app.store.bot(bot.id)!);
+    expect(bots).toHaveLength(3);
+    for (const bot of bots) {
+      expect(bot.installedPackage?.teamAvatar?.url).toMatch(/^\/api\/attachments\/[\w-]+\.png$/);
+      expect(bot.installedPackage?.teamAvatar?.crop).toBe("circle");
+      expect(bot.installedPackage?.teamEmoji).toBe("💼");
+    }
+    const urls = new Set(bots.map((bot) => bot.installedPackage?.teamAvatar?.url));
+    expect(urls.size).toBe(1);
+    expect(bots.find((bot) => bot.installedPackage?.agentKey === "lead")?.avatarUrl).toBeFalsy();
+  });
+
+  it("imports a package with no team picture exactly as before: no teamAvatar or teamEmoji on any bot", async () => {
+    const app = await installation();
+    const document: PackageDocument = app.parsePackageDocument(fixture("full-team.v2.json"));
+    const result = app.importer.importPackageDocument(document, { trust: "file", mode: "add" }, app.deps);
+    if (result.alreadyAdded) throw new Error("unexpected");
+    for (const bot of result.bots) {
+      const installed = app.store.bot(bot.id)!.installedPackage!;
+      expect(installed).not.toHaveProperty("teamAvatar");
+      expect(installed).not.toHaveProperty("teamEmoji");
+    }
+  });
+
   it("brings a new install's chrome MausBot back in chrome from its own export", async () => {
     const app = await installation();
     app.store.seedIfEmpty();

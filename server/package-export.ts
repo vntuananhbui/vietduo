@@ -311,6 +311,10 @@ export interface TeamExportInput {
   skillSelection?: "all" | "chosen";
   memoryByBot?: ReadonlyMap<string, ReadonlyArray<{ path: string; text: string }>>;
   avatars?: Readonly<Record<string, unknown>>;
+  /** The DW's own picture, distinct from any one bot's — same shape and limits as `avatars`' values. */
+  teamAvatar?: unknown;
+  teamAvatarCrop?: "circle" | "rounded" | "square";
+  teamEmoji?: string;
   mcpServers?: Readonly<Record<string, unknown>>;
   skipped?: readonly TeamExportSkip[];
   preset?: DefaultsPreset | null;
@@ -668,6 +672,14 @@ export function createTeamPackageExport(input: TeamExportInput): TeamExportResul
 
   const chief = bots.find((bot) => bot.chiefOfStaff);
   const brief = input.brief?.trim() ? input.brief : undefined;
+  let appearance: NonNullable<PackageDefinition["team"]>["appearance"];
+  if (input.teamAvatar !== undefined) {
+    const prepared = picture(input.teamAvatar);
+    if (typeof prepared === "string") skipped.push({ part: "team.appearance.avatar", reason: prepared });
+    else appearance = { ...appearance, avatar: { ...prepared, crop: input.teamAvatarCrop ?? "circle" } };
+  }
+  const teamEmoji = input.teamEmoji?.trim();
+  if (teamEmoji) appearance = { ...appearance, emoji: teamEmoji };
   const definition: PackageDefinition = {
     id: packageId,
     release,
@@ -686,6 +698,7 @@ export function createTeamPackageExport(input: TeamExportInput): TeamExportResul
       name: (team || displayName).slice(0, 60).trim(),
       ...(brief ? { brief } : {}),
       ...(chief ? { leader: botKeys.get(chief.id)! } : {}),
+      ...(appearance ? { appearance } : {}),
     },
     agents,
   };

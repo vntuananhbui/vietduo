@@ -181,6 +181,12 @@ describe("package v2 reader", () => {
     ["a GIF picture", (doc: any) => { doc.package.agents[0].appearance.avatar.mime = "image/gif"; }, "agents[lead].appearance.avatar.mime must be a PNG, JPEG or WebP picture"],
     ["an SVG picture", (doc: any) => { doc.package.agents[0].appearance.avatar.mime = "image/svg+xml"; }, "agents[lead].appearance.avatar.mime must be a PNG, JPEG or WebP picture"],
     ["a picture whose bytes are not its type", (doc: any) => { doc.package.agents[0].appearance.avatar.mime = "image/jpeg"; }, "agents[lead].appearance.avatar.data is not a JPEG picture"],
+    ["a team picture whose bytes are not its type", (doc: any) => {
+      doc.package.team.appearance = { avatar: { ...doc.package.agents[0].appearance.avatar, mime: "image/jpeg" } };
+    }, "team.appearance.avatar.data is not a JPEG picture"],
+    ["a team picture too large to decode", (doc: any) => {
+      doc.package.team.appearance = { avatar: { mime: "image/png", data: Buffer.from("a".repeat(70_000)).toString("base64"), crop: "circle" } };
+    }, "team.appearance.avatar.data is larger than 64 KB"],
     ["a daily log as a starter note", (doc: any) => { doc.package.agents[0].seed.memory["memory/log/2026-09-01.md"] = "Private day."; }, 'agents[lead].seed.memory["memory/log/2026-09-01.md"] must be MEMORY.md or memory/<topic>.md'],
     ["an unknown room member", (doc: any) => { doc.package.rooms[0].members.push("ghost"); }, "Room desk references unknown agent: ghost"],
     ["an unknown skill on a preset", (doc: any) => { doc.package.presets[0].skills = ["missing"]; }, "Preset support references unknown skill: missing"],
@@ -196,6 +202,21 @@ describe("package v2 reader", () => {
     const error = refusal(document);
     expect(error.code).toBe("invalid");
     expect(error.message).toContain(sentence);
+  });
+
+  it("accepts an optional team picture and emoji, and stays valid without either", () => {
+    const withoutAppearance = parsePackageDocument(fixture("full-team.v2.json"));
+    expect(withoutAppearance.package.team?.appearance).toBeUndefined();
+
+    const document = fixture("full-team.v2.json");
+    const avatar = document.package.agents[0].appearance.avatar;
+    document.package.team.appearance = { avatar, emoji: "🛠️" };
+    const parsed = parsePackageDocument(document);
+    expect(parsed.package.team?.appearance).toEqual({ avatar, emoji: "🛠️" });
+
+    const emojiOnly = fixture("full-team.v2.json");
+    emojiOnly.package.team.appearance = { emoji: "📣" };
+    expect(parsePackageDocument(emojiOnly).package.team?.appearance).toEqual({ emoji: "📣" });
   });
 
   it("keeps library packages to skills and presets", () => {
@@ -235,6 +256,14 @@ describe("secrets inside text", () => {
     // The original is untouched; the redacted copy still validates.
     expect(document.package.summary).toContain("abcdefgh12345678");
     expect(() => parsePackageDocument(first.document)).not.toThrow();
+  });
+
+  it("never rewrites the team's own picture bytes either", () => {
+    const input = fixture("full-team.v2.json");
+    input.package.team.appearance = { avatar: input.package.agents[0].appearance.avatar };
+    const document = parsePackageDocument(input);
+    const picture = document.package.team!.appearance!.avatar!.data;
+    expect(redactPackageSecrets(document).document.package.team!.appearance!.avatar!.data).toBe(picture);
   });
 
   it("never rewrites picture bytes, and a redaction that breaks a skill fails the re-parse", () => {
@@ -288,6 +317,15 @@ describe("files for older apps", () => {
     expect(v1.package.routines).toEqual([expect.objectContaining({ key: "daily-digest", enabledAfterInstall: false })]);
     expect(v1.package.skills?.entries.map((skill) => skill.name)).toEqual(["pricing-policy", "research-brief"]);
     expect(JSON.stringify(v1)).not.toMatch(/"avatar"|"seed"|"approval"|"connections"|"presets"|"brief"/);
+  });
+
+  it("drops the team's own picture for an older app, which has no such concept", () => {
+    const input = fixture("full-team.v2.json");
+    input.package.team.appearance = { avatar: input.package.agents[0].appearance.avatar, emoji: "🛠️" };
+    const result = downgradeToV1(parsePackageDocument(input));
+    if ("error" in result) throw new Error(result.error);
+    expect(result.dropped).toContain("team.appearance");
+    expect(JSON.stringify(parsePackageV1(result.document))).not.toContain("🛠️");
   });
 
   it("drops run on startup for an older app, and says so", () => {

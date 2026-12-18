@@ -21,7 +21,7 @@ const LINES: Record<string, number> = {
   "electron/main.mjs": 3004,
   "electron/home-window.node-test.mjs": 1027,
   "server/store.ts": 2227,
-  "src/components/Sidebar.tsx": 1601,
+  "src/components/Sidebar.tsx": 1660,
   "server/drivers/claude.ts": 1781,
   "server/drivers/acp/core.ts": 1512,
   "server/drivers/codex.ts": 1570,
@@ -43,6 +43,7 @@ const LINES: Record<string, number> = {
   "server/meetings/meetbot.ts": 1047,
   "server/mcp-oauth.ts": 1022,
   "packages/phone-protocol/src/wire.ts": 1002, // The driver wire contract: one shared file keeps every request and reply shape together.
+  "shared/package-format.ts": 1010, // The team/bot package document schema, parsing and redaction, including the DW team avatar/emoji fields.
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
 };
 

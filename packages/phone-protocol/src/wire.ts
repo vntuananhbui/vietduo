@@ -246,6 +246,11 @@ export interface InstalledPackageMetadata {
   ref?: string;
   /** org only: the release bytes that were applied */
   sha256?: string;
+  /** The whole DW's own picture, distinct from this bot's own avatar; pinned on every member bot of the install so
+   * any one of them answers what the DW looks like. Absent when the package named no team avatar. */
+  teamAvatar?: { url: string; crop: BotAvatarCrop };
+  /** Shown instead of teamAvatar when the package named an emoji but no picture. */
+  teamEmoji?: string;
 }
 
 /** One service's connector tool grant: `"*"` widens to every tool on the

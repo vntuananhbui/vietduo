@@ -7,6 +7,7 @@ import { hiddenFromSidebar, someoneElsesDefaultBot } from "./default-bot";
 import { botShowsUnread } from "./bot-unread";
 import { reorderNamesStable } from "../../shared/bot-order";
 
+export const DW_SECTION_ID = "builtin:digital-workers";
 export const PINNED_SECTION_ID = "builtin:pinned";
 export const UNREAD_SECTION_ID = "builtin:unread";
 export const CHANNELS_SECTION_ID = "builtin:channels";
@@ -60,6 +61,7 @@ export function userSectionName(id: SidebarSectionId): string | null {
 }
 
 export function sidebarSectionLabel(id: SidebarSectionId): string {
+  if (id === DW_SECTION_ID) return "Your Digital Workers";
   if (id === PINNED_SECTION_ID) return "Pinned";
   if (id === UNREAD_SECTION_ID) return "Unread";
   if (id === CHANNELS_SECTION_ID) return "Group chats";

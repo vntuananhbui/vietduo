@@ -257,6 +257,14 @@ function runImport(source: ImportSource, options: PackageImportOptions, deps: Pa
     // Always a new section: never merge into an existing one or replace its Chief.
     section = options.noDepartment ? undefined : takeImportName(teamName, existingSections, 60);
 
+    let teamAvatar: InstalledPackageMetadata["teamAvatar"];
+    if (pkg?.team?.appearance?.avatar) {
+      const bytes = decodeBase64(pkg.team.appearance.avatar.data);
+      if (!bytes) throw new Error(`The team picture for ${teamName} could not be read`);
+      teamAvatar = { url: deps.images.save(bytes, pkg.team.appearance.avatar.mime), crop: pkg.team.appearance.avatar.crop };
+    }
+    const teamEmoji = pkg?.team?.appearance?.emoji;
+
     const serverForKey = new Map<string, string>();
     const connections: PackageImportResult["connections"] = [];
     if (pkg?.connections?.length) {
@@ -331,6 +339,8 @@ function runImport(source: ImportSource, options: PackageImportOptions, deps: Pa
             installId,
             agentKey: member.key,
             ...(agent?.approval ? { suggestedApproval: agent.approval } : {}),
+            ...(teamAvatar ? { teamAvatar } : {}),
+            ...(teamEmoji ? { teamEmoji } : {}),
             ...(org ? { publisher: { ...org.publisher }, ref: org.ref, sha256: org.sha256 } : {}),
           }
         : undefined;

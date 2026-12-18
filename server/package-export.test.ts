@@ -373,6 +373,24 @@ describe("whole-team export (package v2)", () => {
     expect(gif.skipped).toContainEqual({ part: "agents[morgan].appearance.avatar", reason: "picture_invalid" });
   });
 
+  it("carries the DW's own picture and emoji, distinct from any one bot's avatar", () => {
+    const result = createTeamPackageExport({ ...fixture(), teamAvatar: `data:image/png;base64,${PNG}`, teamAvatarCrop: "square", teamEmoji: "💼" });
+    expect(result.document.package.team?.appearance).toEqual({ avatar: { mime: "image/png", data: PNG, crop: "square" }, emoji: "💼" });
+    expect(result.document.package.agents[0]?.appearance.avatar).toEqual({ mime: "image/png", data: PNG, crop: "rounded" });
+  });
+
+  it("defaults the team picture's crop to circle, and skips it like any other bad picture", () => {
+    const circle = createTeamPackageExport({ ...fixture(), teamAvatar: `data:image/png;base64,${PNG}` });
+    expect(circle.document.package.team?.appearance).toEqual({ avatar: { mime: "image/png", data: PNG, crop: "circle" } });
+    const refused = createTeamPackageExport({ ...fixture(), teamAvatar: `data:image/gif;base64,R0lGODlhAQABAAAAACw=` });
+    expect(refused.skipped).toContainEqual({ part: "team.appearance.avatar", reason: "picture_invalid" });
+    expect(refused.document.package.team?.appearance).toBeUndefined();
+  });
+
+  it("leaves the team with no appearance at all when nothing is offered, as every export did before", () => {
+    expect(createTeamPackageExport(fixture()).document.package.team?.appearance).toBeUndefined();
+  });
+
   it("keeps every key after renaming a bot, a group chat, a routine and the team", () => {
     const first = createTeamPackageExport(fixture());
     const renamed = fixture();

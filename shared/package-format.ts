@@ -325,6 +325,13 @@ const appearanceSchema = z.object({
   avatar: avatarSchema.optional(),
 });
 
+/** The DW's own picture, separate from any one agent's: a sidebar shows the whole team as one person. Only the
+ * picture is validated like an agent's; the emoji is a short fallback the schema does not otherwise constrain. */
+const teamAppearanceSchema = z.object({
+  avatar: avatarSchema.optional(),
+  emoji: optionalText(32),
+});
+
 /** Starter notes travel as MEMORY.md plus topic files. Daily logs never do. */
 export function isSeedPath(path: string): boolean {
   return path === "MEMORY.md" || (path.startsWith("memory/") && /^[\w][\w .-]{0,199}\.md$/.test(path.slice(7)));
@@ -466,6 +473,7 @@ export const packageDocumentSchema = z.object({
       }).optional(),
       /** The team's Chief of Staff. */
       leader: key.optional(),
+      appearance: teamAppearanceSchema.optional(),
     }).optional(),
     agents: z.array(agentSchema).max(200).default([]),
     rooms: z.array(roomSchema).max(30).optional(),
@@ -491,6 +499,7 @@ export type PackageSkill = NonNullable<PackageDefinition["skills"]>["entries"][n
 export type PackagePreset = NonNullable<PackageDefinition["presets"]>[number];
 export type PackageConnection = NonNullable<PackageDefinition["connections"]>[number];
 export type PackageAvatar = NonNullable<PackageAgent["appearance"]["avatar"]>;
+export type PackageTeamAppearance = NonNullable<NonNullable<PackageDefinition["team"]>["appearance"]>;
 export type PackageRoutineSchedule = PackageRoutine["schedule"];
 
 
@@ -819,6 +828,7 @@ export function downgradeToV1(document: PackageDocument):
   if (pkg.notes !== undefined) dropped.push("package.notes");
   if (pkg.team.name !== pkg.name.slice(0, 60).trim()) dropped.push("team.name");
   if (pkg.team.brief !== undefined) dropped.push("team.brief");
+  if (pkg.team.appearance) dropped.push("team.appearance");
   for (const skill of pkg.skills?.entries ?? []) if (!referenced.has(skill.name)) dropped.push(`skills[${skill.name}]`);
   for (const preset of pkg.presets ?? []) dropped.push(`presets[${preset.key}]`);
   for (const connection of pkg.connections ?? []) dropped.push(`connections[${connection.key}]`);
