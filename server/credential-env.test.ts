@@ -15,7 +15,7 @@ describe("credential env strippers", () => {
   });
 
   it("workspace credentials go in any casing, control-plane ones as before", () => {
-    const env: Record<string, string | undefined> = { Xai_Api_Key: "x", vd_openrouter_api_key: "o", vd_cloud_ai_token: "t", HOME: "/h" };
+    const env: Record<string, string | undefined> = { Xai_Api_Key: "x", vietduo_openrouter_api_key: "o", vietduo_cloud_ai_token: "t", HOME: "/h" };
     stripWorkspaceCredentialEnv(env);
     expect(env).toEqual({ HOME: "/h" });
   });

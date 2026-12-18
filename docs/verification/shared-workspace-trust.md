@@ -88,7 +88,7 @@ pnpm exec vitest run server/request-auth.test.ts server/decision-log.test.ts \
   `service`, the desktop capability overriding `service`, the serving CLI's
   secret opening the pairing route and nothing else, and the start-up choice.
 - A portal-membership workspace with shared Full access over loopback was
-  proven by `server/hosted-access.test.ts`, removed with the enterprise
+  proven by the hosted-access fixture, removed with the enterprise
   layer: this build never loads a licence, so `createWorkspaceAccess` always
   returns `null`, `sharedWorkspaceFullAccessEnabled()` is always false, and
   that scenario can no longer happen here.

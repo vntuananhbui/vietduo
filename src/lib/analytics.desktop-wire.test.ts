@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url":"http://127.0.0.1:5174/","settings":{"disableJavaScriptFileLoading":true,"disableJavaScriptEvaluation":true,"disableCSSFileLoading":true,"disableIframePageLoading":true}}
-// The real posthog-js on a page the desktop app shows, behind a recording network stub. The app's user agent names the
-// app, and posthog-js sends nothing from a user agent with a crawler's mark ("bot/" is one) unless told the page is no
-// crawler. One flow: posthog-js is a single instance per process.
+// The real posthog-js on a page the desktop app shows, behind a recording network stub. posthog-js sends nothing from
+// a user agent with a crawler's mark ("bot/" is one) unless told the page is no crawler. VietDuo's own packaged name
+// carries no such mark (its predecessor's, MausBot, coincidentally did), so this stands in for whatever future name,
+// embedded component, or corporate proxy might add one, to keep the override (opt_out_useragent_filter) under test.
+// One flow: posthog-js is a single instance per process.
 import { gunzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 
-/** What Electron makes of the packaged app's name and version, the same on every platform but for the system part. */
-const DESKTOP_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) VietDuo/0.1.186 Chrome/150.0.7871.250 Electron/43.8.13 Safari/537.36";
+/** What Electron makes of the packaged app's name and version, the same on every platform but for the system part,
+ * with a stand-in crawler mark appended (see the file comment above). */
+const DESKTOP_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) VietDuo/0.1.186 Chrome/150.0.7871.250 Electron/43.8.13 Safari/537.36 testbot/1";
 // A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token.
 const TOKEN = "phc_test-stand-in-key";
 vi.stubEnv("VITE_POSTHOG_KEY", TOKEN);

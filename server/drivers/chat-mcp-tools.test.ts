@@ -62,13 +62,14 @@ describe("configured MCP environment", () => {
   it("strips the workspace, provider and control-plane secrets, and lets the server set its own", () => {
     const inherited = {
       PATH: "/bin", ORDINARY_SETTING: "kept",
-      OPENAI_COMPAT_API_KEY: "workspace-key", vd_composio_broker_token: "broker-token",
+      OPENAI_COMPAT_API_KEY: "workspace-key", vietduo_composio_broker_token: "broker-token",
       openai_api_key: "provider-key", ANTHROPIC_API_KEY: "provider-key", VIETDUO_CLOUD_AI_TOKEN: "cloud-token",
     };
     const env = chatMcpEnvironment({ MCP_TOKEN: "its own", ANTHROPIC_API_KEY: "explicitly given" }, inherited);
     expect(env).toMatchObject({ ORDINARY_SETTING: "kept", MCP_TOKEN: "its own", ANTHROPIC_API_KEY: "explicitly given" });
     expect(env.OPENAI_COMPAT_API_KEY).toBeUndefined();
-    expect(env.vd_composio_broker_token).toBeUndefined();
+    // Lowercase, to match VIETDUO_COMPOSIO_BROKER_TOKEN (WORKSPACE_CREDENTIAL_ENV) case-insensitively.
+    expect(env.vietduo_composio_broker_token).toBeUndefined();
     expect(env.openai_api_key).toBeUndefined();
     expect(env.VIETDUO_CLOUD_AI_TOKEN).toBeUndefined();
   });

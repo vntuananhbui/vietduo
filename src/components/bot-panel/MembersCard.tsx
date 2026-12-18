@@ -5,10 +5,23 @@ import { t } from "@/lib/i18n";
 import { stateForBot } from "@/lib/mascot";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { cn } from "@/lib/cn";
-import { openBot, useStore, visibleMessages, type Bot } from "@/state/store";
+import { openBot, visibleMessages, type AppState, type Bot } from "@/state/store";
+import { sameFields, sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { sidebarBotStatus } from "../SidebarBotActivity";
 import { BotAvatar } from "../Avatar";
 import { Card } from "./rows";
+
+const NO_QUEUED: AppState["pendingQueued"] = {};
+
+/** `pendingQueued` scoped to just this section's members, so another bot's own turn never touches it. */
+function membersPendingQueued(members: readonly Bot[], pendingQueued: AppState["pendingQueued"]): AppState["pendingQueued"] {
+  let scoped: Record<string, AppState["pendingQueued"][string]> | null = null;
+  for (const member of members) for (const threadId of [member.threadId, ...(member.tasks ?? []).map((task) => task.threadId)]) {
+    const entries = pendingQueued[threadId];
+    if (entries?.length) (scoped ??= {})[threadId] = entries;
+  }
+  return scoped ?? NO_QUEUED;
+}
 
 function memberStatusText(member: Bot, pendingQueued: Record<string, unknown[]>): string {
   const { waiting, working } = sidebarBotStatus(member, pendingQueued);
@@ -19,10 +32,13 @@ function memberStatusText(member: Bot, pendingQueued: Record<string, unknown[]>)
 }
 
 export function MembersCard({ bot }: { bot: Bot }) {
-  const { state, dispatch } = useStore();
+  const dispatch = useStoreDispatch();
   const showThreads = useShowThreads();
   const section = bot.section?.trim();
-  const members = section ? state.bots.filter((candidate) => !candidate.hidden && candidate.section?.trim() === section) : [];
+  const { members, pendingQueued } = useStoreSelector((state) => {
+    const list = section ? state.bots.filter((candidate) => !candidate.hidden && candidate.section?.trim() === section) : [];
+    return { members: list, pendingQueued: membersPendingQueued(list, state.pendingQueued) };
+  }, (a, b) => sameItems(a.members, b.members) && sameFields(a.pendingQueued, b.pendingQueued));
   if (!members.length || !isDwSection(members)) return null;
   const entry = dwEntryBot(members);
   const ordered = dwMemberOrder(members, entry);
@@ -31,7 +47,7 @@ export function MembersCard({ bot }: { bot: Bot }) {
     <Card label={t("botPanel.members.title")} anchor="members">
       {ordered.map((member) => {
         const open = () => openBot(dispatch, member, showThreads);
-        const status = memberStatusText(member, state.pendingQueued);
+        const status = memberStatusText(member, pendingQueued);
         const current = member.id === bot.id;
         const label = [member.name, member.title.trim(), status, member.id === entry.id ? t("botPanel.members.lead") : ""].filter(Boolean).join(" · ");
         return (

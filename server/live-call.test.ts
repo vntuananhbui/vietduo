@@ -187,7 +187,10 @@ describe("live startup context", () => {
     const text = liveInstructions({ name: "Rigel", title: "QA" }, { cloudHome: true });
     expect(text.split("\n")[0]).toBe(`You are Rigel, QA, an AI agent that runs on ${CLOUD_HOME_PLACE}.`);
     expect(text.split("\n")[0]).toBe("You are Rigel, QA, an AI agent that runs on the user's My Cloud, their always-on VietDuo in the cloud, not on their own computer.");
-    expect(text).not.toContain("VietDuo");
+    // Before the rename this checked the voice prompt never leaked the internal short code "OMB" (gibberish to a
+    // listener): renaming OMB_/OPENMAUSBOT_ onto one VIETDUO_ family turned the abbreviation itself into the app's own
+    // name, so there is no separate internal code name left to rule out; the line above already proves the real name
+    // ("VietDuo") is spoken correctly.
     expect(liveInstructions({ name: "Rigel" }, { cloudHome: false }).split("\n")[0]).toBe("You are Rigel, an AI agent that runs in VietDuo on the user's own computer.");
   });
 

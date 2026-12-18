@@ -773,7 +773,8 @@ describe("CodexDriver turns (fake app-server)", () => {
     expect(seen.argv).toContain("features.shell_snapshot=false");
     expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config["shell_environment_policy.exclude"]).toEqual([
       "USER_SECRET_*", "VIETDUO_REMOTE_MCP_CONFIG_*",
-      "ELECTRON_RUN_AS_NODE", "GITHUB_PERSONAL_ACCESS_TOKEN", "VIETDUO_COMMS_TOKEN", "VIETDUO_CONNECTORS_TOKEN", "VIETDUO_PHONE_TOKEN", "OVERRIDDEN",
+      // Sorted: "VIETDUO_" (renamed from "OMB_") now sorts after "OVERRIDDEN", not before it.
+      "ELECTRON_RUN_AS_NODE", "GITHUB_PERSONAL_ACCESS_TOKEN", "OVERRIDDEN", "VIETDUO_COMMS_TOKEN", "VIETDUO_CONNECTORS_TOKEN", "VIETDUO_PHONE_TOKEN",
     ]);
   });
 

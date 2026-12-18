@@ -172,7 +172,7 @@ describe("canonical thread links", () => {
       `vietduo://thread/${uuid}/extra?bot=scout`,
       `vietduo://thread/${uuid}?bot=scout&x=1`,
       `vietduo://thread/${uuid}?bot=`,
-      `vietduo://thread/${uuid}?bot=scout`,
+      `vd://thread/${uuid}?bot=scout`,
       "https://thread/" + uuid,
     ]) {
       expect(parseThreadRefUrl(miss)).toBeNull();

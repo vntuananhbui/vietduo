@@ -68,15 +68,3 @@ finish the first-run welcome and its tour, then:
    step opens the app's own flow.
 3. Its sidebar menu offers **Hide from sidebar**, not Archive or Delete; the
    switch in Settings → General brings it back.
-
-Evidence: [popup, light](evidence/vietduo/welcome-light.png),
-[popup, dark](evidence/vietduo/welcome-dark.png),
-[customise panel](evidence/vietduo/welcome-customize-light.png),
-[uploaded picture](evidence/vietduo/welcome-upload-light.png),
-[the fly-in](evidence/vietduo/fly-in.gif), [slowed](evidence/vietduo/fly-in-slow.gif),
-[compact, icon rail and reduced motion](evidence/vietduo/fly-in-compact-rail-reduced.png),
-[intro and setup](evidence/vietduo/added-light.png),
-[menu](evidence/vietduo/menu-light.png),
-[Settings, switched off](evidence/vietduo/settings-off.png),
-[chrome picture, light](evidence/vietduo/chrome-picture-daylight.png),
-[chrome picture, dark](evidence/vietduo/chrome-picture-midnight.png).

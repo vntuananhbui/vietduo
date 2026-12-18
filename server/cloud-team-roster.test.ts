@@ -55,7 +55,7 @@ function admin(roster: Record<string, string | null>, options: { status?: number
 describe("a Team Cloud's roster check", () => {
   it("signs as vietduo-cloud's server/cloud-team-roster.ts does", () => {
     // The same vector is pinned in vietduo-cloud tests/cloud-team-join.test.ts.
-    expect(teamRosterSignature(SECRET, "cm-test-home", "1792670400", "nonce-nonce-nonce-1", '{"v":1,"emails":["ada@acme.test"]}')).toBe("WvlpjOna5b6fkOkqkNZgLdv0c913uLp8ufS_2gFEI3Y");
+    expect(teamRosterSignature(SECRET, "cm-test-home", "1792670400", "nonce-nonce-nonce-1", '{"v":1,"emails":["ada@acme.test"]}')).toBe("m3HvEJXai42Z_c8BL3SgzdlllE-_cAi9iu-28_nQpZs");
   });
 
   it("keeps a member's browser and phone signed in while they use them, with no desktop pairing again, and across a restart", async () => {

@@ -303,8 +303,8 @@ describe("escapeEnvelope", () => {
     expect(escapeEnvelope("[vietduo Assignment as_x]")).toBe("(vietduo Assignment as_x]");
     expect(escapeEnvelope("[VietDuo  assignment")).toBe("(VietDuo  assignment");
     expect(escapeEnvelope("[VietDuo\nassignment")).toBe("(VietDuo\nassignment");
-    // Cyrillic О, М, В and a zero-width space after the bracket
-    expect(escapeEnvelope("[​ОМВ assignment as_x]")).toBe("(​ОМВ assignment as_x]");
+    // Fullwidth look-alikes of "Vietduo" and a zero-width space after the bracket
+    expect(escapeEnvelope("[​Ｖｉｅｔｄｕｏ assignment as_x]")).toBe("(​Ｖｉｅｔｄｕｏ assignment as_x]");
     expect(escapeEnvelope("**[**VietDuo assignment")).toBe("**(**VietDuo assignment");
   });
 

@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token. vi.hoisted runs before the static
+// imports below (which reach it through usage-snapshot.ts), so the module loads with one already in place.
+vi.hoisted(() => { vi.stubEnv("VITE_POSTHOG_KEY", "phc_test-stand-in-key"); });
+
 import type { ConfigStatus, InstanceInfo } from "@/state/store";
 import {
   APP, CLOUD_COMPUTER_SOURCE, CLOUD_PLAN, CONNECTORS_MODE, DECIDER, EDITION, ENGINE, KEY_PROVIDER, LOCAL_VM_MODE, PLATFORM,

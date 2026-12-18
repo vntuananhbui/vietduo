@@ -52,6 +52,12 @@ const ph = vi.hoisted(() => {
 });
 vi.mock("posthog-js", () => ph.module());
 
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token. The static import above already ran
+// with it unset, so those bindings (optAction, the stored choice's tests) keep TOKEN empty on purpose: see "without a
+// configured key" below. Every freshAnalytics() import, which re-reads it after vi.resetModules(), runs after this.
+const TOKEN = "phc_test-stand-in-key";
+vi.stubEnv("VITE_POSTHOG_KEY", TOKEN);
+
 // The suite runs on the node environment, which has no localStorage.
 const store = new Map<string, string>();
 const baseStorage = {
@@ -155,6 +161,23 @@ describe("the stored choice", () => {
     });
     expect(analyticsEnabled()).toBe(true);
     expect(() => setAnalyticsEnabled(false)).not.toThrow();
+  });
+});
+
+describe("without a configured key", () => {
+  it("never loads posthog-js, however enabled, however ready", async () => {
+    vi.stubEnv("VITE_POSTHOG_KEY", "");
+    try {
+      const fresh = await freshAnalytics();
+      expect(fresh.analyticsEnabled()).toBe(true);
+      await fresh.initAnalytics();
+      fresh.track("onboarding_step");
+      expect(ph.loads).toBe(0);
+      expect(ph.calls).toEqual([]);
+    } finally {
+      // Every other test in this file needs the key back: see the module-level vi.stubEnv above.
+      vi.stubEnv("VITE_POSTHOG_KEY", TOKEN);
+    }
   });
 });
 

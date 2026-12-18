@@ -221,7 +221,7 @@ export function generatePairingCode(): string {
   return code;
 }
 
-/** 9 + 43 characters: the Android companion checks that length exactly. */
+/** 8 + 43 characters: the Android companion checks that length exactly. */
 export function generatePairingCredential(): string {
   return `${PAIRING_CREDENTIAL_PREFIX}${randomBytes(32).toString("base64url")}`;
 }

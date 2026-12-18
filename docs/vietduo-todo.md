@@ -167,6 +167,7 @@ endpoint of ours, a disable switch, or an explicit decision to leave the depende
   `COMPOSIO_API_BASE`/`COMPOSIO_TOOLKIT_BASE`, lines 9–10, point at Composio's own
   `backend.composio.dev` API, which is fine as-is; it's the worker's deployment target
   and D1 database, lines 14–19, that are upstream's).
+- `vietduo.app` is a temporary second domain (was `mausbot.si` upstream) — replace with the real second zone or drop multi-account.
 
 ### Fly.io machines (upstream's Fly org)
 

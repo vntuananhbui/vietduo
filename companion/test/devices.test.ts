@@ -435,10 +435,10 @@ describe("bearerToken", () => {
     expect(bearerToken("bearer vd_abc")).toBe("vd_abc");
     expect(bearerToken("BEARER vd_abc")).toBe("vd_abc");
     expect(bearerToken("BeArEr vd_abc")).toBe("vd_abc");
-    expect(bearerToken("BeArEr\tomb_abc")).toBe("vd_abc");
+    expect(bearerToken("BeArEr\tvd_abc")).toBe("vd_abc");
     expect(bearerToken("Bearer ")).toBeUndefined();
     expect(bearerToken("Bearer   ")).toBeUndefined();
-    expect(bearerToken("Beareromb_abc")).toBeUndefined();
+    expect(bearerToken("Bearervd_abc")).toBeUndefined();
   });
 });
 

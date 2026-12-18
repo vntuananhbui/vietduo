@@ -302,7 +302,8 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("keeps a person's shell filters and adds the gate pattern as an exclude filter", async () => {
     const dump = join(fx.scratch, "shell-filters.json"); process.env.FAKE_CODEX_DUMP = dump;
-    const policy = { inherit: "all", filters: { "USER_SECRET_*": "exclude", "KEEP_*": "include", "vd_gate_config_*": "include" } };
+    // Lowercase, to match our own VIETDUO_GATE_CONFIG_ pattern case-insensitively (extendShellExclusions in codex.ts).
+    const policy = { inherit: "all", filters: { "USER_SECRET_*": "exclude", "KEEP_*": "include", "vietduo_gate_config_*": "include" } };
     await fx.create({ mode: "resume", environment: { HOME: fx.scratch, CODEX_HOME: join(fx.scratch, ".codex"),
       FAKE_CODEX_MCP_OVERRIDES: "1", FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
     for (const resumeCursor of [undefined, "old-session"]) {

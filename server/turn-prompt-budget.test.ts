@@ -97,7 +97,7 @@ const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   "codex:direct-chat": 9676,
   "codex:setup-chat": 12072,
   "codex:resumed-instructions": 213,
-  "codex:volatile-note": 97,
+  "codex:volatile-note": 93,
 };
 
 describe("VietDuo's prompt text per turn", () => {

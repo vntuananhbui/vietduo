@@ -51,7 +51,9 @@ it("for someone who may buy: what Cloud does, the Admin's lowest price and money
   const html = await card(signedOut);
   for (const text of ["VietDuo Cloud", "Keeps your bots and routines running 24/7, even when this computer is off.", "VietDuo Cloud plans from $15/month + tax.",
     "14-day money-back on every plan.", "VietDuo on this computer stays free and open source.", "Compare plans", "Start free trial", "Sign in to your Cloud plan"]) expect(html).toContain(text);
-  for (const gone of ["VietDuo", "$89", "launch price", "New features first", "Get Pro", "VietDuo Pro", "VietDuo Cloud"]) expect(html).not.toContain(gone);
+  // OpenMausBot and MausBot collapsed into one name (VietDuo) when the product was renamed, so there is no longer a
+  // second, wrong variant of it to rule out here: only the unrelated pricing/copy checks still apply.
+  for (const gone of ["$89", "launch price", "New features first", "Get Pro"]) expect(html).not.toContain(gone);
   press("Start free trial");
   expect(f.dispatch).toHaveBeenCalledWith({ type: "openCloudAdd", source: "app_settings" });
   f.dispatch.mockClear();

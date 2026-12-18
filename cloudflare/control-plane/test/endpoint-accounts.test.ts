@@ -16,12 +16,12 @@ import {
   type AccountSnapshot,
 } from "../src/endpoint-accounts";
 
-const TOKEN_SECRET = "CLOUDFLARE_API_TOKEN_VIETDUO_SI";
-const TOKEN = "test-only-vietduo-si-api-token-with-no-real-access";
+const TOKEN_SECRET = "CLOUDFLARE_API_TOKEN_VIETDUO_APP";
+const TOKEN = "test-only-vietduo-app-api-token-with-no-real-access";
 const SECOND_ENTRY = {
   accountId: "2B".repeat(16),
   zoneId: "3c".repeat(16),
-  companionHostSuffix: "vietduo.vn",
+  companionHostSuffix: "vietduo.app",
   apiTokenSecret: TOKEN_SECRET,
 };
 
@@ -55,7 +55,7 @@ describe("endpoint account configuration", () => {
     expect(configured.endpointAccountIssues).toEqual([]);
     expect(configured.endpointAccounts.slice(1).map(({ apiToken: _token, ...account }) => account)).toEqual([{
       accountId: "bbb5305f06e28a6f2abaac299f3b09dc",
-      companionHostSuffix: "vietduo.vn",
+      companionHostSuffix: "vietduo.app",
       dnsRecordLimit: 3500,
       minAppVersion: "0.1.104",
       newEndpoints: true,
@@ -69,15 +69,15 @@ describe("endpoint account configuration", () => {
   });
 
   it("deploys every account's limits at its real Cloudflare quotas", () => {
-    // vietduo.vn and vietduo.vn are both Pro zones (3,500 DNS records;
-    // vietduo.vn was Free, 200, until Oct 21). Both accounts allow 1,000 tunnels.
+    // vietduo.vn and vietduo.app are both Pro zones (3,500 DNS records;
+    // vietduo.app was Free, 200, until Oct 21). Both accounts allow 1,000 tunnels.
     const production = JSON.parse(env.TEST_PRODUCTION_ENDPOINT_ACCOUNTS) as unknown[];
     const deployed = readConfig(withAccounts(production)).endpointAccounts;
     expect(deployed.map(({ companionHostSuffix, dnsRecordLimit, tunnelLimit }) => (
       { companionHostSuffix, dnsRecordLimit, tunnelLimit }
     ))).toEqual([
       { companionHostSuffix: "vietduo.vn", dnsRecordLimit: 3500, tunnelLimit: 1000 },
-      { companionHostSuffix: "vietduo.vn", dnsRecordLimit: 3500, tunnelLimit: 1000 },
+      { companionHostSuffix: "vietduo.app", dnsRecordLimit: 3500, tunnelLimit: 1000 },
     ]);
   });
 
@@ -89,7 +89,7 @@ describe("endpoint account configuration", () => {
       expect(config.endpointAccounts).toEqual([config.cloudflare, {
         accountId: "2b".repeat(16),
         apiToken: TOKEN,
-        companionHostSuffix: "vietduo.vn",
+        companionHostSuffix: "vietduo.app",
         dnsRecordLimit: 200,
         minAppVersion: "0.1.103",
         newEndpoints: true,
@@ -110,7 +110,7 @@ describe("endpoint account configuration", () => {
     // Closed to new endpoints, keeping the ones it holds.
     const closed = readConfig(withAccounts([{ ...SECOND_ENTRY, newEndpoints: false }]));
     expect(closed.endpointAccountIssues).toEqual([]);
-    expect(closed.endpointAccounts[1]).toMatchObject({ companionHostSuffix: "vietduo.vn", newEndpoints: false });
+    expect(closed.endpointAccounts[1]).toMatchObject({ companionHostSuffix: "vietduo.app", newEndpoints: false });
   });
 
   it("drops a bad entry with a redacted issue code and never throws", () => {
@@ -131,7 +131,7 @@ describe("endpoint account configuration", () => {
       { value: [{ ...SECOND_ENTRY, apiTokenSecret: "BETTER_AUTH_SECRET" }], accounts: 1, issues: ["entry_1_shape"] },
       { value: [SECOND_ENTRY], secrets: {}, accounts: 1, issues: ["entry_1_token"] },
       { value: [SECOND_ENTRY], secrets: { [TOKEN_SECRET]: "short" }, accounts: 1, issues: ["entry_1_token"] },
-      { value: [{ ...SECOND_ENTRY, companionHostSuffix: "vietduo.vn" }], accounts: 1, issues: ["entry_1_suffix"] },
+      { value: [{ ...SECOND_ENTRY, companionHostSuffix: "Vietduo.app" }], accounts: 1, issues: ["entry_1_suffix"] },
       { value: [{ ...SECOND_ENTRY, companionHostSuffix: "si" }], accounts: 1, issues: ["entry_1_suffix"] },
       { value: [{ ...SECOND_ENTRY, accountId: "not-an-account" }], accounts: 1, issues: ["entry_1_shape"] },
       { value: [{ ...SECOND_ENTRY, minAppVersion: "0.1" }], accounts: 1, issues: ["entry_1_shape"] },
@@ -164,7 +164,7 @@ const PRIMARY: EndpointAccount = {
 const SECOND: EndpointAccount = {
   accountId: "2b".repeat(16),
   apiToken: "second-token-for-pure-tests-only",
-  companionHostSuffix: "vietduo.vn",
+  companionHostSuffix: "vietduo.app",
   dnsRecordLimit: 200,
   minAppVersion: null,
   newEndpoints: true,
@@ -215,7 +215,7 @@ describe("endpoint account rules", () => {
 
   it("never chooses an account with no free tunnel or DNS record while another has both", () => {
     // Production on 2026-10-20: vietduo.vn (a Pro zone) had 26 tunnels
-    // free and 1,878 dormant endpoints; vietduo.vn (a Free zone) 770 tunnels
+    // free and 1,878 dormant endpoints; vietduo.app (a Free zone) 770 tunnels
     // free, all 200 DNS records used, and 207 dormant endpoints.
     const primary = { ...PRIMARY, dnsRecordLimit: 3500 };
     const config = accounts(primary, SECOND);
@@ -287,17 +287,17 @@ describe("endpoint account rules", () => {
   it("ties a row to its own configured account and that account's suffix only", () => {
     const config = accounts(PRIMARY, SECOND);
     const label = `c-${"0123456789abcdef".repeat(2)}`;
-    expect(endpointAccountFor(config, { hostname: `${label}.vietduo.vn`, provider_account: SECOND.accountId })).toBe(SECOND);
+    expect(endpointAccountFor(config, { hostname: `${label}.vietduo.app`, provider_account: SECOND.accountId })).toBe(SECOND);
     expect(endpointAccountFor(config, { hostname: `${label}.vietduo.vn`, provider_account: PRIMARY.accountId })).toBe(PRIMARY);
     for (const [providerAccount, hostname] of [
       [SECOND.accountId, `${label}.vietduo.vn`],
-      [PRIMARY.accountId, `${label}.vietduo.vn`],
-      ["9".repeat(32), `${label}.vietduo.vn`],
-      [SECOND.accountId, `www.${label}.vietduo.vn`],
-      [SECOND.accountId, `${label.toUpperCase()}.vietduo.vn`],
-      [SECOND.accountId, "c-abc.vietduo.vn"],
-      [SECOND.accountId, `${label}.evilvietduo.si`],
-      [SECOND.accountId, "vietduo.vn"],
+      [PRIMARY.accountId, `${label}.vietduo.app`],
+      ["9".repeat(32), `${label}.vietduo.app`],
+      [SECOND.accountId, `www.${label}.vietduo.app`],
+      [SECOND.accountId, `${label.toUpperCase()}.vietduo.app`],
+      [SECOND.accountId, "c-abc.vietduo.app"],
+      [SECOND.accountId, `${label}.evilvietduo.app`],
+      [SECOND.accountId, "vietduo.app"],
     ]) {
       expect(endpointAccountFor(config, { hostname, provider_account: providerAccount }), hostname).toBeNull();
     }
@@ -307,23 +307,23 @@ describe("endpoint account rules", () => {
     const config = accounts(PRIMARY, SECOND);
     const label = (index: number) => `c-${index.toString(16).padStart(32, "0")}`;
     const cases: Array<[string, string]> = [
-      [SECOND.accountId, `${label(1)}.vietduo.vn`],
+      [SECOND.accountId, `${label(1)}.vietduo.app`],
       [PRIMARY.accountId, `${label(2)}.vietduo.vn`],
-      [SECOND.accountId, `c-${"0123456789abcdef".repeat(2)}.vietduo.vn`],
+      [SECOND.accountId, `c-${"0123456789abcdef".repeat(2)}.vietduo.app`],
       [SECOND.accountId, `${label(3)}.vietduo.vn`],
-      [PRIMARY.accountId, `${label(4)}.vietduo.vn`],
-      ["9".repeat(32), `${label(5)}.vietduo.vn`],
-      [SECOND.accountId, `www.${label(6)}.vietduo.vn`],
-      [SECOND.accountId, `${label(7).toUpperCase()}.vietduo.vn`],
-      [SECOND.accountId, `c-${"0123456789abcdeg".repeat(2)}.vietduo.vn`],
-      [SECOND.accountId, "c-abc.vietduo.vn"],
-      [SECOND.accountId, `${label(8)}0.vietduo.vn`],
-      [SECOND.accountId, `${label(9)}.evilvietduo.si`],
-      [SECOND.accountId, `${label(10)}.vietduo.vn.evil.test`],
-      [SECOND.accountId, `${label(11)}.vietduo.vn.`],
-      [SECOND.accountId, `d-${"0".repeat(31)}c.vietduo.vn`],
-      [SECOND.accountId, `${label(12)}vietduo.vn`],
-      [SECOND.accountId, "vietduo.vn"],
+      [PRIMARY.accountId, `${label(4)}.vietduo.app`],
+      ["9".repeat(32), `${label(5)}.vietduo.app`],
+      [SECOND.accountId, `www.${label(6)}.vietduo.app`],
+      [SECOND.accountId, `${label(7).toUpperCase()}.vietduo.app`],
+      [SECOND.accountId, `c-${"0123456789abcdeg".repeat(2)}.vietduo.app`],
+      [SECOND.accountId, "c-abc.vietduo.app"],
+      [SECOND.accountId, `${label(8)}0.vietduo.app`],
+      [SECOND.accountId, `${label(9)}.evilvietduo.app`],
+      [SECOND.accountId, `${label(10)}.vietduo.app.evil.test`],
+      [SECOND.accountId, `${label(11)}.vietduo.app.`],
+      [SECOND.accountId, `d-${"0".repeat(31)}c.vietduo.app`],
+      [SECOND.accountId, `${label(12)}vietduo.app`],
+      [SECOND.accountId, "vietduo.app"],
     ];
     const now = Date.now();
     await env.DB.batch(cases.map(([providerAccount, hostname], index) => env.DB.prepare(

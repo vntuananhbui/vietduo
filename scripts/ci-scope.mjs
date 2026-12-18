@@ -58,7 +58,6 @@ export const RENDERER_TESTS_ELSEWHERE = [
   "server/drafts.test.ts",
   "server/host/grok-handoff.test.ts",
   "server/index.test.ts",
-  "server/model-providers-docs.test.ts",
   "server/task-timeline.test.ts",
   "server/thread-page-frames.e2e.test.ts",
 ];
@@ -276,7 +275,11 @@ export const VITEST_SUBSETS = {
   },
   "docs-tests": {
     part: "docs tests",
-    files: ["scripts/testing/analytics-docs.test.ts", "server/model-providers-docs.test.ts", "src/locales/vocabulary.test.ts"],
+    // server/model-providers-docs.test.ts was deleted (it read apps/docs/content, which this fork removed along
+    // with the hosted docs site) and src/locales/vocabulary.test.ts no longer reads anything under docs/ or
+    // apps/docs for the same reason, so ci-scope.test.ts's import-closure check does not count either here.
+    // Re-add whichever one starts reading a real docs/ (or apps/docs/) path again.
+    files: ["scripts/testing/analytics-docs.test.ts"],
     shards: 1,
     nodeTests: false,
   },

@@ -43,6 +43,9 @@ export const BOX_ENV_OMB_NAMES: ReadonlySet<string> = new Set([
   // separate, broader prefix that this allow-list's own name did not share, so collapsing both onto one prefix would
   // otherwise drop them silently.
   "VIETDUO_CODEX_API_KEY", "VIETDUO_CHATGPT_TOKEN",
+  // The managed-desktop/hosted-models org credential Codex reads the same way (server/hosted-models.ts,
+  // server/managed-desktop.ts, server/drivers/codex.ts): the same, previously-separate-prefix situation as the two above.
+  "VIETDUO_COMPANY_API_KEY",
 ]);
 /** Families of the same, one variable per server or kind: a harness MCP server's token, a gated or remote server's config,
  * and a saved Skill Burger's inputs, which its shell steps read as VIETDUO_ARG_<NAME> (set per step, never from the server's own environment). */

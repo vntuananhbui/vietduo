@@ -235,9 +235,9 @@ describe("resolve, update, remove", () => {
 
   it("lets the person edit and delete, and keeps the file private", () => {
     const { entry } = memory.propose("", { kind: "term", name: "VietDuo", detail: "VietDuo" }, source);
-    const edited = memory.update("", entry.id, { detail: "VietDuo, the app", aliases: ["VietDuo"] });
+    const edited = memory.update("", entry.id, { detail: "VietDuo, the app", aliases: ["Viet Duo"] });
     expect(edited?.detail).toBe("VietDuo, the app");
-    expect(edited?.aliases).toEqual(["VietDuo"]);
+    expect(edited?.aliases).toEqual(["Viet Duo"]);
     expect(memory.remove("", entry.id)).toBe(true);
     expect(memory.remove("", entry.id)).toBe(false);
     if (process.platform !== "win32") expect(statSync(join(dir, "team-memory.json")).mode & 0o777).toBe(0o600);

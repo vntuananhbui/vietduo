@@ -70,6 +70,29 @@ const SERVER_ONLY_OMB: ReadonlySet<string> = new Set([
   "VIETDUO_BURST_PART_MAX_RESTARTS", "VIETDUO_CHIEF_INCIDENT_TURNS_PER_HOUR", "VIETDUO_ROUTINE_FAILURES_BEFORE_SPACING", "VIETDUO_ROUTINE_FAILURE_SPACING_MAX_MS",
   "VIETDUO_ROUTINE_FAILURE_SPACING_MS", "VIETDUO_ROUTINE_GOAL_RUN_LIMIT_HOURS", "VIETDUO_ROUTINE_RESTART_STAGGER_MS", "VIETDUO_ROUTINE_RUN_LIMIT_HOURS",
   "VIETDUO_STARTUP_ROUTINE_GAP_MS",
+  // The CLI's own session token and server address (server/headless/client.ts, scripts/mcp-server.ts): never read in a
+  // box, and already refused by BOX_ENV_NEVER above whatever an operator sets.
+  "VIETDUO_TOKEN", "VIETDUO_URL",
+  // Not environment variables at all: plain exported identifiers the scan below cannot tell from one, because before the
+  // rename they carried a different, unrelated prefix (MausBot's own `MAUSBOT_`, not `OMB_`) that this scan never
+  // matched. Collapsing both onto `VIETDUO_` only means the scan now sees them; nothing reads them as an environment
+  // variable, so they need no entry in BOX_ENV_OMB_NAMES.
+  "VIETDUO_PERSONA", "VIETDUO_APP_MAP", "VIETDUO_ROUTES", "VIETDUO_NEVER", "VIETDUO_LABEL",
+  "VIETDUO_BROWSER_SYSTEM_PROMPT", "VIETDUO_TOOL_NAMES", "VIETDUO_TOOL_DEFINITIONS",
+  // Real settings, but the desktop app's own (electron), never read inside a bot's box: before the rename these were
+  // `OPENMAUSBOT_*`, a prefix this scan did not follow either.
+  "VIETDUO_CUA_EMBEDDED", "VIETDUO_CUA_SDK_LIBRARY", "VIETDUO_DEVELOPMENT_ID", "VIETDUO_PRODUCTION_ID",
+  "VIETDUO_INTERNAL_DATA_DIR_HOST", "VIETDUO_INTERNAL_DATA_DIR_LEASE",
+  // The server's own settings, also previously `OPENMAUSBOT_*`: a cloud-credit key (server/cloud-credit-provider.ts),
+  // server-side analytics (server/daily-checkin.ts), and two vitest-only opt-ins that skip a real engine call in a test
+  // (server/drivers/local-inject.ts, server/drivers/claude-sign-in.ts).
+  "VIETDUO_TRIAL_CREDIT_KEY", "VIETDUO_POSTHOG_KEY", "VIETDUO_PROBE_LOCAL_INJECT", "VIETDUO_READ_ACCOUNT_MODELS",
+  // Families of per-provider or per-host credential names generated at runtime (server/drivers/codex-config-provider.ts,
+  // server/drivers/local-inject.ts, server/drivers/acp/qwen.ts), previously under the separate `OPENMAUSBOT_` prefix:
+  // that prefix was never added to BOX_ENV_OMB_PREFIXES, so a boxed run has never actually received one of these: the
+  // rename surfaces the gap but does not create it. Each literal name here is the family's own fixed stem, which the
+  // scan captures whole because what follows is generated, not source text.
+  "VIETDUO_CODEX_", "VIETDUO_LOCAL_", "VIETDUO_QWEN_",
 ]);
 
 const ROOT = new URL("../../", import.meta.url);

@@ -685,7 +685,7 @@ describe("Store", () => {
     const greeting = (name: string) => store.messagesFor(store.createBot({ name }).threadId)[0]?.text;
 
     expect(greeting("Ivy")).toBe("Hi, I'm Ivy. What would you like me to do?");
-    person = "VietDuo Team";
+    person = "An Bui";
     expect(greeting("Scout")).toBe("Hi An, I'm Scout. What would you like me to do?");
   });
 

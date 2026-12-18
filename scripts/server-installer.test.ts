@@ -320,7 +320,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
     const result = run(["--domain", "duo.example.com", "--email", "owner@example.com"]);
     expect(result.all).toContain("VietDuo is running at https://duo.example.com");
     expect(result.status).toBe(0);
-    expect(readFileSync(join(result.install, ".env"), "utf8")).toContain("DOMAIN=duo.example.com\nOMB_IMAGE=ghcr.io/vntuananhbui/vietduo:v0.1.151\nOMB_SIGNIN_EMAILS=owner@example.com\n");
+    expect(readFileSync(join(result.install, ".env"), "utf8")).toContain("DOMAIN=duo.example.com\nVIETDUO_IMAGE=ghcr.io/vntuananhbui/vietduo:v0.1.151\nVIETDUO_SIGNIN_EMAILS=owner@example.com\n");
     expect(statSync(join(result.install, ".env")).mode & 0o777).toBe(0o600);
     expect(statSync(join(result.install, "data")).mode & 0o777).toBe(0o700);
     for (const file of ["compose.yaml", "Caddyfile", "caddy/data", "caddy/config"]) expect(existsSync(join(result.install, file)), file).toBe(true);
@@ -452,7 +452,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
     const first = run(["--domain", "duo.example.com"], { env: { VIETDUO_LICENSE_KEY: licence } });
     expect(first.status).toBe(0);
     const env = join(first.install, ".env");
-    expect(readFileSync(env, "utf8")).toContain(`\nOMB_LICENSE_KEY=${licence}\n`);
+    expect(readFileSync(env, "utf8")).toContain(`\nVIETDUO_LICENSE_KEY=${licence}\n`);
     expect(statSync(env).mode & 0o777).toBe(0o600);
     expect(readFileSync(join(first.install, "compose.yaml"), "utf8")).toMatch(/^ {6}VIETDUO_LICENSE_KEY:$/m);
     expect(first.all).not.toContain(licence);
@@ -481,7 +481,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
   });
 
   it("refuses an VIETDUO_LICENSE_KEY that is not a licence before changing anything, without echoing it", () => {
-    for (const bad of ["not-a-licence", "omb1.only-one-part", "omb1.a.b; rm -rf /", "omb1.a.b\nOMB_IMAGE=evil"]) {
+    for (const bad of ["not-a-licence", "omb1.only-one-part", "omb1.a.b; rm -rf /", "omb1.a.b\nVIETDUO_IMAGE=evil"]) {
       const result = run(["--domain", "duo.example.com"], { env: { VIETDUO_LICENSE_KEY: bad } });
       expect(result.status, bad).toBe(1);
       expect(result.stderr).toContain("VIETDUO_LICENSE_KEY doesn't look like a VietDuo licence.");

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token. vi.hoisted runs before the static
+// imports below reach it (through connect-ai-events.ts), so the module loads with one already in place.
+vi.hoisted(() => { vi.stubEnv("VITE_POSTHOG_KEY", "phc_test-stand-in-key"); });
+
 import { connectAiStep } from "./connect-ai-events";
 import { loadWaitingFor } from "./app-load";
 import { signInGateShown } from "./sign-in-gate";

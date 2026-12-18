@@ -2225,7 +2225,7 @@ describe("workspace credential env strip", () => {
     const operator = {
       VIETDUO_CLOUD_READY_TOKEN: "ready", VIETDUO_CLOUD_BOOTSTRAP: "bootstrap", VIETDUO_CLOUD_GATEWAY_TOKEN: "gateway",
       VIETDUO_CLOUD_MODELS: "models", VIETDUO_CLOUD_REVISION: "revision", VIETDUO_CLOUD_FUTURE_SECRET: "later",
-      VIETDUO_LICENSE_KEY: "license", VIETDUO_INSTALLATION_CREDENTIAL: "fleet", vd_cloud_ready_token: "windows-spelling",
+      VIETDUO_LICENSE_KEY: "license", VIETDUO_INSTALLATION_CREDENTIAL: "fleet", vietduo_cloud_ready_token: "windows-spelling",
     };
     // What an engine deliberately receives (the hosted model token as its provider key), plus look-alike names.
     const engine = {
@@ -2242,7 +2242,7 @@ describe("workspace credential env strip", () => {
   });
 
   it("strips a workspace credential whatever its spelling", () => {
-    const env = { vd_composio_broker_token: "broker", Openai_Compat_Api_Key: "workspace", KEEP: "yes" };
+    const env = { vietduo_composio_broker_token: "broker", Openai_Compat_Api_Key: "workspace", KEEP: "yes" };
     stripWorkspaceCredentialEnv(env);
     expect(env).toEqual({ KEEP: "yes" });
   });

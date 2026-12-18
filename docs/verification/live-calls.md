@@ -150,9 +150,9 @@ back to another provider. `GET /api/config` and the stream tell a session
 without the admin scope `live.provider`, never `azureEndpoint` or
 `azureDeployment`. `server/live-access.test.ts` runs each caller above through
 the sign-in gate and the limit. `server/live-azure-access.e2e.test.ts` does it on
-the full server with a made-up key and its `fetch` stubbed.
-`server/hosted-access.test.ts` does it for a shared workspace, with no key saved,
-so a caller who gets through stops at the setup prompt.
+the full server with a made-up key and its `fetch` stubbed. The fixture that
+once ran it for a shared workspace, with no key saved, was removed with the
+enterprise layer: a shared workspace can no longer happen here.
 
 ## A custom endpoint as the Live provider
 

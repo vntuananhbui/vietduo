@@ -493,7 +493,7 @@ ID):
       "reclaimPending": 12
     },
     {
-      "hostSuffix": "vietduo.vn",
+      "hostSuffix": "vietduo.app",
       "newEndpoints": true,
       "status": "ok",
       "checkedAt": 1790000000000,
@@ -537,9 +537,9 @@ repository:
 [
   {
     "accountId": "<32-hex Cloudflare account ID>",
-    "zoneId": "<32-hex zone ID of vietduo.vn in that account>",
-    "companionHostSuffix": "vietduo.vn",
-    "apiTokenSecret": "CLOUDFLARE_API_TOKEN_VIETDUO_SI",
+    "zoneId": "<32-hex zone ID of vietduo.app in that account>",
+    "companionHostSuffix": "vietduo.app",
+    "apiTokenSecret": "CLOUDFLARE_API_TOKEN_VIETDUO_APP",
     "tunnelLimit": 1000,
     "dnsRecordLimit": 200,
     "minAppVersion": "0.1.104"
@@ -642,7 +642,7 @@ and `errorCode`; only an operator can fix the token.
 **Why `minAppVersion`.** Desktop releases up to 0.1.103 accept only
 `vietduo.vn` names for **Remote computer → Desktop companion** pairing
 (phones, pairing links, and Tailscale have no domain rule). The desktop app
-accepts `vietduo.vn` from the release that ships this change, and from the
+accepts `vietduo.app` from the release that ships this change, and from the
 same release it reports its version with every endpoint request; older apps
 are judged by the version they registered with. Set `minAppVersion` to that
 release so a computer on an older release keeps an address every desktop can
@@ -673,7 +673,7 @@ Tailscale still work).
    (`POST accounts/<account id>/cfd_tunnel` with
    `{"name": "vd-token-check", "config_src": "cloudflare"}`) and a TXT record
    in the zone, then delete both.
-5. `wrangler secret put CLOUDFLARE_API_TOKEN_VIETDUO_SI` (or the name you
+5. `wrangler secret put CLOUDFLARE_API_TOKEN_VIETDUO_APP` (or the name you
    chose). Never put a token in `vars`, `.dev.vars.example`, logs, or CI output.
 6. Set `CLOUDFLARE_ENDPOINT_ACCOUNTS` with `dnsRecordLimit` equal to the
    zone's real quota and `minAppVersion` as above. Add the token's secret name

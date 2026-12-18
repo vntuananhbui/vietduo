@@ -95,7 +95,10 @@ describe("making a template", () => {
     expect(lone.card.tagline).toBe("");
     const loneSummary = quiet.share.get(lone.card.id).details.summary ?? "";
     expect(loneSummary).toMatch(/^Shared from VietDuo\. The bot arrives as a new copy/);
-    expect(loneSummary).not.toMatch(/group chats|VietDuo/);
+    // Before the rename this also ruled out "OpenMausBot", the full app name, next to the short "MausBot" the summary
+    // opens with: renaming both to VietDuo made that distinction impossible to state, since the required opening
+    // itself now names the app. "group chats" (the department-only wording) is still the thing worth ruling out here.
+    expect(loneSummary).not.toMatch(/group chats/);
     const titled = share.export({ scope: "bot", bot: bot() }, []);
     expect(titled.card.tagline).toBe("Inbox helper");
     expect(share.get(titled.card.id).details.summary).toBe("Keeps the inbox tidy.");

@@ -49,7 +49,7 @@ export const NEXT_MANAGED_COMPANION_HOST_SUFFIX = "";
 
 /** Every zone the control plane makes addresses in, lowercase apex names. Ship a new domain here first. */
 export const MANAGED_COMPANION_HOST_SUFFIXES = Object.freeze(
-  ["vietduo.vn", "vietduo.vn", NEXT_MANAGED_COMPANION_HOST_SUFFIX].filter(Boolean),
+  ["vietduo.vn", "vietduo.app", NEXT_MANAGED_COMPANION_HOST_SUFFIX].filter(Boolean),
 );
 
 /** Only the control plane's `c-<32 hex>` names: any other name in those zones never receives a pairing code. */

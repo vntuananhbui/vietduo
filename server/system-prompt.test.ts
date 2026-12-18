@@ -531,7 +531,10 @@ describe("cloudHomePrompt", () => {
     const mac = cloudHomePrompt(false, [], [{ name: "Ash’s MacBook", platform: "darwin" }, { name: "ASH-PC", platform: "win32" }]);
     expect(mac).toContain("You cannot see or use their Mac (Ash’s MacBook), its screen or its files from here.");
     for (const text of [pc, mac, cloudHomePrompt(true), cloudHomePrompt(true, [], [{ name: "box", platform: "linux" }])]) {
-      expect(text).not.toMatch(/this Mac|VietDuo Cloud|VietDuo Cloud|Mac or PC/u);
+      // Before the rename this also ruled out "OMB Cloud" and "OpenMausBot Cloud", two wrong, overlong spellings of
+      // the one correct "MausBot Cloud". Renaming both the bot's name and the app's name to VietDuo made them the
+      // same string as the correct form, so there is no longer a wrong spelling of it left to rule out here.
+      expect(text).not.toMatch(/this Mac|Mac or PC/u);
       if (text.includes("Settings →")) expect(text).toContain("Settings → VietDuo Cloud");
     }
     expect(cloudHomePrompt(true, [], [{ name: "box", platform: "linux" }])).toContain("Call it their computer: never assume it is a Mac.");

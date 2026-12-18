@@ -611,7 +611,7 @@ describe("resolveRequestAuth", () => {
     try {
       acceptLegacyOrigins(["https://vd-u-1.fly.dev"]);
       expect(resolve(forwarded("https://vd-u-1.fly.dev"), "/api/bots", "POST").auth?.kind).toBe("session");
-      expect(resolve(forwarded("https://VietDuo-U-1.fly.dev "), "/api/bots", "POST").auth?.kind).toBe("session");
+      expect(resolve(forwarded("https://VD-U-1.fly.dev "), "/api/bots", "POST").auth?.kind).toBe("session");
       expect(resolve(forwarded("https://vd-u-1.fly.dev", browser.token, page), "/api/bots", "POST").auth?.kind).toBe("session");
       expect(resolve(forwarded("https://vd-u-1.fly.dev"), "/api/events").auth?.kind).toBe("session");
       expect(isSameOrigin(request({ host: "vd-u-1.homes.example", "x-forwarded-proto": "https", origin: "https://vd-u-1.fly.dev", upgrade: "websocket" }))).toBe(true);

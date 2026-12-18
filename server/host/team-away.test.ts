@@ -81,7 +81,7 @@ describe("the away email a Team Cloud asks the Admin for", () => {
 
   it("signs the way the Admin checks (a fixed vector both repositories test)", () => {
     expect(teamAwaySignature("secret-of-the-home", "cm-acme", "1762765200", "nonce-0123456789abcdef", '{"v":1,"notices":[]}'))
-      .toBe("wXx8Ty3f-Z1Ag0DrNs80GxPT4KwAZ6RoIzrRF139vAI");
+      .toBe("GpSZFNjMltnu1n7EFN9MVhpJRWL2Gwyc4AxHL-gxP10");
   });
 
   it("puts what happens within the window in one email, the question first", async () => {

@@ -66,7 +66,10 @@ describe("what a server remembers about computers lent to it", () => {
     // One of two away: the bot is told about it, without the sentence meant for a person with nothing online.
     const other = { ...record, id: randomUUID(), name: "ASH-MBP", platform: "darwin" as const };
     expect(awayNotice([record, other], new Set([other.id]))).toEqual({ offline: [{ name: "ASH-PC", device: "PC", lastOnline: "2026-10-07 14:02 UTC", lent: true }] });
-    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac|VietDuo Cloud|VietDuo Cloud/u);
+    // Before the rename this also ruled out "OMB Cloud" and "OpenMausBot Cloud": two wrong, overlong spellings of the
+    // one correct "MausBot Cloud". Renaming both the bot's name and the app's name to VietDuo made them the same string
+    // as the correct form, so there is no longer a wrong spelling of it left to rule out here.
+    for (const sentence of [awayNotice([record], new Set()).say!, awayNotice([{ ...record, stoppedAt: at }], new Set()).say!]) expect(sentence).not.toMatch(/this Mac/u);
   });
 
   it("stops only the records the ended session lent, and forgets a removed computer, across a restart", () => {

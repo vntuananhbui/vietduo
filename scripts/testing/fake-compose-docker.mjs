@@ -97,7 +97,10 @@ function compose(rest) {
     const serving = image(vietduo?.image);
     if (vietduo?.status !== "running" || !serving) fail("service vietduo is not running");
     // `doctor: false`: a hardened version, where doctor without a session is refused whatever its engines.
-    if (more.includes("vietduo")) return serving.engine && serving.doctor !== false ? out("ready") : fail("no engine is available", 5);
+    // The service name and the CLI binary exec'd inside it are both "vietduo" now, so this must key on the verb
+    // ("vietduo doctor", with no --fix) rather than the binary's name, which no longer tells it apart from the
+    // service argument `compose exec` always carries.
+    if (more.includes("doctor")) return serving.engine && serving.doctor !== false ? out("ready") : fail("no engine is available", 5);
     if (serving.behaviour === "silent") fail("", 7);
     // A version with the count (`counts`) answers how many engines can start a bot; an older one has no such route.
     if (line.includes("/api/health/engines")) return serving.counts ? out(JSON.stringify({ app: "vietduo", engines: serving.engine ? 1 : 0 })) : fail("", 22);

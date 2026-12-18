@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// A stand-in key: analytics.ts reads VITE_POSTHOG_KEY, not a hardcoded token. vi.hoisted runs before the static
+// imports below (which reach it through product-events.ts), so the module loads with one already in place.
+vi.hoisted(() => { vi.stubEnv("VITE_POSTHOG_KEY", "phc_test-stand-in-key"); });
+
 import { ApiError } from "@/state/store";
 import { keySaveFailure, keyTestResult, savedKeyResult } from "./product-events";
 

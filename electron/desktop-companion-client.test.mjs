@@ -67,11 +67,11 @@ describe("desktop companion endpoint", () => {
       `https://${LABEL}.vietduo.vn`,
     );
     // The control plane's second Cloudflare account gives addresses here.
-    expect(normalizeDesktopCompanionEndpoint(`https://${LABEL}.vietduo.vn`)).toBe(
-      `https://${LABEL}.vietduo.vn`,
+    expect(normalizeDesktopCompanionEndpoint(`https://${LABEL}.vietduo.app`)).toBe(
+      `https://${LABEL}.vietduo.app`,
     );
-    expect(normalizeDesktopCompanionEndpoint(` ${LABEL.toUpperCase()}.vietduo.vn/ `)).toBe(
-      `https://${LABEL}.vietduo.vn`,
+    expect(normalizeDesktopCompanionEndpoint(` ${LABEL.toUpperCase()}.Vietduo.APP/ `)).toBe(
+      `https://${LABEL}.vietduo.app`,
     );
     for (const endpoint of [
       "https://unrelated.example.com",
@@ -84,23 +84,23 @@ describe("desktop companion endpoint", () => {
       "http://user@host.example-tailnet.ts.net",
       "http://host.example-tailnet.ts.net.evil.test",
       `https://${LABEL}.vietduo.vn.evil.test`,
-      `http://${LABEL}.vietduo.vn`,
-      `https://${LABEL}.vietduo.vn/path`,
-      `https://${LABEL}.vietduo.vn.evil.test`,
-      "https://vietduo.vn",
-      "vietduo.vn",
-      "https://evilvietduo.si",
-      `https://${LABEL}.evilvietduo.si`,
-      "https://www.vietduo.vn",
-      "https://app.vietduo.vn",
+      `http://${LABEL}.vietduo.app`,
+      `https://${LABEL}.vietduo.app/path`,
+      `https://${LABEL}.vietduo.app.evil.test`,
+      "https://vietduo.app",
+      "vietduo.app",
+      "https://evilvietduo.app",
+      `https://${LABEL}.evilvietduo.app`,
+      "https://www.vietduo.app",
+      "https://app.vietduo.app",
       "https://accounts.vietduo.vn",
       "https://c-opaque.vietduo.vn",
-      "https://c-opaque.vietduo.vn",
-      `https://${LABEL.slice(0, -1)}.vietduo.vn`,
-      `https://${LABEL}0.vietduo.vn`,
-      `https://${LABEL.replace("c-", "d-")}.vietduo.vn`,
-      `https://${LABEL}.extra.vietduo.vn`,
-      `https://www.${LABEL}.vietduo.vn`,
+      "https://c-opaque.vietduo.app",
+      `https://${LABEL.slice(0, -1)}.vietduo.app`,
+      `https://${LABEL}0.vietduo.app`,
+      `https://${LABEL.replace("c-", "d-")}.vietduo.app`,
+      `https://${LABEL}.extra.vietduo.app`,
+      `https://www.${LABEL}.vietduo.app`,
     ]) {
       expect(normalizeDesktopCompanionEndpoint(endpoint), endpoint).toBe("");
     }
@@ -109,7 +109,7 @@ describe("desktop companion endpoint", () => {
   it("accepts one c-<32 hex> label under each listed domain, and only those", () => {
     // The third domain is a one-line change; until the owner names it, nothing new is accepted.
     expect(NEXT_MANAGED_COMPANION_HOST_SUFFIX).toBe("");
-    expect(MANAGED_COMPANION_HOST_SUFFIXES).toEqual(["vietduo.vn", "vietduo.vn"]);
+    expect(MANAGED_COMPANION_HOST_SUFFIXES).toEqual(["vietduo.vn", "vietduo.app"]);
     expect(Object.isFrozen(MANAGED_COMPANION_HOST_SUFFIXES)).toBe(true);
     for (const suffix of MANAGED_COMPANION_HOST_SUFFIXES) {
       expect(suffix).toMatch(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/);
@@ -127,7 +127,7 @@ describe("desktop companion endpoint", () => {
         expect(normalizeDesktopCompanionEndpoint(near), near).toBe("");
       }
     }
-    for (const unlisted of ["example.net", "vietduo.net", "vietduo.vn", "si", "com", ""]) {
+    for (const unlisted of ["example.net", "vietduo.net", "vietduo.io", "si", "com", ""]) {
       expect(normalizeDesktopCompanionEndpoint(`https://${LABEL}.${unlisted}`), unlisted).toBe("");
     }
   });
@@ -137,12 +137,12 @@ describe("desktop companion endpoint", () => {
     expect(desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: hostedAccess })).toEqual(
       hostedAccess,
     );
-    const secondDomain = { ...access, endpoint: `https://${LABEL}.vietduo.vn` };
+    const secondDomain = { ...access, endpoint: `https://${LABEL}.vietduo.app` };
     expect(desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: secondDomain })).toEqual(
       secondDomain,
     );
     expect(
-      desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: { ...access, endpoint: "https://app.vietduo.vn" } }),
+      desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: { ...access, endpoint: "https://app.vietduo.app" } }),
     ).toBeNull();
 
     expect(desktopCompanionAccess({ [DESKTOP_COMPANION_FIELD]: access })).toEqual(access);
@@ -207,21 +207,21 @@ describe("desktop companion pairing", () => {
     );
 
     const secondDomain = await pairDesktopCompanion({
-      endpoint: `${LABEL}.vietduo.vn`,
+      endpoint: `${LABEL}.vietduo.app`,
       code: "654321",
       deviceName: "Desktop client",
       requestId: "request-https-02",
       fetchImpl,
     });
-    expect(secondDomain).toEqual({ ...access, endpoint: `https://${LABEL}.vietduo.vn` });
+    expect(secondDomain).toEqual({ ...access, endpoint: `https://${LABEL}.vietduo.app` });
     expect(fetchImpl).toHaveBeenLastCalledWith(
-      `https://${LABEL}.vietduo.vn/api/pair`,
+      `https://${LABEL}.vietduo.app/api/pair`,
       expect.objectContaining({ method: "POST" }),
     );
 
     await expect(
       pairDesktopCompanion({
-        endpoint: "https://app.vietduo.vn",
+        endpoint: "https://app.vietduo.app",
         code: "654321",
         deviceName: "Desktop client",
         requestId: "request-https-03",
