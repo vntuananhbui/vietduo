@@ -4,7 +4,7 @@
 
 Please **do not open a public issue** for security problems.
 
-- **Email** **soni.mil2001@gmail.com** with the details.
+- **Contact a repository maintainer directly** with the details, rather than filing a public issue.
 - **Or, if it is enabled on this repository,** use GitHub's private vulnerability reporting:
   <https://github.com/vntuananhbui/vietduo/security/advisories/new>. The report stays visible
   only to you and the maintainers until a fix is published.

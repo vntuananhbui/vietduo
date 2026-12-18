@@ -79,7 +79,7 @@ function knownOmbNames(): string[] {
   const files = execFileSync("git", ["ls-files", "server", "shared", "packages", "electron"], { cwd: ROOT, encoding: "utf8" })
     .split("\n").filter((file) => /\.(?:ts|mts|mjs|cjs|js)$/.test(file) && !/\.test\.|\/testing\/|node-test/.test(file));
   const names = new Set<string>();
-  for (const file of files) for (const match of readFileSync(new URL(file, ROOT), "utf8").matchAll(/\bOMB_[A-Z0-9_]+\b/g)) names.add(match[0]);
+  for (const file of files) for (const match of readFileSync(new URL(file, ROOT), "utf8").matchAll(/\bVIETDUO_[A-Z0-9_]+\b/g)) names.add(match[0]);
   return [...names].sort();
 }
 
@@ -96,7 +96,7 @@ describe("the box's environment allow-list", () => {
     });
     expect(Object.keys(kept).sort()).toEqual([
       "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ELECTRON_RUN_AS_NODE", "HOME", "HTTPS_PROXY", "LANG", "LC_ALL",
-      "NO_PROXY", "NPM_CONFIG_LOGLEVEL", "VIETDUO_COMMS_TOKEN", "VIETDUO_HOOK_URL", "OPENAI_API_KEY", "PATH", "TERM", "TZ",
+      "NO_PROXY", "NPM_CONFIG_LOGLEVEL", "OPENAI_API_KEY", "PATH", "TERM", "TZ", "VIETDUO_COMMS_TOKEN", "VIETDUO_HOOK_URL",
     ]);
   });
 

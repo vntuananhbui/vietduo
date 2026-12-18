@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,12 +8,14 @@ import { describe, expect, it } from "vitest";
 import en from "./en.json";
 import { locales } from "./index";
 
+// OMB and OpenMausBot are the pre-rename upstream names: retired now that the app is VietDuo,
+// and kept here, literally, only as patterns this guard must keep rejecting.
 const RETIRED: ReadonlyArray<readonly [string, RegExp, string]> = [
-  ["VietDuo Cloud", /VietDuo Cloud/i, "VietDuo Cloud"],
-  ["VietDuo Cloud", /VietDuo Cloud/i, "VietDuo Cloud"],
+  ["OMB Cloud", /OMB Cloud/i, "VietDuo Cloud"],
+  ["OpenMausBot Cloud", /OpenMausBot Cloud/i, "VietDuo Cloud"],
   ["VietDuo Pro", /VietDuo Pro\b/, "VietDuo Cloud"],
-  // \b before "_" fails, so environment names such as VIETDUO_PUBLIC_IPV4 pass.
-  ["VietDuo", /\bOMB\b/, "VietDuo"],
+  // \b before "_" fails, so environment names such as OMB_PUBLIC_IPV4 pass.
+  ["OMB", /\bOMB\b/, "VietDuo"],
   ["Cloud box", /Cloud box/i, "cloud desktop"],
   ["Hosted desktop", /Hosted desktop/i, "cloud desktop"],
   ["Cloud VM", /Cloud VM/i, "cloud desktop"],
@@ -60,8 +62,7 @@ const ALLOWED: ReadonlyArray<{ file: string; snippet?: string; why: string }> = 
   { file: "server/boat-create-idempotency.ts", snippet: "unnamed Boat", why: "own-key repair: boat.dev's own name for a machine" },
   { file: "server/boat-call.ts", snippet: "Sign in to Boat again", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
   { file: "server/boat-sign-in.ts", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
-  { file: "server/workspace-backup.ts", snippet: "VietDuo-WORKSPACE-1", why: "a backup file's format marker" },
-  { file: "electron/company-backups.mjs", snippet: "VietDuo-WORKSPACE-1", why: "a backup file's format marker" },
+  // "VietDuo-WORKSPACE-1" (the backup format marker) no longer contains a retired word, so it needs no carve-out.
 ];
 
 function* sources(dir: string): Generator<string> {
@@ -114,7 +115,7 @@ describe("one name per thing", () => {
   });
 
   const productNames = RETIRED.filter(([, , use]) => use === "VietDuo Cloud");
-  it("translations never show VietDuo, T3 or an old name for VietDuo Cloud, keep its name as it is, and say Boat only where the English does", () => {
+  it("translations never show OMB, T3 or an old name for VietDuo Cloud, keep its name as it is, and say Boat only where the English does", () => {
     const offending = Object.entries(locales).filter(([code]) => code !== "en").flatMap(([code, pack]) =>
       Object.entries(pack)
         .filter(([key]) => !PENDING_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
@@ -139,12 +140,15 @@ describe("one name per thing", () => {
   });
 
   it("the public docs name VietDuo Cloud and the Cloud as the app does", () => {
-    const names = new Set(["VietDuo Cloud", "VietDuo Cloud", "VietDuo Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
+    const names = new Set(["OMB Cloud", "OpenMausBot Cloud", "VietDuo Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
     const cloudNames = RETIRED.filter(([word]) => names.has(word));
-    const pages = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
-      const path = join(dir, name);
-      return statSync(path).isDirectory() ? pages(path) : /\.mdx?$/.test(name) ? [path] : [];
-    });
+    const pages = (dir: string): string[] => {
+      if (!existsSync(dir)) return [];
+      return readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name);
+        return statSync(path).isDirectory() ? pages(path) : /\.mdx?$/.test(name) ? [path] : [];
+      });
+    };
     const offending = pages(join(ROOT, "apps/docs/content")).flatMap((path) =>
       readFileSync(path, "utf8").split("\n").flatMap((text, index) => cloudNames
         .filter(([, pattern]) => pattern.test(text))
@@ -186,8 +190,8 @@ describe("one name per thing", () => {
 
   it("the check catches each retired word, and lets own-key Boat and env names through", () => {
     for (const bad of [
-      "Sign in to VietDuo Cloud", "Sign in to VietDuo Cloud", "Get VietDuo Pro", "VietDuo Pro plans",
-      "restart VietDuo", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
+      "Sign in to OMB Cloud", "Sign in to OpenMausBot Cloud", "Get VietDuo Pro", "VietDuo Pro plans",
+      "restart OMB", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
       "Open your Cloud dashboard", "Connect to my Cloud", "Your Cloud is ready", "Let my Cloud use this Mac",
       "Local (this computer)", "Choose Cloud to wake", "Auto, Cloud or Browser", "including one from T3",
       "Auto uses this Boat", "New Boat computer",

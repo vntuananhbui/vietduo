@@ -39,6 +39,10 @@ export const BOX_ENV_OMB_NAMES: ReadonlySet<string> = new Set([
   "VIETDUO_CONTROL_URL", "VIETDUO_CONTROL_TOKEN", "VIETDUO_COMPUTER_JOURNAL", "VIETDUO_CUA_ARGS", "VIETDUO_CUA_COMMAND", "VIETDUO_CUA_PLATFORM", "VIETDUO_HOST_FILES",
   "VIETDUO_PHONE_TOKEN", "VIETDUO_ADB_PATH", "VIETDUO_RESOURCES_PATH", "VIETDUO_CODEX_AUTH_SOCKET", "VIETDUO_CODEX_AUTH_SECRET",
   "VIETDUO_COPILOT_MCP_CONFIG", "VIETDUO_BROWSER_PROFILE", "VIETDUO_BOX_PROBE", "VIETDUO_EXTRA_PATH", "VIETDUO_TEST_SEALED_PATH",
+  // Codex's own direct-API and ChatGPT-plan credentials (server/drivers/codex.ts): before the rename these carried a
+  // separate, broader prefix that this allow-list's own name did not share, so collapsing both onto one prefix would
+  // otherwise drop them silently.
+  "VIETDUO_CODEX_API_KEY", "VIETDUO_CHATGPT_TOKEN",
 ]);
 /** Families of the same, one variable per server or kind: a harness MCP server's token, a gated or remote server's config,
  * and a saved Skill Burger's inputs, which its shell steps read as VIETDUO_ARG_<NAME> (set per step, never from the server's own environment). */

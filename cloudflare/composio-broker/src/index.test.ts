@@ -126,7 +126,7 @@ describe("connected-apps broker boundaries", () => {
   });
 
   it("hashes installation tokens before storage", async () => {
-    await expect(sha256("vietduo")).resolves.toBe("63c74f70a9d4681c334e84001935955a75245ea5b16b9c37c808e85c69963705");
+    await expect(sha256("vietduo")).resolves.toBe("8605db33686b278edba1f841e33301c34dc5277ac5ce0fff375f83ca9f9da171");
   });
 
   it("creates Sessions with explicit multi-account selection", async () => {

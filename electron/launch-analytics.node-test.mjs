@@ -3,6 +3,15 @@ import test from "node:test";
 import { desktopPrivacy } from "./desktop-privacy.mjs";
 import { analyticsSilenced, createLaunchAnalytics, launchAnalyticsVerdict } from "./launch-analytics.mjs";
 
+// launch-analytics.mjs reads VIETDUO_POSTHOG_KEY fresh (not cached at import), so a stand-in key is stubbed here for
+// every test and restored after, the same way server/daily-checkin.test.ts does for the server's own check-in.
+let previousPostHogKey;
+test.beforeEach(() => { previousPostHogKey = process.env.VIETDUO_POSTHOG_KEY; process.env.VIETDUO_POSTHOG_KEY = "phc_test-stand-in-key"; });
+test.afterEach(() => {
+  if (previousPostHogKey === undefined) delete process.env.VIETDUO_POSTHOG_KEY;
+  else process.env.VIETDUO_POSTHOG_KEY = previousPostHogKey;
+});
+
 const ON = { packaged: true, env: {}, onboarded: true };
 
 function launch({ choice = null, onboarded = true, usageData = true, lastVersion = null, version = "0.1.170", packaged = true, env = {}, platform = "darwin", install = () => "install-id" } = {}) {
@@ -141,4 +150,12 @@ test("Off the grid, from the workspace or VIETDUO_OFF_THE_GRID=1, drops every la
     assert.equal(launchAnalyticsVerdict({ ...ON, choice: true, usageData: privacy.usageData, firstLaunch: false, lastVersion: "0.2.0", env }), "drop");
   }
   assert.equal(desktopPrivacy(() => ({ privacy: { offTheGrid: false } }), {}).usageData, true, "off again, the detailed choice is back");
+});
+
+test("without VIETDUO_POSTHOG_KEY set nothing is sent, even with the switch on and the welcome answered", () => {
+  process.env.VIETDUO_POSTHOG_KEY = "";
+  const { analytics, sent } = launch({ choice: true });
+  analytics.stage("started");
+  analytics.stage("server_ready");
+  assert.equal(sent.length, 0);
 });

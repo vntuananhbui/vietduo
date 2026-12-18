@@ -111,7 +111,7 @@ test("recording folders of a run that is gone are swept; a live run's and other 
   try {
     for (const name of ["vd-point-11-voice-a", "vd-point-22-voice-b", "vd-point-33-pictures", "other"]) mkdirSync(join(dir, name));
     sweepVoiceFolders(dir, { alive: (pid) => pid === 22, own: 44 });
-    assert.deepEqual(readdirSync(dir).sort(), ["vd-point-22-voice-b", "vd-point-33-pictures", "other"]);
+    assert.deepEqual(readdirSync(dir).sort(), ["other", "vd-point-22-voice-b", "vd-point-33-pictures"]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

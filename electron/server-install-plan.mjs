@@ -581,7 +581,7 @@ export function parseLine(line) {
 /** Pairing codes, session and pairing tokens out of anything shown or copied. */
 export function redact(text) {
   return String(text)
-    .replace(/\bomb_[a-z]+_[A-Za-z0-9_-]{8,}/g, "vd_…")
+    .replace(/\bvd_[a-z]+_[A-Za-z0-9_-]{8,}/g, "vd_…")
     .replace(/\b[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/g, "····-····-····");
 }
 

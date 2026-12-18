@@ -6,6 +6,15 @@ import { createDesktopPrefs } from "./desktop-prefs.mjs";
 import { analyticsSilenced } from "./launch-analytics.mjs";
 import { desktopPrivacy } from "./desktop-privacy.mjs";
 
+// launch-analytics.mjs reads VIETDUO_POSTHOG_KEY fresh (not cached at import), so a stand-in key is stubbed here for
+// every test and restored after, the same way server/daily-checkin.test.ts does for the server's own check-in.
+let previousPostHogKey;
+test.beforeEach(() => { previousPostHogKey = process.env.VIETDUO_POSTHOG_KEY; process.env.VIETDUO_POSTHOG_KEY = "phc_test-stand-in-key"; });
+test.afterEach(() => {
+  if (previousPostHogKey === undefined) delete process.env.VIETDUO_POSTHOG_KEY;
+  else process.env.VIETDUO_POSTHOG_KEY = previousPostHogKey;
+});
+
 /** One computer: its prefs file, its workspace's config.json, what left it, and a calendar the test turns. Each
  * `start()` is a launch of the app. */
 function computer({ record = null, config = {}, packaged = true, env = {}, answer = () => ({ ok: true }) } = {}) {
@@ -132,6 +141,15 @@ test("a send that was not taken is tried again at the next check; one on its way
   ok = true;
   await app.check(); await app.check();
   assert.deepEqual([pc.sent.length, pc.saved().activeDay], [2, "2026-11-29"]);
+});
+
+test("without VIETDUO_POSTHOG_KEY set nothing is sent, and the day is kept for a later retry", async () => {
+  process.env.VIETDUO_POSTHOG_KEY = "";
+  const pc = computer();
+  pc.show();
+  await pc.start().check();
+  assert.equal(pc.sent.length, 0, "no key to send under");
+  assert.equal(pc.saved()?.activeDay, undefined, "a send that was not taken keeps no day");
 });
 
 test("the day is the computer's own calendar day; a window counts when shown and not minimized", () => {

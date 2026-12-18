@@ -104,8 +104,8 @@ describe("PhoneSecretBridge", () => {
       messageId: "message-1",
       target: "ttsKey",
       requestKey: "credential-request-1",
-      encapsulatedKey: "BDhy_5hMSvVIy3zGSmBwBECAedYBAwwFLvbWoXCGTJyLRH1cItoQXo9NBcEG0cTQV_VwaEf5judXcsJlh2jfW7Q",
-      ciphertext: "CjM0CnBT8NYd_BHAXJRKFrbYrSw6OgMIlJLAKs8VUPSSCsa2",
+      encapsulatedKey: "BG2UVx7jTMaGiAw56oV26V4GkPj7k4QBOS9lSBVTs1o0ni25etoYlNfOq8N9073rUW6UvYqNQ7E7_ZfS92MDe-s",
+      ciphertext: "x55nYWRLqAu-GnUZromwta_Z7d73gTWVxyHoyx1Q8yGYjH-4",
     })).resolves.toBeUndefined();
     expect(send).toHaveBeenCalledTimes(1);
   });

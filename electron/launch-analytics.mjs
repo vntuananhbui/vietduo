@@ -6,8 +6,9 @@ import { desktopPrivacy, usageDataForced } from "./desktop-privacy.mjs";
 import { readLastRunVersion } from "./startup-cache-eviction.mjs";
 
 // The app's own PostHog project; the phc_ token is a write-only public key, the same one the app's pages send with.
-// Empty unless VIETDUO_POSTHOG_KEY is set; sendDesktopEvent sends nothing then.
-const TOKEN = process.env.VIETDUO_POSTHOG_KEY ?? "";
+// Empty unless VIETDUO_POSTHOG_KEY is set (read fresh, not cached at import, so tests can set it); sendDesktopEvent
+// sends nothing then.
+const token = () => process.env.VIETDUO_POSTHOG_KEY ?? "";
 const ENDPOINT = "https://us.i.posthog.com/i/v0/e/";
 const SEND_TIMEOUT_MS = 10_000;
 
@@ -61,11 +62,12 @@ const allowed = (value, list) => (typeof value === "string" && list.includes(val
 
 /** One event to the app's analytics; resolves true once it was taken. Security: no address, no URL, no person. */
 export function sendDesktopEvent(fetch, { event, id, at, properties }) {
-  if (!TOKEN) return Promise.resolve(false);
+  const apiKey = token();
+  if (!apiKey) return Promise.resolve(false);
   try {
     return Promise.resolve(fetch(ENDPOINT, {
       method: "POST", headers: { "content-type": "application/json" }, credentials: "omit", cache: "no-store",
-      body: JSON.stringify({ api_key: TOKEN, event, distinct_id: id, timestamp: new Date(at).toISOString(), properties: { ...properties, $process_person_profile: false } }),
+      body: JSON.stringify({ api_key: apiKey, event, distinct_id: id, timestamp: new Date(at).toISOString(), properties: { ...properties, $process_person_profile: false } }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     })).then(response => response?.ok === true, () => false);
   } catch { return Promise.resolve(false); }
