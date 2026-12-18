@@ -34,7 +34,7 @@ export interface HostedMcpApp {
 
 /** AdPlug's tracked sign-up page for this partnership, tagged with the place it was opened from so AdPlug can count each. */
 const adplugSignUp = (place: "apps" | "popup") =>
-  `https://www.adplug.app/?utm_source=MausBot&utm_medium=app&utm_campaign=partnership&utm_content=${place}`;
+  `https://www.adplug.app/?utm_source=VietDuo&utm_medium=app&utm_campaign=partnership&utm_content=${place}`;
 /** Linked from every AdPlug card in Apps. */
 export const ADPLUG_SIGN_UP = adplugSignUp("apps");
 /** Linked from AdPlug's one-time partner card. */

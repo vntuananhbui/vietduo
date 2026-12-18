@@ -1,11 +1,11 @@
 // Where MCP sign-ins are kept:
 //  - Packaged desktop app, when the system has real encryption: mcp-oauth.sealed beside mcp-oauth.json, sealed under a
-//    key the app keeps in the operating system's encrypted credential document. The key arrives in OMB_MCP_SIGN_IN_KEY
+//    key the app keeps in the operating system's encrypted credential document. The key arrives in VIETDUO_MCP_SIGN_IN_KEY
 //    at start and is dropped from the environment at once. It never changes, so the server still writes every change
 //    itself, synchronously, and a spent refresh token is marked on disk before it is sent.
 //  - Anywhere else (from source, a server install, a Cloud, a Team Cloud member's own sign-ins, or a Linux desktop
 //    without a keyring): mcp-oauth.json, owner-only (0600), in plain text.
-//  - A packaged app that could not read its credential document this launch (empty OMB_MCP_SIGN_IN_KEY), in a folder
+//  - A packaged app that could not read its credential document this launch (empty VIETDUO_MCP_SIGN_IN_KEY), in a folder
 //    whose sign-ins are already sealed: nothing is read or written on disk. Sign-ins show locked and a new one is
 //    refused, never kept in plain text. A folder never sealed keeps using its plain file.
 // Neither file is in a backup, and the key never leaves the credential document.
@@ -17,7 +17,7 @@ import { isDeepStrictEqual } from "node:util";
 import { writeFileAtomic } from "./atomic.ts";
 import { USER_ERROR } from "./user-errors.ts";
 
-export const MCP_SIGN_IN_KEY_ENV = "OMB_MCP_SIGN_IN_KEY";
+export const MCP_SIGN_IN_KEY_ENV = "VIETDUO_MCP_SIGN_IN_KEY";
 /** Why no sign-in can be kept now: the desktop app could not read its saved keys, or the sealed sign-ins could not be
  * read just now. */
 export type SignInLock = "keys" | "read";
@@ -106,7 +106,7 @@ function lockedBacking<R extends SignInRecord>(lock: SignInLock): SignInBacking<
 interface Sealed { store: unknown; migrated?: string }
 
 /** Bound into every seal, so a sealed file only opens as the kind of file it was written as. */
-const purposeOf = (sealedFile: string) => Buffer.from(`openmausbot mcp sign-ins v1 ${basename(sealedFile)}`);
+const purposeOf = (sealedFile: string) => Buffer.from(`vietduo mcp sign-ins v1 ${basename(sealedFile)}`);
 
 function seal(key: Buffer, purpose: Buffer, content: Sealed): string {
   const iv = randomBytes(IV_BYTES);

@@ -7,10 +7,10 @@ describe("handoffLimits", () => {
   });
 
   it("takes whole numbers from 1 and leaves the default for anything else", () => {
-    expect(handoffLimits({ OMB_HANDOFF_MAX_TURNS: "40", OMB_HANDOFF_MAX_FAILURES: " 2 ", OMB_HANDOFF_DECIDE_WAIT_MS: "5000" }))
+    expect(handoffLimits({ VIETDUO_HANDOFF_MAX_TURNS: "40", VIETDUO_HANDOFF_MAX_FAILURES: " 2 ", VIETDUO_HANDOFF_DECIDE_WAIT_MS: "5000" }))
       .toEqual({ totalExecutions: 40, failedInARow: 2, decideWaitMs: 5000 });
     for (const bad of ["0", "-3", "1.5", "many", "", "Infinity"]) {
-      expect(handoffLimits({ OMB_HANDOFF_MAX_TURNS: bad, OMB_HANDOFF_MAX_FAILURES: bad, OMB_HANDOFF_DECIDE_WAIT_MS: bad }))
+      expect(handoffLimits({ VIETDUO_HANDOFF_MAX_TURNS: bad, VIETDUO_HANDOFF_MAX_FAILURES: bad, VIETDUO_HANDOFF_DECIDE_WAIT_MS: bad }))
         .toEqual({ totalExecutions: 300, failedInARow: 5, decideWaitMs: 30 * 60_000 });
     }
   });

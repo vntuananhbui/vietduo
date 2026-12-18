@@ -267,10 +267,10 @@ it("shows someone who can't edit the same layout read only: themselves with no l
   expect(dialog()!.querySelector("input, select, [data-share-general], [aria-haspopup=menu]")).toBeNull();
 });
 
-it("tells the owner of their own MausBot that nobody else, admins included, can find it", async () => {
+it("tells the owner of their own VietDuo that nobody else, admins included, can find it", async () => {
   await open(payroll({ yourAccess: "edit", defaultBot: { person: ADA.email }, access: { everyone: "none", people: {} } }));
   const text = dialog()!.textContent ?? "";
-  expect(text).toContain("This is your own MausBot: nobody else in the team can find it, admins included.");
+  expect(text).toContain("This is your own VietDuo: nobody else in the team can find it, admins included.");
   expect(text).not.toContain("Admins can always see and edit every bot.");
   expect(text).not.toContain("the team's admins can find it");
 });

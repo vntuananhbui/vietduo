@@ -1,4 +1,4 @@
-// Loaded with --import in fixtures when OMB_TEST_ROUTINE_CLOCK=1: writing a number of milliseconds to
+// Loaded with --import in fixtures when VIETDUO_TEST_ROUTINE_CLOCK=1: writing a number of milliseconds to
 // <data dir>/routine-clock-ms moves the clock the routine scheduler reads (server/routines.ts) on by that much, and
 // nothing else, and its timer looks again every quarter second, so a fixture can bring a routine's time without sitting
 // through it. Which occurrence runs, where and how often does not change. A process with no data dir (a fake engine that
@@ -7,8 +7,8 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
 
-const dataDir = process.env.OMB_DATA_DIR;
-if (process.env.OMB_TEST_ROUTINE_CLOCK === "1" && dataDir) {
+const dataDir = process.env.VIETDUO_DATA_DIR;
+if (process.env.VIETDUO_TEST_ROUTINE_CLOCK === "1" && dataDir) {
   const marker = join(dataDir, "routine-clock-ms");
   globalThis.ombRoutineClockSkew = 0;
   setInterval(() => {

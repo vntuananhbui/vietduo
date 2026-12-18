@@ -9,7 +9,7 @@ import { afterAll, expect, it } from "vitest";
 import { createDataEngine, type DataEngineOptions } from "./engine.ts";
 import { DataFailure, type DataEngine } from "./types.ts";
 
-const root = mkdtempSync(join(tmpdir(), "omb-data-holders-"));
+const root = mkdtempSync(join(tmpdir(), "vd-data-holders-"));
 const engines: DataEngine[] = [];
 const bot = { connection: "bot" as const };
 
@@ -76,7 +76,7 @@ function smallEngine(fake: ReturnType<typeof fakeBinding>, budgetWaitMs: number)
     binding: fake.binding,
     botFolder: (botId) => join(folder, "bots", botId),
     dataDir: join(folder, "data"),
-    env: { ...process.env, OMB_DUCKDB_MEMORY_LIMIT: undefined },
+    env: { ...process.env, VIETDUO_DUCKDB_MEMORY_LIMIT: undefined },
     memoryBytes: 1024 ** 3,
     budgetWaitMs,
   });

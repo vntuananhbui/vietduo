@@ -71,17 +71,17 @@ describe("browser profile manager", () => {
     expect(html).not.toContain("act inside your real Chrome");
   });
 
-  it("offers My Chrome (MausBot) only where this place lends Chrome through MausBot, and says whether it is connected", () => {
-    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).not.toContain('value="mausbot"');
-    fixture.engine = { kind: "engine", myChrome: true, mausbot: { connected: false } };
-    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).toContain('<option value="mausbot">My Chrome (MausBot)</option>');
-    fixture.profiles = [{ id: "work", name: "Work", browser: "mausbot" }];
+  it("offers My Chrome (VietDuo) only where this place lends Chrome through VietDuo, and says whether it is connected", () => {
+    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).not.toContain('value="vietduo"');
+    fixture.engine = { kind: "engine", myChrome: true, vietduo: { connected: false } };
+    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).toContain('<option value="vietduo">My Chrome (VietDuo)</option>');
+    fixture.profiles = [{ id: "work", name: "Work", browser: "vietduo" }];
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager));
-    expect(html).toContain('value="mausbot" selected=""');
-    expect(html).toContain("MausBot isn&#x27;t connected right now.");
+    expect(html).toContain('value="vietduo" selected=""');
+    expect(html).toContain("VietDuo isn&#x27;t connected right now.");
     expect(html).not.toContain("Signed-in sites");
     fixture.engine = undefined;
-    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).toContain("My Chrome (MausBot) isn&#x27;t available here.");
+    expect(renderToStaticMarkup(createElement(BrowserProfilesManager))).toContain("My Chrome (VietDuo) isn&#x27;t available here.");
   });
 
   it("says plainly that a My Chrome profile's bots act in the person's real, signed-in Chrome", () => {

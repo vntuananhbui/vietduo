@@ -63,10 +63,10 @@ describe("archiving a bot", () => {
 
   it("archives a Chief of Staff, which stops being the Chief, instead of losing its chats to a delete", async () => {
     const chief = make("chief", { chiefOfStaff: true });
-    const mausbot = make("mausbot", { chiefOfStaff: true, defaultBot: {} });
+    const vietduo = make("vietduo", { chiefOfStaff: true, defaultBot: {} });
     expect(archivableInstead([chief, scout], "chief")).toBe(chief);
     expect(archivableInstead([chief], "chief"), "the last active bot stays").toBeUndefined();
-    expect(archivableInstead([mausbot, scout], "mausbot"), "the place's own MausBot is never deleted or archived").toBeUndefined();
+    expect(archivableInstead([vietduo, scout], "vietduo"), "the place's own VietDuo is never deleted or archived").toBeUndefined();
     expect(archivableInstead([chief, scout], "scout"), "any other bot is offered it too").toBe(scout);
     expect(archivableInstead([make("gone", { hidden: true }), chief, scout], "gone"), "an archived bot already is").toBeUndefined();
     expect(botConfirmCopy("delete", "Chief", true).body).toContain("Archive it instead to keep every conversation");

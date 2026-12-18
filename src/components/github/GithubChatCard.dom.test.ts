@@ -89,7 +89,7 @@ it("says what failed and connects GitHub in place: the code, GitHub's page, then
 });
 
 it("settles on the server and becomes one quiet line once GitHub is connected", async () => {
-  await show([{ state: "signed-in", login: "octo", source: "mausbot", scopes: [], checkedAt: 1 }]);
+  await show([{ state: "signed-in", login: "octo", source: "vietduo", scopes: [], checkedAt: 1 }]);
   expect(host.querySelector("[data-ask-card='settled']")!.textContent).toContain("GitHub · Connected as @octo");
   expect(cardStatusCalls()).toBe(1);
 });
@@ -109,12 +109,12 @@ it("shows nothing to someone whose sign-in it isn't, and nothing once set aside"
 });
 
 it("asks again before it says connected: a sign-in revoked since Apps last looked shows Connect again", async () => {
-  const answers: GithubSignInStatus[] = [{ state: "signed-in", login: "octo", source: "mausbot", scopes: [], checkedAt: 1 }];
+  const answers: GithubSignInStatus[] = [{ state: "signed-in", login: "octo", source: "vietduo", scopes: [], checkedAt: 1 }];
   const store = createGithubSignInStore({ api: async () => answers[0], timers: { set: () => null, clear: () => {} } });
   const appsStillOpen = store.subscribe(() => {});
   await act(async () => { await Promise.resolve(); });
   expect(store.snapshot().status?.state).toBe("signed-in");
-  answers[0] = { state: "invalid", login: "octo", source: "mausbot", reason: "revoked" };
+  answers[0] = { state: "invalid", login: "octo", source: "vietduo", reason: "revoked" };
   const { GithubChatCard } = await import("./GithubChatCard");
   root = createRoot(host);
   await act(async () => { root!.render(createElement(GithubChatCard, { botId: "chief", threadId: "t1", message: message(), store })); });
@@ -182,7 +182,7 @@ it("calls onSettled only when status reports connected, guards duplicate dismiss
   route.connected = true;
   await act(async () => root!.unmount());
   root = createRoot(host);
-  await act(async () => { root!.render(createElement(GithubChatCard, { botId: "chief", threadId: "t1", message: message(), store: makeStore({ state: "signed-in", login: "octo", source: "mausbot", scopes: [], checkedAt: 1 }), onSettled })); });
+  await act(async () => { root!.render(createElement(GithubChatCard, { botId: "chief", threadId: "t1", message: message(), store: makeStore({ state: "signed-in", login: "octo", source: "vietduo", scopes: [], checkedAt: 1 }), onSettled })); });
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
   expect(onSettled).toHaveBeenCalledTimes(1);
 });

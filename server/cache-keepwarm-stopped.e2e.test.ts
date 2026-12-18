@@ -1,14 +1,14 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import type { WireBot } from "../shared/wire.ts";
 import type { RoutineRun } from "./routines.ts";
 
 it("preserves a stopped cache window's diagnostics in the task projection after an automated turn", async () => {
   const fixture = await launchVerificationServer({
     ...process.env,
-    OMB_TEST_KEEPWARM_CLOCK: "1",
+    VIETDUO_TEST_KEEPWARM_CLOCK: "1",
     FAKE_CLAUDE_CONTEXT_TOKENS: "100000",
     FAKE_CLAUDE_PING_USAGE: JSON.stringify({ input_tokens: 4, cache_read_input_tokens: 100_000, cache_creation_input_tokens: 10_000, output_tokens: 3 }),
   }, undefined, undefined, undefined, undefined, { scripted: true });

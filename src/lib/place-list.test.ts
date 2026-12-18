@@ -60,17 +60,17 @@ describe("how a place is doing", () => {
 
 describe("a choice kept from the pill the sidebar once had", () => {
   it("is dropped from the window's session", () => {
-    sessionStorage.setItem("omb.sidebar.place", "s1a2b3c4d");
+    sessionStorage.setItem("vietduo.sidebar.place", "s1a2b3c4d");
     forgetPlaceFilter();
-    expect(sessionStorage.getItem("omb.sidebar.place")).toBeNull();
+    expect(sessionStorage.getItem("vietduo.sidebar.place")).toBeNull();
   });
 });
 
 describe("one place's group", () => {
   const bot = (id: string, section?: string, chief = false) => ({ id, section, chief });
-  it("is laid out as its own page lays it: its MausBot, its bots, then its departments in its order", () => {
-    const laid = layPlaceGroup([bot("forge", "Studio"), bot("scout"), bot("mausbot", undefined, true), bot("ledger", "Finance"), bot("render", "Studio"), bot("odd", "Lab")], ["Finance", "Studio", "Empty"], (entry) => entry.chief);
-    expect(laid.loose.map((entry) => entry.id)).toEqual(["mausbot", "scout"]);
+  it("is laid out as its own page lays it: its VietDuo, its bots, then its departments in its order", () => {
+    const laid = layPlaceGroup([bot("forge", "Studio"), bot("scout"), bot("vietduo", undefined, true), bot("ledger", "Finance"), bot("render", "Studio"), bot("odd", "Lab")], ["Finance", "Studio", "Empty"], (entry) => entry.chief);
+    expect(laid.loose.map((entry) => entry.id)).toEqual(["vietduo", "scout"]);
     expect(laid.departments.map((department) => [department.name, department.bots.map((entry) => entry.id)])).toEqual([["Finance", ["ledger"]], ["Studio", ["forge", "render"]], ["Lab", ["odd"]]]);
   });
 });

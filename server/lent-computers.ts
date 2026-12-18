@@ -30,7 +30,7 @@ export function deviceWord(platform: LentPlatform | null | undefined): "PC" | "M
   return platform === "win32" ? "PC" : platform === "darwin" ? "Mac" : "computer";
 }
 
-/** Their computer as they know it: "their PC (MILIND-PC)" on Windows, "their Mac (…)" only on a Mac, else "their own computer". */
+/** Their computer as they know it: "their PC (AN-PC)" on Windows, "their Mac (…)" only on a Mac, else "their own computer". */
 export function theirComputer(lent: ReadonlyArray<{ name: string; platform: LentPlatform | null }>): { theirs: string; device: "PC" | "Mac" | "computer" } {
   const latest = lent[0];
   if (!latest) return { theirs: "their own computer", device: "computer" };
@@ -128,7 +128,7 @@ export class LentComputers {
     this.save();
   }
 
-  /** Sessions that ended (removed in Devices, signed out, its copy of MausBot removed): what they lent can no longer lend
+  /** Sessions that ended (removed in Devices, signed out, its copy of VietDuo removed): what they lent can no longer lend
    * here, whether or not their desktop said goodbye first. A computer another live session of the same person still
    * serves (`survivor`) stays lent, now under that session. Whether any record changed. */
   stopEnded(ended: (session: string) => boolean, survivor: (person: string, id: string) => string | undefined = () => undefined): boolean {
@@ -164,10 +164,10 @@ export class LentComputers {
   }
 }
 
-/** What makes a lent computer lend its apps and screen: OpenMausBot on it lends them by itself once computer control works there. */
+/** What makes a lent computer lend its apps and screen: VietDuo on it lends them by itself once computer control works there. */
 export const lendScreenSteps = (device: "PC" | "Mac" | "computer") => device === "Mac"
-  ? "OpenMausBot on that Mac lends them by itself once macOS allows it Accessibility and Screen Recording: tell the person in one sentence to allow both for OpenMausBot in System Settings → Privacy & Security on that Mac, and to update OpenMausBot there if it is an older version."
-  : `OpenMausBot on that ${device} lends them by itself once its computer control works: tell the person in one sentence to check computer control in OpenMausBot on that ${device}, and to update OpenMausBot there if it is an older version.`;
+  ? "VietDuo on that Mac lends them by itself once macOS allows it Accessibility and Screen Recording: tell the person in one sentence to allow both for VietDuo in System Settings → Privacy & Security on that Mac, and to update VietDuo there if it is an older version."
+  : `VietDuo on that ${device} lends them by itself once its computer control works: tell the person in one sentence to check computer control in VietDuo on that ${device}, and to update VietDuo there if it is an older version.`;
 
 const dateText = (at: number) => new Date(at).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
@@ -200,7 +200,7 @@ export function awayNotice(known: LentComputer[], online: ReadonlySet<string>, a
   const device = deviceWord(latest.platform);
   const ask = askTool ? ` If the request needs it, call ${askTool}: it asks them with a one-tap Turn on, and you carry on once it's on. Don't explain the fix in chat.` : null;
   const say = latest.stoppedAt === null
-    ? `Their ${device} ${latest.name} is shared with the Cloud but offline (last online ${dateText(latest.lastSeenAt)}): OpenMausBot on it is closed, or the ${device} is asleep or off.${ask ?? ` Ask them to open OpenMausBot on that ${device}; it reconnects by itself.`}`
-    : `Their ${device} ${latest.name} no longer shares itself with the Cloud: OpenMausBot on it is paused, or signed out of MausBot Cloud.${ask ?? ` Ask them to choose Resume from OpenMausBot's icon in the ${device === "Mac" ? "menu bar" : "taskbar"} on that ${device}, or sign in there again.`}`;
+    ? `Their ${device} ${latest.name} is shared with the Cloud but offline (last online ${dateText(latest.lastSeenAt)}): VietDuo on it is closed, or the ${device} is asleep or off.${ask ?? ` Ask them to open VietDuo on that ${device}; it reconnects by itself.`}`
+    : `Their ${device} ${latest.name} no longer shares itself with the Cloud: VietDuo on it is paused, or signed out of VietDuo Cloud.${ask ?? ` Ask them to choose Resume from VietDuo's icon in the ${device === "Mac" ? "menu bar" : "taskbar"} on that ${device}, or sign in there again.`}`;
   return { offline, say };
 }

@@ -65,7 +65,7 @@ type PresenceView = Pick<AppState, "activeView" | "selectedId" | "bots" | "group
 };
 
 /** The conversation in front of the person when it is one others can read too: a team bot's shared chat or a group
- * chat. Null for a private chat, a blank new chat, a member's own MausBot, and anywhere that is not a chat. */
+ * chat. Null for a private chat, a blank new chat, a member's own VietDuo, and anywhere that is not a chat. */
 export function sharedThreadOf(state: PresenceView): string | null {
   if (state.activeView !== "chat") return null;
   const group = state.groups.find((one) => one.id === state.selectedId);

@@ -22,7 +22,7 @@ const PLANNER_RESPONSE = 15;
 const TOOL = 8;
 const ERROR_MESSAGE = 17;
 const NAME = "Google Gemini (Antigravity)";
-const USAGE_LIMIT = `Your ${NAME} usage limit is used up. This is ${NAME}'s limit, not your MausBot plan. Wait for it to reset, or switch this bot to another AI.`;
+const USAGE_LIMIT = `Your ${NAME} usage limit is used up. This is ${NAME}'s limit, not your VietDuo plan. Wait for it to reset, or switch this bot to another AI.`;
 
 // Error-step payloads trimmed from Antigravity 1.4.5 against a local Gemini endpoint.
 const errorText = (error: string) =>
@@ -61,7 +61,7 @@ const scratch: string[] = [];
 const instances: ProviderInstance[] = [];
 
 function profile(): { directory: string; conversations: string } {
-  const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-outcome-"));
+  const directory = mkdtempSync(join(tmpdir(), "vd-antigravity-outcome-"));
   scratch.push(directory);
   const conversations = join(directory, "antigravity-acp", "conversations");
   mkdirSync(conversations, { recursive: true });
@@ -100,7 +100,7 @@ describe("watchAntigravityPromptOutcome", () => {
     expect(await turn([[USER_INPUT, input], [PLANNER_RESPONSE, reply]])).toBeUndefined();
     const quota = await turn([[USER_INPUT, input], [ERROR_MESSAGE, QUOTA_ERROR]]);
     expect(quota).toMatchObject({ acpUsageLimit: true, facts: { limitResetsAt: 3_600_000, text: { key: "chat.notice.usageLimitResets" } } });
-    expect(quota!.message).toMatch(new RegExp(`^Your ${NAME.replace(/[()]/g, "\\$&")} usage limit is used up\\. It resets .+\\. This is ${NAME.replace(/[()]/g, "\\$&")}'s limit, not your MausBot plan\\. Until then, switch this bot to another AI\\.$`));
+    expect(quota!.message).toMatch(new RegExp(`^Your ${NAME.replace(/[()]/g, "\\$&")} usage limit is used up\\. It resets .+\\. This is ${NAME.replace(/[()]/g, "\\$&")}'s limit, not your VietDuo plan\\. Until then, switch this bot to another AI\\.$`));
     // A turn that adds no step is not failed by the error step the turn before it left.
     expect(await turn([])).toBeUndefined();
     // The earlier error step is outside this turn.
@@ -258,7 +258,7 @@ describe("watchAntigravityPromptOutcome", () => {
     const shared = antigravityTurnFailure(NAME, "end_turn", step(QUOTA_ERROR), 0, "UTC", "claude-sonnet-5-5")!;
     expect(shared).toMatchObject({ acpUsageLimit: true, facts: { limitResetsAt: 3_600_000, text: { key: "chat.notice.usageLimitAllowanceResets",
       params: expect.objectContaining({ provider: NAME, allowance: "Claude and GPT models" }) } } });
-    expect(shared.message).toMatch(/^Your Claude and GPT models usage limit is used up on Google Gemini \(Antigravity\)\. It resets .+ \(UTC\)\. This limit belongs to Claude and GPT models, not your MausBot plan\. Until then, switch this bot to another AI\.$/);
+    expect(shared.message).toMatch(/^Your Claude and GPT models usage limit is used up on Google Gemini \(Antigravity\)\. It resets .+ \(UTC\)\. This limit belongs to Claude and GPT models, not your VietDuo plan\. Until then, switch this bot to another AI\.$/);
     expect(antigravityTurnFailure(NAME, "end_turn", step(QUOTA_ERROR), 0, "UTC", "gemini-4-neon")).toMatchObject({ facts: { text: { key: "chat.notice.usageLimitAllowanceResets",
       params: expect.objectContaining({ allowance: "Gemini Models" }) } } });
     expect(antigravityAllowanceLabel("gemini-4-argon")).toBe("Gemini Argon models");
@@ -287,7 +287,7 @@ describe("an Antigravity turn whose reply was an upstream failure", () => {
 
   async function instance(instanceId: string, steps: Array<[number, string]> | null) {
     ensureDirs();
-    const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-outcome-"));
+    const directory = mkdtempSync(join(tmpdir(), "vd-antigravity-outcome-"));
     scratch.push(directory);
     const executable = join(directory, "fake-antigravity.ts");
     const harness = join(directory, process.platform === "win32" ? "localharness_external.exe" : "localharness_external");
@@ -316,7 +316,7 @@ describe("an Antigravity turn whose reply was an upstream failure", () => {
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
     const events = recorder.events.filter((event) => event.turnId === turnId);
     const error = events.find((event) => event.type === "runtime.error") as { message: string; limit?: string; limitModels?: string[]; limitResetsAt?: number; text?: { key: string; params?: Record<string, unknown> } };
-    expect(error.message).toMatch(/^Your Gemini Models usage limit is used up on Google Gemini \(Antigravity\)\. It resets .+\. This limit belongs to Gemini Models, not your MausBot plan\. Until then, switch this bot to another AI\.$/);
+    expect(error.message).toMatch(/^Your Gemini Models usage limit is used up on Google Gemini \(Antigravity\)\. It resets .+\. This limit belongs to Gemini Models, not your VietDuo plan\. Until then, switch this bot to another AI\.$/);
     // The quota is that model family's, not the account's: the account's other models are not held.
     expect(error).toMatchObject({ limit: "model", limitModels: expect.arrayContaining(["gemini-3.8-flash"]), text: { key: "chat.notice.usageLimitAllowanceResets",
       params: expect.objectContaining({ provider: NAME, allowance: "Gemini Models" }) } });

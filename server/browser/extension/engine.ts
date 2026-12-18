@@ -1,5 +1,5 @@
-// A bot's browser when its profile is My Chrome (MausBot): its tool calls run in the person's own Chrome over the
-// browser link MausBot opened to this place.
+// A bot's browser when its profile is My Chrome (VietDuo): its tool calls run in the person's own Chrome over the
+// browser link VietDuo opened to this place.
 import { HARNESS_CALL_BUDGET_MS } from "../../harness-budget.ts";
 import type { StepContext } from "../../browser-steps.ts";
 import { errorResult, shapeResult } from "../shape.ts";
@@ -10,7 +10,7 @@ import { fillLoginInChrome } from "./fill-login.ts";
 import type { LinkIdentity, LiveLink } from "./links.ts";
 
 /** The spawn spec's command of a session in the person's Chrome; its first argument is the profile's id. */
-export const EXTENSION_ENGINE = "omb-mausbot";
+export const EXTENSION_ENGINE = "vd-vietduo";
 
 export function extensionTarget(session: string, spec: { command: string; args?: readonly string[] } | undefined): { session: string; profileId: string } | null {
   const profileId = spec?.command === EXTENSION_ENGINE ? spec.args?.[0] : undefined;

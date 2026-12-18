@@ -21,7 +21,7 @@ function fakePage(url = "") {
 }
 const navigate = (page, url) => { let stopped = false; page.emit("will-navigate", { preventDefault: () => { stopped = true; } }, url); return stopped; };
 
-function harness({ line = "This can take up to 30 minutes. Keep OpenMausBot open." } = {}) {
+function harness({ line = "This can take up to 30 minutes. Keep VietDuo open." } = {}) {
   const opened = [], waiting = new Set(), logged = [];
   let saying = line;
   const restoring = createRestoringPage({ t, line: () => saying, localOrigin: () => LOCAL, others: () => [{ id: "cloud", name: "My Cloud" }, { id: "profile:work", name: "Work <b>" }],

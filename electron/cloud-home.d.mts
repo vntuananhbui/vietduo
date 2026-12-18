@@ -103,7 +103,7 @@ export interface CloudPlanAllowances {
   /** The Claude credit, in US dollars, each paid month includes; `claudeCreditFirstMonthOnly`: only the account's first. */
   claudeCreditUsdPerMonth?: number; claudeCreditFirstMonthOnly?: true;
 }
-/** One plan OpenMausBot Cloud sells: its monthly price before tax in US cents,
+/** One plan VietDuo Cloud sells: its monthly price before tax in US cents,
  * and its free trial's days when it comes with one. */
 export interface CloudOfferPlan { tier: string; label?: string; amount: number; allowances?: CloudPlanAllowances; trialDays?: number;
   /** Adding another Cloud, from an Admin that doesn't say what adding this team plan starts (cloud-rail.mjs `addPlans`): its

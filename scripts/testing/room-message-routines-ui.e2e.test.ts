@@ -5,18 +5,18 @@ import { fileURLToPath } from "node:url";
 import { afterAll, expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { runControlOmb } from "../control-omb.ts";
-import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-omb-ui.ts";
+import { runControlOmb } from "../control-vietduo.ts";
+import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-vd-ui.ts";
 import { fixtureApi } from "./preview-fixture.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const enabled = process.env.OMB_UI_E2E === "1" || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
+const enabled = process.env.VIETDUO_UI_E2E === "1" || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
 let child: ChildProcess | undefined;
 afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
 
 (enabled ? it : it.skip)("schedules a room message from the real composer, preserves cancellation and displays both reference skins", async () => {
   let output = "", stderr = "";
-  child = spawn(process.execPath, ["--experimental-strip-types", resolve(root, "scripts/control-omb.ts"), "ui", "launch"], { cwd: root, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+  child = spawn(process.execPath, ["--experimental-strip-types", resolve(root, "scripts/control-vietduo.ts"), "ui", "launch"], { cwd: root, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   child.stdout!.on("data", (chunk) => { output += String(chunk); });
   child.stderr!.on("data", (chunk) => { stderr += String(chunk); });
   let fixture: { ui: string; url: string; botId: string; logPath: string };
@@ -65,7 +65,7 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   await ui("click", "--name", "Schedule message");
   await expect.poll(async () => (await api("GET", "/api/routines")).routines.length).toBe(1);
   const [routine] = (await api("GET", "/api/routines")).routines;
-  expect(routine).toMatchObject({ name: "Fixture standup", target: "room-message", groupId: group.id, prompt: "@everyone Share the fixture plan", runOn: "maus" });
+  expect(routine).toMatchObject({ name: "Fixture standup", target: "room-message", groupId: group.id, prompt: "@everyone Share the fixture plan", runOn: "duo" });
   await expect.poll(() => evaluate(`document.querySelector(${JSON.stringify(composer)}).value`)).toBe("");
   expect((await api("GET", "/api/routines")).runs).toHaveLength(0);
   console.log(`Scheduled room message screenshots: ${fixture!.logPath}.room-message-{midnight,daylight}-{1440,390}.png`);

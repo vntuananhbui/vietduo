@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 async function roundTrip() {
-  const home = mkdtempSync(join(tmpdir(), "omb-backup-io-"));
+  const home = mkdtempSync(join(tmpdir(), "vd-backup-io-"));
   homes.push(home);
   const source = join(home, "source"), destination = join(home, "destination");
   mkdirSync(source);

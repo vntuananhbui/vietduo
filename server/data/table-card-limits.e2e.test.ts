@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../../scripts/control-vietduo.ts";
 import type { DataCard, DataPage, DataSheet } from "../../shared/data-surface.ts";
 
 const key = "data-table-card-limits-fixture";
@@ -19,7 +19,7 @@ async function api<T>(method: string, path: string, body?: unknown, headers: Rec
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  fixture = await launchVerificationServer({ VIETDUO_TEST_INTERNAL_CAPABILITY_KEY: key });
   expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
 }, 60_000);
 
@@ -29,7 +29,7 @@ async function caller() {
   const { bot } = await api<{ bot: { id: string; threadId: string } }>("POST", "/api/bots", { name: "Table card limits" });
   const { token } = await api<{ token: string }>("POST", "/api/testing/internal-capability", {
     botId: bot.id, threadId: bot.threadId, kind: "data",
-  }, { "x-openmausbot-test-capability": key });
+  }, { "x-vietduo-test-capability": key });
   return {
     call: async (name: string, args: Record<string, unknown>) => {
       const { result } = await api<{ result: { isError?: boolean; structuredContent: Record<string, any> } }>("POST", "/api/internal/data/mcp", {

@@ -23,13 +23,13 @@ describe("screen frame preview", () => {
     const html = renderToStaticMarkup(createElement(ScreenFrame, { threadId: "t1", message: shot({ mime: "image/jpeg" }) }));
 
     expect(html).toContain("<button");
-    expect(html).toContain("aria-label=\"Preview MausBot&#x27;s screen\"");
+    expect(html).toContain("aria-label=\"Preview VietDuo&#x27;s screen\"");
     expect(html).toContain("src=\"/api/threads/t1/messages/shot%201/image\"");
     expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('width="48"');
     expect(html).toContain('height="32"');
     expect(html).toContain("object-contain");
-    expect(html).toContain('<span class="truncate">MausBot&#x27;s screen</span>');
+    expect(html).toContain('<span class="truncate">VietDuo&#x27;s screen</span>');
     expect(html).toContain("max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))]");
     expect(html).not.toContain("role=\"dialog\"");
   });

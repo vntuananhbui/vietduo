@@ -37,15 +37,15 @@ if (!new URLSearchParams(location.search).has("whatsNew")) localStorage.setItem(
 if (!new URLSearchParams(location.search).has("modelgoCard")) localStorage.setItem(MODELGO_CARD_NOTICE, "1");
 // And for the once-per-person AdPlug partner card, with ?adplugCard=1.
 if (!new URLSearchParams(location.search).has("adplugCard")) localStorage.setItem(ADPLUG_CARD_NOTICE, "1");
-// And for the once-per-desktop MausBot Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
-// signed out of MausBot Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
+// And for the once-per-desktop VietDuo Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
+// signed out of VietDuo Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
 // stand-in for the Admin's public config, in its shape.
 const cloudOffer = new URLSearchParams(location.search).get("cloudOffer");
 if (cloudOffer !== "1") localStorage.setItem(CLOUD_OFFER_NOTICE, "1");
 else localStorage.removeItem(CLOUD_OFFER_NOTICE);
 if (cloudOffer) {
   // Each load is a new launch of the app, with the star card closed before, so nothing but the popup is due.
-  sessionStorage.removeItem("omb.launch.notice");
+  sessionStorage.removeItem("vietduo.launch.notice");
   localStorage.setItem(STAR_NOTICE, "1");
   installDesktopStandIn(cloudOffer === "seen" ? [CLOUD_OFFER_NOTICE] : []);
 }

@@ -53,8 +53,8 @@ describe("the invited address on a pair link", () => {
   });
 });
 
-describe("the OMB Cloud page's \"Use in your browser\" link", () => {
-  const credential = `omb_pair_${"b".repeat(43)}`;
+describe("the VietDuo Cloud page's \"Use in your browser\" link", () => {
+  const credential = `vd_pair_${"b".repeat(43)}`;
   it("is taken off the address bar and out of history before anything renders, whatever it carries", () => {
     const replaceState = vi.fn();
     vi.stubGlobal("history", { replaceState });
@@ -253,12 +253,12 @@ describe("an SSH tunnel to a server that treats local requests as a service", ()
 });
 
 describe("the name a new device gets on the pair page", () => {
-  const WINDOWS_APP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) MausBot/0.1.187 Chrome/148.0.7778.97 Electron/43.8.13 Safari/537.36";
-  const MAC_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) MausBot/0.1.187 Chrome/148.0.7778.97 Electron/43.8.13 Safari/537.36";
+  const WINDOWS_APP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) VietDuo/0.1.187 Chrome/148.0.7778.97 Electron/43.8.13 Safari/537.36";
+  const MAC_APP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) VietDuo/0.1.187 Chrome/148.0.7778.97 Electron/43.8.13 Safari/537.36";
 
   it("names the desktop app after the app, not the Chrome inside it", () => {
-    expect(defaultDeviceLabel(WINDOWS_APP, true)).toBe("MausBot on Windows");
-    expect(defaultDeviceLabel(MAC_APP, true)).toBe("MausBot on Mac");
+    expect(defaultDeviceLabel(WINDOWS_APP, true)).toBe("VietDuo on Windows");
+    expect(defaultDeviceLabel(MAC_APP, true)).toBe("VietDuo on Mac");
   });
 
   it("still names a browser after the browser", () => {
@@ -269,7 +269,7 @@ describe("the name a new device gets on the pair page", () => {
   it("knows it is in the desktop app from the app's own window bridge", () => {
     vi.stubGlobal("window", { ogb: { workspaces: {} } });
     try {
-      expect(defaultDeviceLabel(WINDOWS_APP)).toBe("MausBot on Windows");
+      expect(defaultDeviceLabel(WINDOWS_APP)).toBe("VietDuo on Windows");
     } finally {
       vi.unstubAllGlobals();
     }

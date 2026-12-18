@@ -16,7 +16,7 @@ const PAGE_GONE = ["render-process-gone", "did-navigate"];
 
 export const remove = (file) => { try { rmSync(file, { force: true, recursive: true }); } catch {} };
 
-const FOLDER = /^omb-point-(\d+)-voice-/;
+const FOLDER = /^vd-point-(\d+)-voice-/;
 const running = (pid) => { try { process.kill(pid, 0); return true; } catch (error) { return error?.code === "EPERM"; } };
 
 /** Recording folders a run that crashed or was killed left behind: only those whose app process is gone. */
@@ -62,7 +62,7 @@ export function createLocalVoice({ models, helper, speech, supported, here = () 
 
   /** A recording's path, in a folder only this user can read. */
   function newFile() {
-    folder ??= mkdtempSync(path.join(tmpdir, `omb-point-${pid}-voice-`));
+    folder ??= mkdtempSync(path.join(tmpdir, `vd-point-${pid}-voice-`));
     return path.join(folder, `voice-${++recordings}.pcm`);
   }
 

@@ -140,25 +140,25 @@ describe("McpOAuthManager sign-in", () => {
   it("shows the server's own reason when it refuses to register the app", async () => {
     await setup({ registerRefusal: { status: 429, body: { error: "too_many_requests", error_description: "Too many client registrations from this address. Please try again in an hour." }, headers: { "retry-after": "3600" } } });
     const error = await manager.start("docs", mcp.url).catch((cause: unknown) => cause);
-    expect((error as Error).message).toBe("This server would not register OpenMausBot for sign-in (HTTP 429): Too many client registrations from this address. Please try again in an hour. It asked to wait: Retry-After 3600 seconds. Try again later.");
+    expect((error as Error).message).toBe("This server would not register VietDuo for sign-in (HTTP 429): Too many client registrations from this address. Please try again in an hour. It asked to wait: Retry-After 3600 seconds. Try again later.");
   });
 
   it("keeps the plain refusal when the server gives no reason", async () => {
     await setup({ registerRefusal: { status: 500, body: {} } });
     const error = await manager.start("docs", mcp.url).catch((cause: unknown) => cause);
-    expect((error as Error).message).toBe("This server would not register OpenMausBot for sign-in. Try again later.");
+    expect((error as Error).message).toBe("This server would not register VietDuo for sign-in. Try again later.");
   });
 
   it("still reports the refusal when the body is JSON null", async () => {
     await setup({ registerRefusal: { status: 429, body: null, headers: { "retry-after": "Wed, 21 Oct 2026 07:28:00 GMT" } } });
     const error = await manager.start("docs", mcp.url).catch((cause: unknown) => cause);
-    expect((error as Error).message).toBe("This server would not register OpenMausBot for sign-in (HTTP 429). It asked to wait: Retry-After Wed, 21 Oct 2026 07:28:00 GMT. Try again later.");
+    expect((error as Error).message).toBe("This server would not register VietDuo for sign-in (HTTP 429). It asked to wait: Retry-After Wed, 21 Oct 2026 07:28:00 GMT. Try again later.");
   });
 
   it("refuses a registration response larger than the read cap", async () => {
     await setup({ registerOversizedBytes: 2 * 1024 * 1024 });
     const error = await manager.start("docs", mcp.url).catch((cause: unknown) => cause);
-    expect((error as Error).message).toContain("would not register OpenMausBot for sign-in");
+    expect((error as Error).message).toContain("would not register VietDuo for sign-in");
   });
 
   it("refuses a server that does not use OAuth", async () => {
@@ -175,7 +175,7 @@ describe("McpOAuthManager sign-in", () => {
 });
 
 describe("a server that signs in apps by a published app ID", () => {
-  const ORIGIN = "https://omb.example";
+  const ORIGIN = "https://vietduo.example";
   const APP_ID = `${ORIGIN}/mcp-oauth/client-metadata.json`;
   /** The addresses this server answers at are ones the internet can fetch; `publicMcpUrl` has its own tests. */
   const publicOrigin = () => Promise.resolve(true);
@@ -185,12 +185,12 @@ describe("a server that signs in apps by a published app ID", () => {
     expect(mcpClientMetadataUrl(`${ORIGIN}:443`)).toBe(APP_ID);
     expect(mcpClientMetadataUrl(`${ORIGIN}:443/`)).toBe(APP_ID);
     expect(mcpClientMetadataUrl("https://[::1]:443")).toBe("https://[::1]/mcp-oauth/client-metadata.json");
-    expect(mcpClientMetadataUrl("http://omb.example")).toBeNull();
-    expect(mcpClientMetadataUrl("http://omb.example:443")).toBeNull();
+    expect(mcpClientMetadataUrl("http://vietduo.example")).toBeNull();
+    expect(mcpClientMetadataUrl("http://vietduo.example:443")).toBeNull();
     expect(mcpClientMetadataUrl(null)).toBeNull();
     expect(mcpClientMetadataDocument(ORIGIN)).toEqual({
       client_id: APP_ID,
-      client_name: "OpenMausBot",
+      client_name: "VietDuo",
       token_endpoint_auth_method: "none",
       response_types: ["code"],
       grant_types: ["authorization_code", "refresh_token"],
@@ -201,10 +201,10 @@ describe("a server that signs in apps by a published app ID", () => {
 
   it("answers a fetch of that document only over GET at an https address", () => {
     const asked = (method: string, headers: Record<string, string>) => mcpClientMetadataAnswer({ method, headers } as unknown as IncomingMessage);
-    expect(asked("GET", { host: "omb.example", "x-forwarded-proto": "https" })).toEqual({ status: 200, text: JSON.stringify(mcpClientMetadataDocument(ORIGIN)), type: "application/json; charset=utf-8" });
-    expect(asked("GET", { host: "omb.example:443", "x-forwarded-proto": "https" })).toEqual({ status: 200, text: JSON.stringify(mcpClientMetadataDocument(ORIGIN)), type: "application/json; charset=utf-8" });
-    expect(asked("GET", { host: "omb.example" }).status).toBe(404);
-    expect(asked("POST", { host: "omb.example", "x-forwarded-proto": "https" }).status).toBe(404);
+    expect(asked("GET", { host: "vietduo.example", "x-forwarded-proto": "https" })).toEqual({ status: 200, text: JSON.stringify(mcpClientMetadataDocument(ORIGIN)), type: "application/json; charset=utf-8" });
+    expect(asked("GET", { host: "vietduo.example:443", "x-forwarded-proto": "https" })).toEqual({ status: 200, text: JSON.stringify(mcpClientMetadataDocument(ORIGIN)), type: "application/json; charset=utf-8" });
+    expect(asked("GET", { host: "vietduo.example" }).status).toBe(404);
+    expect(asked("POST", { host: "vietduo.example", "x-forwarded-proto": "https" }).status).toBe(404);
   });
 
   it("signs in with the published app ID and no registration, and refreshes with it", async () => {
@@ -256,7 +256,7 @@ describe("a server that signs in apps by a published app ID", () => {
   });
 
   it("registers when the address it would publish at is one the internet cannot fetch", async () => {
-    await setup({ clientIdMetadataDocument: true, tokenAuthMethods: ["none"] }, undefined, "https://omb.tailnet.ts.net");
+    await setup({ clientIdMetadataDocument: true, tokenAuthMethods: ["none"] }, undefined, "https://vietduo.tailnet.ts.net");
     const started = await manager.start("docs", mcp.url);
     expect(new URL(started.authorizationUrl!).searchParams.get("client_id")).toMatch(/^client_/);
     expect(oauth.counts.register).toBe(1);
@@ -264,14 +264,14 @@ describe("a server that signs in apps by a published app ID", () => {
 
   it("registers for another computer's browser whose address the internet cannot fetch", async () => {
     await setup({ clientIdMetadataDocument: true, tokenAuthMethods: ["none"] });
-    const started = await manager.start("docs", mcp.url, undefined, "loopback", { remote: true, origin: "https://omb.tailnet.ts.net" });
+    const started = await manager.start("docs", mcp.url, undefined, "loopback", { remote: true, origin: "https://vietduo.tailnet.ts.net" });
     expect(new URL(started.authorizationUrl!).searchParams.get("client_id")).toMatch(/^client_/);
     expect(oauth.counts.register).toBe(1);
   });
 
   it.each([
-    "https://omb.tailnet.ts.net",
-    "https://omb.local",
+    "https://vietduo.tailnet.ts.net",
+    "https://vietduo.local",
     "https://192.168.1.5",
     "https://10.0.0.12:8443",
   ])("rejects non-public https origin %s", async (privateOrigin) => {
@@ -283,8 +283,8 @@ describe("a server that signs in apps by a published app ID", () => {
   });
 
   it.each([
-    "http://omb.tailnet.ts.net",
-    "http://omb.local",
+    "http://vietduo.tailnet.ts.net",
+    "http://vietduo.local",
     "http://192.168.1.5:8799",
   ])("rejects http origin %s even when it is told the address is public", async (httpOrigin) => {
     await setup({ noRegistration: true, clientIdMetadataDocument: true, tokenAuthMethods: ["none"] }, undefined, httpOrigin, async () => true);
@@ -348,7 +348,7 @@ describe("a server that signs in apps by a published app ID", () => {
   });
 
   it("falls through from a non-public browser origin to the next public configured origin on remote sign-in", async () => {
-    const browserOrigin = "https://omb.tailnet.ts.net";
+    const browserOrigin = "https://vietduo.tailnet.ts.net";
     const customOrigin = "https://custom.local";
     const fallbackOrigin = "https://fallback.example";
     const fallbackAppId = mcpClientMetadataUrl(fallbackOrigin)!;
@@ -988,7 +988,7 @@ describe("McpOAuthManager with a failing onSettled", () => {
     const started = await manager.start("docs", mcp.url);
     const page = await approve(started);
     expect(page.status).toBe(200);
-    expect(await page.text()).toBe("Signed in. You can close this tab and return to OpenMausBot.");
+    expect(await page.text()).toBe("Signed in. You can close this tab and return to VietDuo.");
     expect(manager.authState("docs", mcp.url)).toBe("signed-in");
     await manager.start("docs", mcp.url);
     await expect.poll(() => heard).toEqual(["succeeded", "expired"]);
@@ -1020,7 +1020,7 @@ describe("McpOAuthManager sign-in from a browser on another computer", () => {
     const callback = await returnAddress(started);
     expect(callback.origin + callback.pathname).toBe("https://cloud.example/mcp-oauth/callback");
     const page = await manager.publicCallback("cloud.example", callback.search);
-    expect(page).toEqual({ status: 200, text: "Signed in. You can close this tab and return to OpenMausBot." });
+    expect(page).toEqual({ status: 200, text: "Signed in. You can close this tab and return to VietDuo." });
     expect(manager.status("docs", started.flowId, "alice")?.phase).toBe("succeeded");
     expect(oauth.isValid(`Bearer ${await manager.accessToken("docs", mcp.url)}`)).toBe(true);
 
@@ -1037,7 +1037,7 @@ describe("McpOAuthManager sign-in from a browser on another computer", () => {
     const forged = new URLSearchParams(callback.search);
     forged.set("state", "forged");
     for (const [host, search] of [["cloud.example", `?${forged}`], ["attacker.example", callback.search], [undefined, callback.search], ["cloud.example", ""]] as const) {
-      expect(await manager.publicCallback(host, search)).toEqual({ status: 400, text: "Invalid sign-in callback. Return to OpenMausBot and try again." });
+      expect(await manager.publicCallback(host, search)).toEqual({ status: 400, text: "Invalid sign-in callback. Return to VietDuo and try again." });
     }
     expect(manager.status("docs", started.flowId, "alice")?.phase).toBe("waiting");
     expect(oauth.counts.token).toBe(0);
@@ -1149,7 +1149,7 @@ describe("mcpCallbackOrigin", () => {
 
   it("returns null for plain http, a path or credentials", () => {
     expect(mcpCallbackOrigin("http://192.168.1.5:3000", [])).toBeNull();
-    expect(mcpCallbackOrigin(null, ["http://me.example", "https://me.example/omb", "https://user:pw@me.example", "not a url"])).toBeNull();
+    expect(mcpCallbackOrigin(null, ["http://me.example", "https://me.example/vietduo", "https://user:pw@me.example", "not a url"])).toBeNull();
     expect(mcpCallbackOrigin(null, [])).toBeNull();
   });
 });

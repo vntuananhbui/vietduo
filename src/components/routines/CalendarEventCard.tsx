@@ -4,7 +4,7 @@ import { Video } from "lucide-react";
 import { BotAvatar } from "@/components/Avatar";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { MAUS_COLORS, type MausState } from "@/lib/mascot";
+import { DUO_COLORS, type DuoState } from "@/lib/mascot";
 import { CALENDAR_SLOT_MINUTES, calendarCardHeight, calendarTop, HOUR_HEIGHT } from "@/lib/routine-calendar";
 import { partlyDone, routineHeldNote, routineRunLabel } from "@/lib/routine-display";
 import type { RoutineRunStatus } from "@/lib/routines";
@@ -15,7 +15,7 @@ import { EVENT_DRAG_TYPE } from "./LimitResetMarkers";
 
 export { HOUR_HEIGHT };
 
-export function statusState(status: RoutineRunStatus): MausState {
+export function statusState(status: RoutineRunStatus): DuoState {
   if (status === "running") return "working";
   if (status === "waiting") return "curious";
   if (status === "completed") return "proud";
@@ -61,7 +61,7 @@ export const CalendarEventCard = memo(function CalendarEventCard({
   const ownerBots = ownerIds.flatMap((id) => bots.find((bot) => bot.id === id) ?? []);
   const primary = ownerBots[0];
   const name = isCall ? item.call.name : run?.routineName ?? routine?.name ?? t("routines.event.automation");
-  const color = isCall ? "var(--color-accent)" : primary ? MAUS_COLORS[primary.color] : "var(--color-ink-tertiary)";
+  const color = isCall ? "var(--color-accent)" : primary ? DUO_COLORS[primary.color] : "var(--color-ink-tertiary)";
   const paused = Boolean(routine && !run && !routine.enabled);
   const [previewDuration, setPreviewDuration] = useState(item.durationMinutes);
   useEffect(() => setPreviewDuration(item.durationMinutes), [item.durationMinutes]);

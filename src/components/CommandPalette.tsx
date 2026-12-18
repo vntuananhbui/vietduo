@@ -27,7 +27,7 @@ type PaletteEntry =
   | { kind: "theme" }
   | { kind: "message"; hit: SearchHit };
 
-const OPEN_EVENT = "omb:open-command-palette";
+const OPEN_EVENT = "vietduo:open-command-palette";
 
 export function openCommandPalette() {
   window.dispatchEvent(new Event(OPEN_EVENT));

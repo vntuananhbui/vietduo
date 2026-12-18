@@ -149,8 +149,8 @@ describe("what keeps today's words", () => {
 
 describe("a usage limit's row", () => {
   it("is drawn calm, not as an alarm, and other failures stay red", () => {
-    const limit = failedTurnTool("Your Codex usage limit is used up. This is Codex's limit, not your MausBot plan. Wait for it to reset, or switch this bot to another AI.", {
-      text: { key: "chat.notice.usageLimit", params: { provider: "Codex", detail: "", app: "MausBot" } },
+    const limit = failedTurnTool("Your Codex usage limit is used up. This is Codex's limit, not your VietDuo plan. Wait for it to reset, or switch this bot to another AI.", {
+      text: { key: "chat.notice.usageLimit", params: { provider: "Codex", detail: "", app: "VietDuo" } },
     });
     const calm = show(limit, signedIn);
     expect(calm.html).toContain("data-limit-row");
@@ -158,7 +158,7 @@ describe("a usage limit's row", () => {
     expect(calm.html).toContain("border-hairline/40 bg-panel text-ink-secondary");
     expect(calm.html).not.toContain("bg-danger/10");
     expect(show(failedTurnTool("Something broke", { limitResetsAt: Date.now() + 60_000 }), signedIn).html).toContain("data-limit-row");
-    for (const words of ["Your ClinePass allowance has run out. This is Cline's limit, not your MausBot plan. Wait for it to reset, or pick a free Cline model or another AI.", "Claude is at its usage limit."]) {
+    for (const words of ["Your ClinePass allowance has run out. This is Cline's limit, not your VietDuo plan. Wait for it to reset, or pick a free Cline model or another AI.", "Claude is at its usage limit."]) {
       expect(show(failedTurnTool(words), signedIn).html, words).toContain("data-limit-row");
     }
     const red = show(failedTurnTool("no activity for 10 minutes — the turn was stopped"), signedIn);

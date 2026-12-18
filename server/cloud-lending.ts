@@ -1,4 +1,4 @@
-// Who may use a Mac lent to an OMB Cloud home: only a turn the harness can prove acts for the owner (a conversation they
+// Who may use a Mac lent to an VietDuo Cloud home: only a turn the harness can prove acts for the owner (a conversation they
 // started from their own admin-scoped device, a room member answering their own line there, or a routine they wrote or
 // started by hand), in a conversation they opened that has never held anybody else's words, since a resumed session
 // carries everything said in it. Webhooks, guests, work handed in from elsewhere and anything unprovable never can.
@@ -113,7 +113,7 @@ export function teamLendingRefusal(team: string): string {
   return `${team}'s bots never use anyone's own computer; they use ${team}'s cloud computer.`;
 }
 
-/** Where MausBot's browser link may lend the person's Chrome: never a team Cloud or a hosted workspace. */
+/** Where VietDuo's browser link may lend the person's Chrome: never a team Cloud or a hosted workspace. */
 export type LinkPlace = "team" | "hosted" | "lends";
 
 /** What decides whether a place lends Chrome at all. `oneOwner`: a server only its one owner signs in to. */

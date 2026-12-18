@@ -48,8 +48,8 @@ const ENTRY_POINTS = [
   "message-search.worker.ts",
   "text-changes.worker.ts",
   "lending-memory.worker.ts",
-  // the `openmausbot` command
-  "openmausbot.ts",
+  // the `vietduo` command
+  "vietduo.ts",
   "pair-cli.ts",
   "workspace-backup.worker.ts",
   // the stall watch's thread (perf/stall-watch.ts)
@@ -67,7 +67,7 @@ const ENTRY_POINTS = [
   "local-computer.ts",
   "local-computer-proxy.ts",
   // the hook helper Claude Code runs at PostToolUse/PreCompact/SessionStart/Stop
-  "hooks/omb-hook.ts",
+  "hooks/vd-hook.ts",
   "container-mcp.ts",
   "vps-container-mcp.ts",
   "connector-proxy.ts",
@@ -88,7 +88,7 @@ const ENTRY_POINTS = [
 // executed inside isolated sandboxes (box-bridge/box-probe), or run as root
 // with file-level trust checks (cloud-home-start).
 const STANDALONE_ENTRIES = [
-  // the OMB Cloud Pro home image's entry point
+  // the VietDuo Cloud Pro home image's entry point
   "cloud-home-start.ts",
   // the bot box (server/bot-box): the in-box bridge and the probe run inside a box
   "bot-box/box-bridge.ts",
@@ -146,7 +146,7 @@ await build({
   plugins: [serverLocalePlugin],
 });
 
-// `openmausbot serve --tunnel` spawns the connector guardian as its own
+// `vietduo serve --tunnel` spawns the connector guardian as its own
 // process, so it must exist as a file beside the server.
 await build({
   entryPoints: [join(root, "electron", "managed-companion-guardian-main.mjs")],
@@ -208,7 +208,7 @@ mkdirSync(dirname(stdioGuard), { recursive: true });
 copyFileSync(join(server, "drivers", "acp", "stdio-write-guard.cjs"), stdioGuard);
 
 // The docs pages app_settings about answers from (server/self-help.ts), read from docs/ beside the bundle.
-shipAboutDocs(readFileSync(join(root, "skills", "openmausbot-docs", "SKILL.md"), "utf8"), join(root, "docs"), join(outdir, "docs"));
+shipAboutDocs(readFileSync(join(root, "skills", "vietduo-docs", "SKILL.md"), "utf8"), join(root, "docs"), join(outdir, "docs"));
 
 // Pi loads this through its own jiti and supplies TypeBox. Inline our local
 // policy module so the extension also works without the source checkout;

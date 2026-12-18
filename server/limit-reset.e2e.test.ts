@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-vietduo.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const codex = { instanceId: "codex", model: "gpt-fake-default" };
@@ -40,10 +40,10 @@ interface Fixture {
 
 async function withLimitFixture(setup: { recovery?: unknown; features?: Record<string, boolean>; secondClaude?: boolean; codex?: false; signedOut?: boolean; claudeEnv?: Record<string, string> }, check: (fixture: Fixture) => Promise<void>) {
   // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
-  const usageDir = mkdtempSync(join(tmpdir(), "omb-plan-usage-"));
+  const usageDir = mkdtempSync(join(tmpdir(), "vd-plan-usage-"));
   const usageFile = join(usageDir, "plan-usage.json");
   writeFileSync(usageFile, JSON.stringify({ providers: [] }));
-  const serverEnv = { OMB_TEST_LIMIT_CLOCK: "1", OMB_TEST_RESUME_CLOCK: "1", OMB_TEST_PLAN_USAGE_FILE: usageFile };
+  const serverEnv = { VIETDUO_TEST_LIMIT_CLOCK: "1", VIETDUO_TEST_RESUME_CLOCK: "1", VIETDUO_TEST_PLAN_USAGE_FILE: usageFile };
   // The engines under test are in config.json before the server's one start.
   const fixture = await launchVerificationServer(serverEnv, undefined, undefined, undefined, undefined, undefined, [], undefined, undefined, (config, dataDir) => {
     config.instances.claude.environment = { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: join(dataDir, "claude-limited.json"),

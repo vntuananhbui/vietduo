@@ -44,7 +44,7 @@ import { connectionStarted, forgetInventory, inventoryDiffers, sharedInventory }
 export { onCatalogChange, rememberCatalogIn, toolkitCategories, type CatalogPagination, type CatalogStopReason, type ToolkitCard } from "./composio-catalog.ts";
 
 function toolkitBase() {
-  return (process.env.OMB_COMPOSIO_TOOLKITS_API ?? `${DEFAULT_BACKEND_ORIGIN}/api/v3`).replace(/\/$/, "");
+  return (process.env.VIETDUO_COMPOSIO_TOOLKITS_API ?? `${DEFAULT_BACKEND_ORIGIN}/api/v3`).replace(/\/$/, "");
 }
 
 export interface ConnectedAccountSummary {
@@ -152,23 +152,23 @@ export function configured(cfg: AppConfig): boolean {
   return connectionMode(cfg) !== "unavailable";
 }
 
-/** "unreadable": the desktop shell set OMB_CREDENTIAL_STORE=unavailable, so the UI keeps its list instead of wiping it. */
+/** "unreadable": the desktop shell set VIETDUO_CREDENTIAL_STORE=unavailable, so the UI keeps its list instead of wiping it. */
 export type ConnectorAvailability = "configured" | "unconfigured" | "unreadable";
 
 export function connectorAvailability(
   cfg: AppConfig,
-  storeState: string | undefined = process.env.OMB_CREDENTIAL_STORE,
+  storeState: string | undefined = process.env.VIETDUO_CREDENTIAL_STORE,
 ): ConnectorAvailability {
   if (configured(cfg)) return "configured";
   return storeState === "unavailable" ? "unreadable" : "unconfigured";
 }
 
-/** Only a host the managed service comes with (the desktop app, OMB_DESKTOP_PARENT=1, or a Cloud home) calls a missing one an outage. */
+/** Only a host the managed service comes with (the desktop app, VIETDUO_DESKTOP_PARENT=1, or a Cloud home) calls a missing one an outage. */
 export type ConnectorSetup = "ready" | "needs-setup" | "service-unavailable";
 
 export function connectorSetup(
   cfg: AppConfig,
-  managedHost: boolean = process.env.OMB_DESKTOP_PARENT === "1",
+  managedHost: boolean = process.env.VIETDUO_DESKTOP_PARENT === "1",
 ): ConnectorSetup {
   if (configured(cfg)) return "ready";
   return managedHost && !managedComposioBrokerOff() ? "service-unavailable" : "needs-setup";
@@ -215,7 +215,7 @@ function validAccountId(value: string | undefined): value is string {
   return Boolean(value && ACCOUNT_ID.test(value));
 }
 
-/** What a Session lists, less the accounts the person took out of MausBot: a toolkit whose chosen account is one of them
+/** What a Session lists, less the accounts the person took out of VietDuo: a toolkit whose chosen account is one of them
  * shows as not connected. */
 function withoutExcluded(apiKey: string, userId: string | undefined, accounts: ConnectedAccountResponse[], toolkits: ToolkitItem[]) {
   const excluded = excludedAccounts(apiKey, userId);
@@ -258,13 +258,13 @@ export async function mcpIntegration(
     env: {
       ELECTRON_RUN_AS_NODE: "1",
       // The bridge gets only this boot's loopback token; project and broker credentials never leave the harness.
-      OMB_CONNECTOR_UPSTREAM_URL: `${context.harnessUrl}/api/internal/connectors/mcp`,
-      OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${context.commsToken}` }),
-      OMB_HARNESS_URL: context.harnessUrl,
+      VIETDUO_CONNECTOR_UPSTREAM_URL: `${context.harnessUrl}/api/internal/connectors/mcp`,
+      VIETDUO_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${context.commsToken}` }),
+      VIETDUO_HARNESS_URL: context.harnessUrl,
       // A name apart from the agents proxy token: Codex flattens all mounted MCP env into one environment.
-      OMB_CONNECTOR_TOKEN: context.commsToken,
-      OMB_BOT_ID: context.botId,
-      OMB_THREAD_ID: context.threadId,
+      VIETDUO_CONNECTOR_TOKEN: context.commsToken,
+      VIETDUO_BOT_ID: context.botId,
+      VIETDUO_THREAD_ID: context.threadId,
       ...(allowlist?.env ? { [CONNECTOR_ALLOWED_TOOLS_ENV]: allowlist.env } : {}),
       ...(serviceSlugs?.env ? { [CONNECTOR_SERVICE_SLUGS_ENV]: serviceSlugs.env } : {}),
     },
@@ -642,12 +642,12 @@ async function collectConnectorTools(cfg: AppConfig): Promise<Record<string, Con
   const candidates = await connectedServiceSlugs(cfg);
   const initialize = await relayMcp(cfg, {
     jsonrpc: "2.0",
-    id: "omb-grants-initialize",
+    id: "vd-grants-initialize",
     method: "initialize",
     params: {
       protocolVersion: "2025-03-26",
       capabilities: {},
-      clientInfo: { name: "openmausbot-grant-editor", version: "1" },
+      clientInfo: { name: "vietduo-grant-editor", version: "1" },
     },
   });
   if (initialize.status !== 200) {
@@ -664,14 +664,14 @@ async function collectConnectorTools(cfg: AppConfig): Promise<Record<string, Con
   for (let page = 0; page < TOOLS_LIST_PAGES_MAX; page += 1) {
     const list = await relayMcp(cfg, {
       jsonrpc: "2.0",
-      id: "omb-grants-tools",
+      id: "vd-grants-tools",
       method: "tools/list",
       params: cursor ? { cursor } : {},
     }, transportSessionId);
     if (list.status !== 200) {
       throw new Error(await responseErrorFromBytes(list.status, list.bytes));
     }
-    const frame = parseMcpResponse(new TextDecoder().decode(list.bytes), "omb-grants-tools");
+    const frame = parseMcpResponse(new TextDecoder().decode(list.bytes), "vd-grants-tools");
     const error = frame && typeof frame.error === "object" && frame.error !== null
       ? (frame.error as { message?: unknown }).message
       : undefined;
@@ -899,7 +899,7 @@ export async function authorizeService(cfg: AppConfig, slug: string, requestedAl
   const serviceAccounts = accounts.filter((account) =>
     account.toolkit?.slug !== undefined && canonicalToolkitSlug(account.toolkit.slug) === toolkit
   );
-  const plan = planAccountLink(toolkit, serviceAccounts, alias, MULTI_ACCOUNT_CONFIG.max_accounts_per_toolkit, () => `omb-retry-${randomUUID()}`);
+  const plan = planAccountLink(toolkit, serviceAccounts, alias, MULTI_ACCOUNT_CONFIG.max_accounts_per_toolkit, () => `vd-retry-${randomUUID()}`);
   if (!plan.ok) throw inputError(plan.error, plan.status);
   // A dead account of the person's own Composio user is theirs to delete: it keeps its name, and the new one takes another.
   if (plan.replace.length && foreignUser(userId)) Object.assign(plan, { replace: [], alias: `${plan.alias!.slice(0, 58)}-${randomUUID().slice(0, 5)}` });

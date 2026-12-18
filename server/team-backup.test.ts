@@ -132,11 +132,11 @@ describe("additive portable team backups", () => {
 
   it("backs up and restores a silver bot in silver", () => {
     const { store, routines } = fixture();
-    const maus = store.createBot({ name: "MausBot", color: "silver" }, { seedMessages: false });
-    const backup = createTeamBackup(store, routines.listRoutines(), "With MausBot");
-    expect(backup.bots.find((bot) => bot.key === maus.id)?.color).toBe("silver");
+    const duo = store.createBot({ name: "VietDuo", color: "silver" }, { seedMessages: false });
+    const backup = createTeamBackup(store, routines.listRoutines(), "With VietDuo");
+    expect(backup.bots.find((bot) => bot.key === duo.id)?.color).toBe("silver");
     const restored = importTeamBackup(store, routines, JSON.parse(JSON.stringify(backup)), selection());
-    expect(restored.bots.find((bot) => bot.name === "MausBot 2")?.color).toBe("silver");
+    expect(restored.bots.find((bot) => bot.name === "VietDuo 2")?.color).toBe("silver");
   });
 
   it("carries a bot's never-use-the-helper switch through backup and import, so its restored notes and chats stay off the helper", () => {
@@ -387,7 +387,7 @@ describe("additive portable team backups", () => {
     expect(roomMessage).toMatchObject({ text: "Room answer", from: { botId: importedScout.id }, peerPost: { unattended: true } });
     expect(result.routines.every((routine) => !routine.enabled && routine.nextRunAt === null)).toBe(true);
     expect(result.routines.find((routine) => routine.target === "room-goal")).toMatchObject({ botId: importedChief.id, groupId: result.groups[0].id });
-    expect(result.routines.find((routine) => routine.target === "room-message")).toMatchObject({ botId: importedChief.id, groupId: result.groups[0].id, runOn: "maus" });
+    expect(result.routines.find((routine) => routine.target === "room-message")).toMatchObject({ botId: importedChief.id, groupId: result.groups[0].id, runOn: "duo" });
     expect(importedChief.tasks!.find((task) => task.title === "Second conversation")!.openedBy)
       .toEqual({ botId: importedScout.id, name: scout.name, kind: "pair", at: 99 });
     expect(importedChief.tasks!.find((task) => task.title === "Opened by a deleted bot")).not.toHaveProperty("openedBy");

@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 it("a bot's turn reads its accounts' usage limits through its own capability, and nothing else may", async () => {
-  const folder = mkdtempSync(join(tmpdir(), "omb-engine-limits-"));
+  const folder = mkdtempSync(join(tmpdir(), "vd-engine-limits-"));
   const gate = join(folder, "finish");
   // The plan's usage as the CLI's get_usage answers it: the only way it is read.
   const planUsage = { subscription_type: "max", rate_limits_available: true, rate_limits: { five_hour: { utilization: 25, resets_at: "2026-12-17T20:00:00.000Z" }, seven_day: { utilization: 40, resets_at: null } } };
@@ -18,7 +18,7 @@ it("a bot's turn reads its accounts' usage limits through its own capability, an
     await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "How much Claude is left?", "--url", fixture.info.url]);
     let token = "";
     await expect.poll(() => {
-      try { token = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN; } catch { return false; }
+      try { token = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.VIETDUO_COMMS_TOKEN; } catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
 

@@ -10,7 +10,7 @@ export const SERVER_LISTENING_GRACE_MS = 180_000;
 /** A start that first installs a backup someone chose to restore: the server child checks every file of it and copies
  * it before it listens, all in one go, and a child stopped part-way starts that over at the next start. */
 export const SERVER_RESTORE_BOOT_TIMEOUT_MS = 30 * 60_000;
-const LISTENING_LINE = "openmausbot server on ";
+const LISTENING_LINE = "vietduo server on ";
 
 export function listeningSignal() {
   let tail = "";
@@ -115,7 +115,7 @@ export async function pollServerIdentity({
     const identified =
       res.ok &&
       expectedPid !== undefined &&
-      body?.app === "openmausbot" &&
+      body?.app === "vietduo" &&
       body.pid === expectedPid &&
       body.static;
     if (!identified) return { outcome: "foreign-owner" };

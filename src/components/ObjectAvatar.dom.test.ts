@@ -4,12 +4,12 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 
-import { MAUS_STATES, type MausState } from "@/lib/mascot";
-import { MausAvatar } from "./Avatar";
+import { DUO_STATES, type DuoState } from "@/lib/mascot";
+import { DuoAvatar } from "./Avatar";
 import { objectLook } from "./ObjectAvatar";
 
 describe("objectLook", () => {
-  it.each<[MausState, ReturnType<typeof objectLook>]>([
+  it.each<[DuoState, ReturnType<typeof objectLook>]>([
     ["idle", { state: "idle", mood: "neutral" }],
     ["thinking", { state: "thinking", mood: "neutral" }],
     ["writing", { state: "working", mood: "neutral" }],
@@ -24,7 +24,7 @@ describe("objectLook", () => {
   });
 
   it("gives every mascot state a look", () => {
-    for (const state of MAUS_STATES) expect(objectLook(state).state).toBeTypeOf("string");
+    for (const state of DUO_STATES) expect(objectLook(state).state).toBeTypeOf("string");
   });
 });
 
@@ -33,7 +33,7 @@ describe("an object body", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    flushSync(() => root.render(createElement(MausAvatar, { bodyId: "obj-mug", color: "blue", animated: false, label: "Mugsy", size: 64 })));
+    flushSync(() => root.render(createElement(DuoAvatar, { bodyId: "obj-mug", color: "blue", animated: false, label: "Mugsy", size: 64 })));
     const avatar = host.querySelector<HTMLElement>("[data-object-body='mug']")!;
     await vi.waitFor(() => expect(avatar.querySelector("svg")).not.toBeNull());
     expect(avatar.getAttribute("role")).toBe("img");
@@ -47,7 +47,7 @@ describe("an object body", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    flushSync(() => root.render(createElement(MausAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
+    flushSync(() => root.render(createElement(DuoAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
     const avatar = host.querySelector<HTMLElement>("[data-object-body='circle']")!;
     await vi.waitFor(() => expect(avatar.innerHTML).toContain('fill="#123456"'));
     flushSync(() => root.unmount());
@@ -57,8 +57,8 @@ describe("an object body", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const show = (props: Partial<Parameters<typeof MausAvatar>[0]>) =>
-      flushSync(() => root.render(createElement(MausAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64, ...props })));
+    const show = (props: Partial<Parameters<typeof DuoAvatar>[0]>) =>
+      flushSync(() => root.render(createElement(DuoAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64, ...props })));
     show({});
     const avatar = host.querySelector<HTMLElement>("[data-object-body='circle']")!;
     await vi.waitFor(() => expect(avatar.innerHTML).toContain('fill="#123456"'));
@@ -79,7 +79,7 @@ describe("an object body", () => {
       const host = document.createElement("div");
       document.body.append(host);
       const root = createRoot(host);
-      const show = (state: MausState) => act(() => root.render(createElement(MausAvatar, { bodyId: "obj-mug", color: "blue", state, size: 64 })));
+      const show = (state: DuoState) => act(() => root.render(createElement(DuoAvatar, { bodyId: "obj-mug", color: "blue", state, size: 64 })));
       const shown = () => host.querySelector<HTMLElement>("[data-object-body]")!.dataset.objectState;
       show("idle");
       expect(shown()).toBe("idle");

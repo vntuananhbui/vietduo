@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import type { HomeWidget } from "../shared/home-widget.ts";
-import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-vietduo.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
@@ -54,7 +54,7 @@ async function turn(text: string, call: { name: string; input: unknown }, reply:
 }
 
 beforeAll(async () => {
-  script = mkdtempSync(join(tmpdir(), "omb-home-widgets-e2e-"));
+  script = mkdtempSync(join(tmpdir(), "vd-home-widgets-e2e-"));
   writeFileSync(join(script, "tool-calls.json"), "[]");
   writeFileSync(join(script, "reply.txt"), "Hello.");
   fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: join(script, "tool-calls.json"), FAKE_CLAUDE_REPLY_FILE: join(script, "reply.txt") });
@@ -76,7 +76,7 @@ it("pins a widget with a preview in the chat, re-pins it in place, unpins it, an
   const [widget] = await pinned();
   expect(widget).toMatchObject({ botId: scout.id, threadId: scout.threadId, title: "Next meeting", size: "small", root: { type: "Card", children: [{ type: "Caption" }, { type: "Title" }, { type: "Button" }] } });
   expect(made).toContain(`Pinned as widget ${widget!.id}`);
-  expect(made).toContain('choose MausBot "Pinned widget"');
+  expect(made).toContain('choose VietDuo "Pinned widget"');
   expect(await stream.until((frame) => frame.kind === "home-widget" && frame.widget.id === widget!.id)).toMatchObject({ widget });
   const previews = (await rows()).filter((row) => row.kind === "widget");
   expect(previews).toEqual([expect.objectContaining({ role: "bot", serverCard: true, widget: expect.objectContaining({ root: widget!.root }) })]);

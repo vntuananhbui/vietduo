@@ -74,7 +74,7 @@ final class WireTests: XCTestCase {
         XCTAssertNil(PointerCommand.parse("not json"))
         XCTAssertNil(PointerCommand.parse(#"{"type":"click","x":1}"#))
         XCTAssertNil(PointerCommand.parse(#"["clear"]"#))
-        XCTAssertEqual(PointerCommand.parse(##"{"type":"look","accent":"#1084fe","dark":true,"bot":"MausBot"}"##), .look(PointerLook(accent: 0x1084FE, dark: true, bot: "MausBot")))
+        XCTAssertEqual(PointerCommand.parse(##"{"type":"look","accent":"#1084fe","dark":true,"bot":"VietDuo"}"##), .look(PointerLook(accent: 0x1084FE, dark: true, bot: "VietDuo")))
         XCTAssertEqual(PointerCommand.parse(#"{"type":"look","accent":"blue"}"#), .look(PointerLook()))
         XCTAssertEqual(PointerCommand.parse(#"{"type":"pictures","directory":"/tmp/x"}"#), .pictures(directory: "/tmp/x"))
         XCTAssertNil(PointerCommand.parse(#"{"type":"pictures","directory":"relative"}"#))

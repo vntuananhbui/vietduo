@@ -45,7 +45,7 @@ const ERROR_BODY_TIMEOUT_MS = 1_000;
 export const REMOTE_MCP_STARTUP_MS = 30_000;
 
 /** Only this name reaches argv, never the address or a header value. */
-export const REMOTE_MCP_CONFIG_ENV = /^OMB_REMOTE_MCP_CONFIG_[a-f0-9]{64}$/;
+export const REMOTE_MCP_CONFIG_ENV = /^VIETDUO_REMOTE_MCP_CONFIG_[a-f0-9]{64}$/;
 
 interface JsonRpcMessage {
   jsonrpc?: unknown;

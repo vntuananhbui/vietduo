@@ -19,7 +19,7 @@ const homes: { dataDir: string; server: Server }[] = [];
 type Extra = Partial<Parameters<typeof createWorkspaceBackupRoutes>[0]>;
 /** The backup routes over an owned data folder (`dataDir`, or a new one), every request its local owner's; `extra` adds
  * options such as the room the disk says it has. */
-async function home(extra: Extra = {}, dataDir = mkdtempSync(join(tmpdir(), "omb-backup-transfer-"))): Promise<{ dataDir: string; url: string }> {
+async function home(extra: Extra = {}, dataDir = mkdtempSync(join(tmpdir(), "vd-backup-transfer-"))): Promise<{ dataDir: string; url: string }> {
   const maintenance = new WorkspaceBackupMaintenance();
   const routes = createWorkspaceBackupRoutes({
     ...extra,
@@ -279,7 +279,7 @@ it("removes what is left of an upload on a timer, with no request to prompt it, 
   await expect.poll(() => uploadsOf(dataDir), { timeout: 30_000 }).toEqual(["notes.txt"]);
 
   // What a server before this one was sent is held by nobody: removed as this one starts, however new it is.
-  const left = mkdtempSync(join(tmpdir(), "omb-backup-transfer-"));
+  const left = mkdtempSync(join(tmpdir(), "vd-backup-transfer-"));
   mkdirSync(join(left, ".backups", "uploads"), { recursive: true });
   writeFileSync(join(left, ".backups", "uploads", `${randomUUID()}.ombbackup`), "left behind a moment ago");
   writeFileSync(join(left, ".backups", "uploads", "notes.txt"), "not an upload");

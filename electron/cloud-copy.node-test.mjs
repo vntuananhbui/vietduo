@@ -8,7 +8,7 @@ import { KNOWS_AGAIN_MS, NAMED_MAX, copyStopped, countCopy, createCloudCopy, onH
 import { CloudSendError } from "./cloud-send.mjs";
 import { installOneHome } from "./one-home-main.mjs";
 
-const CLOUD = "https://omb-u-1.fly.dev";
+const CLOUD = "https://vd-u-1.fly.dev";
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status });
 const stored = (value = null) => ({ read: () => value, write(next) { value = structuredClone(next); }, get value() { return value; } });
 const mine = (extra = {}) => ({ origin: CLOUD, account: "acct-1", ready: true, ended: false, moves: false, verified: true, ...extra });
@@ -242,7 +242,7 @@ test("My Cloud is asked whether it knows a copy at most once an hour until it sa
 
   const other = setup({ knows: false });
   await other.copy.look();
-  other.world.cloud = mine({ origin: "https://omb-u-2.fly.dev" });
+  other.world.cloud = mine({ origin: "https://vd-u-2.fly.dev" });
   other.world.knows = true;
   await other.copy.look();
   assert.deepEqual(other.copy.view(), { phase: "offer" }, "another Cloud is asked for itself");
@@ -351,7 +351,7 @@ test("a copy the app closed on is said as stopped at the next launch, and nothin
 });
 
 test("a copy goes only to the Cloud the person said yes for: it stops when another account's Cloud is there, and never starts over a move or a frozen computer", async () => {
-  const switched = setup({ onStep: (step, world) => { if (step === "copy") world.cloud = mine({ account: "acct-2", origin: "https://omb-u-2.fly.dev" }); } });
+  const switched = setup({ onStep: (step, world) => { if (step === "copy") world.cloud = mine({ account: "acct-2", origin: "https://vd-u-2.fly.dev" }); } });
   await switched.copy.start();
   assert.deepEqual(switched.calls, ["copy", "release"], "no check, no second pass, on the other Cloud");
   assert.deepEqual(switched.store.value.last, { account: "acct-1", at: 1_002, ok: false, error: "Another account signed in, so the copy stopped." });
@@ -418,8 +418,8 @@ test("in the app: the copy is there with moves off, only on this computer's page
     cookieFetch: async () => json({}, 401), reconnect: async () => false, power: { asleep: () => asleep }, file: () => "/nonexistent/cloud-send.json", window: () => null,
     localOrigin: () => "http://127.0.0.1:4100",
     fetch: async (url, init) => {
-      if (String(url) !== `${CLOUD}/.well-known/openmausbot/environment`) return json({}, 404);
-      described.push({ credentials: init?.credentials, background: init?.headers?.["x-omb-background"] });
+      if (String(url) !== `${CLOUD}/.well-known/vietduo/environment`) return json({}, 404);
+      described.push({ credentials: init?.credentials, background: init?.headers?.["x-vd-background"] });
       return json({ capabilities: { cloudHome: true, move: 1, copyChief: 1 } });
     },
     localRequest: async (route) => (route === "/api/bots?messages=0" ? json({ bots: [{ id: "ember", threadId: "t-ember", name: "Ember", messages: 3 }] }) : json({ frozen: false })),
@@ -493,9 +493,9 @@ test("in the app: My Cloud is asked at most once an hour until it says it knows 
     cookieFetch: async () => json({}, 401), reconnect: async () => false, power: { asleep: () => asleep, hold: () => { holds++; asleep = true; } }, file: () => "/nonexistent/cloud-send.json", window: () => null,
     localOrigin: () => "http://127.0.0.1:4100", now: () => clock,
     fetch: async (url) => {
-      if (String(url) !== `${CLOUD}/.well-known/openmausbot/environment`) return json({}, 404);
+      if (String(url) !== `${CLOUD}/.well-known/vietduo/environment`) return json({}, 404);
       described.push(answer);
-      if (answer === "asleep") return new Response("", { status: 503, headers: { "x-omb-cloud-power": "asleep" } });
+      if (answer === "asleep") return new Response("", { status: 503, headers: { "x-vd-cloud-power": "asleep" } });
       return json({ capabilities: { cloudHome: true, move: 1, ...(answer === "yes" ? { copyChief: 1 } : {}) } });
     },
     localRequest: async (route) => (route === "/api/bots?messages=0" ? json({ bots: [{ id: "ember", threadId: "t-ember", name: "Ember", messages: 3 }] }) : json({ frozen: false })),
@@ -552,7 +552,7 @@ test("in the app: a paused move that sent anything holds this computer; one paus
     assert.equal(available(null, paused), true, "paused before any pass");
     assert.equal(available({ v: 1, clouds: { [CLOUD]: { moved: 3_000 } } }, paused), true, "an earlier move's pass is not this move's");
     assert.equal(available({ v: 1, clouds: { [CLOUD]: { moved: 4_500 } } }, paused), false, "this move planned a pass: what differed is settled as My Cloud's");
-    assert.equal(available({ v: 1, clouds: { "https://omb-u-2.fly.dev": { moved: 4_500 } } }, paused), true, "another Cloud's record says nothing of this one");
+    assert.equal(available({ v: 1, clouds: { "https://vd-u-2.fly.dev": { moved: 4_500 } } }, paused), true, "another Cloud's record says nothing of this one");
     assert.equal(available({ v: 1, clouds: { [CLOUD]: { moved: 4_500 } } }, null), true, "with no journal there is no move to hold it");
     // Settings is told when what holds the copy is a move that waits, which has no line of its own.
     assert.equal(stateOf({ v: 1, clouds: { [CLOUD]: { moved: 4_500 } } }, paused).held, true, "a paused move that sent");

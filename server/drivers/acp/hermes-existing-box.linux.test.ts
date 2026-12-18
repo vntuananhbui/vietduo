@@ -6,17 +6,17 @@ import { botBox } from "../../bot-box/box.ts";
 import { detectBox } from "../../bot-box/detect.ts";
 import { HermesAgentDriver } from "./hermes.ts";
 
-const env = { ...process.env, OMB_BOT_BOX: "1" };
+const env = { ...process.env, VIETDUO_BOT_BOX: "1" };
 const detected = detectBox({ env });
 const available = Boolean(process.getuid?.()) && detected.box === "bwrap";
-const required = process.env.OMB_HERMES_REQUIRE_REAL_BOX_TEST === "1";
+const required = process.env.VIETDUO_HERMES_REQUIRE_REAL_BOX_TEST === "1";
 
 describe.skipIf(!available && !required)("existing Hermes profile with a real bot box", () => {
   it("rejects a valid profile under /tmp before ACP launch, without creating a replacement", async () => {
     expect(available, `Requires a non-root Linux user and working bubblewrap (${detected.reason ?? "check uid"}).`).toBe(true);
-    const fixture = mkdtempSync("/tmp/omb-hermes-existing-box-");
+    const fixture = mkdtempSync("/tmp/vd-hermes-existing-box-");
     const home = join(fixture, "home");
-    const dataDir = join(home, ".openmausbot");
+    const dataDir = join(home, ".vietduo");
     const profile = join(fixture, "existing");
     const replacement = join(home, "replacement");
     const acpStarted = join(home, "acp-started");

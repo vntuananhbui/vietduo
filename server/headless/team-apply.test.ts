@@ -33,7 +33,7 @@ function workspace(seed: { bots?: Rec[]; groups?: Rec[]; routines?: Rec[]; secti
     const method = init.method ?? "GET";
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
     if (method !== "GET") writes.push(`${method} ${path}`);
-    const url = new URL(path, "http://omb");
+    const url = new URL(path, "http://vietduo");
     const m = url.pathname.split("/").slice(1);
     if (url.pathname === "/api/config") {
       if (method === "PUT") for (const [name, value] of Object.entries(body as Rec)) state.config[name] = { ...state.config[name], configured: true, ...(value.everyClaudeBot !== undefined ? { everyClaudeBot: value.everyClaudeBot } : {}) };
@@ -79,7 +79,7 @@ function workspace(seed: { bots?: Rec[]; groups?: Rec[]; routines?: Rec[]; secti
     if (m[1] === "groups" && method === "DELETE") { state.groups = state.groups.filter((group) => group.id !== m[2]); return { ok: true }; }
     if (url.pathname === "/api/routines" && method === "GET") return { routines: state.routines };
     if (url.pathname === "/api/routines" && method === "POST") {
-      const routine = { id: `routine-${++ids}`, target: "bot", runOn: "maus", enabled: true, ...body };
+      const routine = { id: `routine-${++ids}`, target: "bot", runOn: "duo", enabled: true, ...body };
       if (routine.overlap === "skip") delete routine.overlap;
       if (!routine.sameConversation) delete routine.sameConversation;
       state.routines.push(routine);
@@ -99,7 +99,7 @@ function workspace(seed: { bots?: Rec[]; groups?: Rec[]; routines?: Rec[]; secti
     throw new Error(`no route for ${method} ${path}`);
   };
   const client: HeadlessClient = {
-    baseUrl: "http://omb", explicit: true, identity: { kind: "none" }, json, raw: async () => { throw new Error("no raw reads here"); },
+    baseUrl: "http://vietduo", explicit: true, identity: { kind: "none" }, json, raw: async () => { throw new Error("no raw reads here"); },
     tool: async (name, args: Rec) => {
       writes.push(`tool ${name}`);
       if (name === "create_channel") state.groups.push({ id: `room-${++ids}`, name: args.name, memberIds: args.member_ids, section: args.section,
@@ -434,7 +434,7 @@ describe("team apply", () => {
 
 describe("routinePatch", () => {
   const existing = {
-    id: "r1", target: "bot", botId: "b1", name: "Weekly triage", prompt: "Run triage.", enabled: true, runOn: "maus",
+    id: "r1", target: "bot", botId: "b1", name: "Weekly triage", prompt: "Run triage.", enabled: true, runOn: "duo",
     schedule: { type: "cron", expression: "45 8 * * 3", timeZone: "Europe/Madrid" },
   };
   const base: DesiredRoutine = {
@@ -444,7 +444,7 @@ describe("routinePatch", () => {
 
   it("finds nothing to change when fields match and leaves omitted optional fields untouched", () => {
     expect(routinePatch(base, existing)).toEqual({ patch: {}, changes: [] });
-    expect(routinePatch({ ...base, overlap: "skip", sameConversation: false, runOn: "maus" }, existing)).toEqual({ patch: {}, changes: [] });
+    expect(routinePatch({ ...base, overlap: "skip", sameConversation: false, runOn: "duo" }, existing)).toEqual({ patch: {}, changes: [] });
     expect(routinePatch({ ...base, prompt: undefined }, existing)).toEqual({ patch: {}, changes: [] });
   });
 });
@@ -501,14 +501,14 @@ describe("team export", () => {
     state.skills["bot-a"] = { common: { text: skill("first"), enabled: true } };
     state.skills["bot-b"] = { common: { text: skill("second"), enabled: true } };
     state.skills["bot-c"] = { common: { text: skill("third"), enabled: true } };
-    const dir = mkdtempSync(join(tmpdir(), "omb-team-export-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-team-export-"));
     try {
       const out = join(dir, `team.${extension}`);
       const ctx = { verb: "team export", flags: { out }, positionals: [], env: {}, io: { out: () => undefined, err: () => undefined, readStdin: async () => "" },
         output: new Output({ out: () => undefined, err: () => undefined, readStdin: async () => "" }, {}), client: async () => client,
         signal: new AbortController().signal, defaultWaitMs: 1_000, botShell: false, saved: null, interactive: false, confirm: async () => false, openBrowser: async () => false } as VerbContext;
       await teamExportVerb(ctx);
-      if (extension === "yaml") expect(readFileSync(out, "utf8")).toMatch(/^# Written by openmausbot team export/);
+      if (extension === "yaml") expect(readFileSync(out, "utf8")).toMatch(/^# Written by vietduo team export/);
       const back = loadTeamFile(out);
       expect(back.bots.map((bot) => [bot.name, bot.skills.map((s) => s.text.trim().split("\n").at(-1))])).toEqual([
         ["Dev A", ["first"]], ["Dev-A", ["second"]], ["Dev A 2", ["third"]],
@@ -525,7 +525,7 @@ describe("team export", () => {
     state.bots.find((bot) => bot.name === "Room Lead")!.soul = `Lead the rehearsal. Pay with ${KEY}.`;
     state.briefs["Launch Room"] = `We rehearse a launch. The staging key is ${KEY}.`;
     state.skills["bot-1"]!["launch-report"]!.text = `---\nname: launch-report\ndescription: Write it.\n---\nUpload with ${KEY}\n`;
-    const dir = mkdtempSync(join(tmpdir(), "omb-team-export-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-team-export-"));
     try {
       const out = join(dir, `team.${extension}`);
       const ctx = { verb: "team export", flags: { out }, positionals: [], env: {}, io: { out: () => undefined, err: () => undefined, readStdin: async () => "" },
@@ -554,20 +554,20 @@ describe("team export", () => {
     const { client, writes, state } = workspace();
     await reconcile(client, file(), options());
     state.routines.push(
-      { id: "r1", target: "bot", botId: "bot-1", name: "Weekly triage", prompt: "Run inbox triage.", enabled: true, overlap: "queue", sameConversation: true, runOn: "maus", timeoutMinutes: 15,
+      { id: "r1", target: "bot", botId: "bot-1", name: "Weekly triage", prompt: "Run inbox triage.", enabled: true, overlap: "queue", sameConversation: true, runOn: "duo", timeoutMinutes: 15,
         schedule: { type: "cron", expression: "45 8 * * 3", timeZone: "Europe/Madrid" } },
-      { id: "r2", target: "bot", botId: "bot-1", name: "Secret check", prompt: `Ping with ${KEY}`, enabled: false, runOn: "maus",
+      { id: "r2", target: "bot", botId: "bot-1", name: "Secret check", prompt: `Ping with ${KEY}`, enabled: false, runOn: "duo",
         schedule: { type: "cron", expression: "0 9 * * 1", timeZone: "UTC" } },
-      { id: "r3", target: "bot", botId: "bot-1", name: "Interval poll", prompt: "Poll", enabled: true, runOn: "maus",
+      { id: "r3", target: "bot", botId: "bot-1", name: "Interval poll", prompt: "Poll", enabled: true, runOn: "duo",
         schedule: { type: "interval", everyMinutes: 30 } },
-      { id: "r4", target: "bot", botId: "bot-1", name: "Confined check", prompt: "Draft", enabled: true, runOn: "maus", access: "read-and-draft",
+      { id: "r4", target: "bot", botId: "bot-1", name: "Confined check", prompt: "Draft", enabled: true, runOn: "duo", access: "read-and-draft",
         schedule: { type: "cron", expression: "0 10 * * *", timeZone: "UTC" } },
-      { id: "r5", target: "bot", botId: "bot-1", name: "weekly triage", prompt: "Duplicate case", enabled: false, runOn: "maus",
+      { id: "r5", target: "bot", botId: "bot-1", name: "weekly triage", prompt: "Duplicate case", enabled: false, runOn: "duo",
         schedule: { type: "cron", expression: "0 11 * * *", timeZone: "UTC" } },
-      { id: "r6", target: "bot", botId: "bot-1", name: "Daily\nreport", prompt: "Multiline name", enabled: false, runOn: "maus",
+      { id: "r6", target: "bot", botId: "bot-1", name: "Daily\nreport", prompt: "Multiline name", enabled: false, runOn: "duo",
         schedule: { type: "cron", expression: "0 12 * * *", timeZone: "UTC" } },
     );
-    const dir = mkdtempSync(join(tmpdir(), "omb-team-export-routines-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-team-export-routines-"));
     try {
       const out = join(dir, `team.${extension}`);
       const ctx = { verb: "team export", flags: { out }, positionals: [], env: {}, io: { out: () => undefined, err: () => undefined, readStdin: async () => "" },

@@ -162,7 +162,7 @@ export function createOwnPlaces({ environments, fetch: fetchImpl, local, tunnels
     selfAsking = (async () => {
       // A server that does not answer just now (it is starting) is asked again later.
       try {
-        const response = await local("/.well-known/openmausbot/environment", { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } });
+        const response = await local("/.well-known/vietduo/environment", { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } });
         const id = response?.ok ? (await response.json())?.environmentId : null;
         self = typeof id === "string" && id ? id : null;
       } catch {}
@@ -192,7 +192,7 @@ export function createOwnPlaces({ environments, fetch: fetchImpl, local, tunnels
     const server = serverRequests(entry, fetchImpl), get = (route) => server.request("GET", route, { timeoutMs: TIMEOUT_MS }).then(answered);
     // Who answers there, asked with no sign-in: this window's goes only to the server pinned for that entry.
     let session, described;
-    try { described = await fetchImpl(`${entry.origin}/.well-known/openmausbot/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } }).then(answered); } catch { return failing(); }
+    try { described = await fetchImpl(`${entry.origin}/.well-known/vietduo/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } }).then(answered); } catch { return failing(); }
     const environmentId = described.ok && typeof described.body?.environmentId === "string" && ENVIRONMENT_ID.test(described.body.environmentId) ? described.body.environmentId : null;
     if (!environmentId) return failing();
     if (environmentId === self || (pin && environmentId !== pin)) return { drop: true };

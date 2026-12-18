@@ -3,12 +3,12 @@ import { closeSync, openSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb, verificationServerEnvironment, type VerificationServer } from "../scripts/control-vietduo.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const TOKEN = `omb_workspace_${"s".repeat(43)}`;
+const TOKEN = `vd_workspace_${"s".repeat(43)}`;
 const ORIGINAL_TEXT = "Preserve this synthetic conversation through model changes.";
 const INITIAL = {
   anthropic: ["claude-sonnet-4-6", "claude-haiku-4-5"],
@@ -65,13 +65,13 @@ async function restart(grants: Grants) {
     env: {
       ...verificationServerEnvironment({}, owned.info.dataDir, Number(new URL(owned.info.url).port)),
       FAKE_CLAUDE_TEXT_DUMP: join(owned.info.dataDir, "fake-claude-helper-dump.json"),
-      OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "fixture",
-      OMB_PUBLIC_URL: "https://fixture.example.test", OMB_ADMIN_MEMBERSHIP: "portal",
+      VIETDUO_ADMIN_URL: "https://admin.example.test", VIETDUO_ADMIN_WORKSPACE: "fixture",
+      VIETDUO_PUBLIC_URL: "https://fixture.example.test", VIETDUO_ADMIN_MEMBERSHIP: "portal",
       // This fixture drives the model policy over loopback; the hosted default (service trust) has its own test.
-      OMB_LOOPBACK_TRUST: "owner",
-      OMB_HOSTED_MODELS: JSON.stringify(grants), OMB_HOSTED_MODEL_TOKEN: TOKEN,
-      OMB_HOSTED_CLAUDE_CLI: join(ROOT, "server/testing/fake-claude-cli.ts"),
-      OMB_HOSTED_CODEX_CLI: join(ROOT, "server/testing/fake-codex-app-server.ts"),
+      VIETDUO_LOOPBACK_TRUST: "owner",
+      VIETDUO_HOSTED_MODELS: JSON.stringify(grants), VIETDUO_HOSTED_MODEL_TOKEN: TOKEN,
+      VIETDUO_HOSTED_CLAUDE_CLI: join(ROOT, "server/testing/fake-claude-cli.ts"),
+      VIETDUO_HOSTED_CODEX_CLI: join(ROOT, "server/testing/fake-codex-app-server.ts"),
     },
     stdio: ["ignore", log, log],
   });
@@ -125,8 +125,8 @@ beforeAll(async () => {
     expect((await api("POST", `/api/bots/${primary.id}/tasks`, { title })).status).toBe(201);
   }
   await create("Valid choice", { instanceId: "codex", model: INITIAL.openai[1], effort: "high" });
-  await create("Legacy OpenAI", { instanceId: "codex", model: `omb-managed-openai::${INITIAL.openai[1]}` });
-  await create("Legacy OpenRouter", { instanceId: "opencode", model: `omb-managed-openrouter/${INITIAL.openrouter[1]}` });
+  await create("Legacy OpenAI", { instanceId: "codex", model: `vd-managed-openai::${INITIAL.openai[1]}` });
+  await create("Legacy OpenRouter", { instanceId: "opencode", model: `vd-managed-openrouter/${INITIAL.openrouter[1]}` });
   for (const [name, metadata] of [["Raw OpenRouter variant", { variant: "high" }], ["Raw OpenRouter effort", { effort: "high" }]] as const) {
     const bot = await create(name, { instanceId: "opencode", model: INITIAL.openrouter[1], ...metadata });
     openRouterHistory[name] = (await api("GET", `/api/threads/${bot.threadId}/messages?limit=50`)).body;
@@ -148,7 +148,7 @@ beforeAll(async () => {
   stale.tasks.find((task) => task.threadId === primary.threadId)!.modelSelection = { instanceId: "claude", model: INITIAL.anthropic[1] };
   stale.tasks.find((task) => task.title === "Revoked OpenAI task")!.modelSelection = { instanceId: "codex", model: "gpt-retired" };
   stale.tasks.find((task) => task.title === "Keep valid selection")!.modelSelection = { instanceId: "codex", model: INITIAL.openai[1], effort: "high" };
-  stale.tasks.find((task) => task.title === "Legacy OpenRouter task")!.modelSelection = { instanceId: "opencode", model: `omb-managed-openrouter/${INITIAL.openrouter[1]}` };
+  stale.tasks.find((task) => task.title === "Legacy OpenRouter task")!.modelSelection = { instanceId: "opencode", model: `vd-managed-openrouter/${INITIAL.openrouter[1]}` };
   stale.tasks.find((task) => task.title === "Raw OpenRouter variant task")!.modelSelection = { instanceId: "opencode", model: INITIAL.openrouter[1], variant: "high" };
   stale.tasks.find((task) => task.title === "Raw OpenRouter effort task")!.modelSelection = { instanceId: "opencode", model: INITIAL.openrouter[1], effort: "high" };
   beforeTasks = structuredClone(stale.tasks);

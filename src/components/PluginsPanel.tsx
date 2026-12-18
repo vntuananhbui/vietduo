@@ -465,7 +465,7 @@ export function PluginsPanel({ paged = false }: { paged?: boolean } = {}) {
 
   /** Each hosted card with a category, under the catalog's own name for it. */
   const hostedCategories = useMemo(() => new Map<HostedMcpAppId, string>(HOSTED_MCP_APPS.flatMap((app) => "category" in app ? [[app.id, catalogCategory(cards ?? [], app.category)] as const] : [])), [cards]);
-  /** The categories an app of OpenMausBot's own lives in, each counted once. */
+  /** The categories an app of VietDuo's own lives in, each counted once. */
   const ownCategories = useMemo(() => [...new Set([...POSTIZ_CATALOG_CARD.categories, ...hostedCategories.values()])], [hostedCategories]);
   const ranked = useMemo(() => rankCategories([...(cards ?? []), ...ownCategories.map((name) => ({ slug: `own:${name}`, categories: [name] }))], undefined, ownCategories), [cards, ownCategories]);
   const moreCategories = ranked.more;

@@ -37,9 +37,9 @@ const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
   tasks: [{ threadId: `${id}-t`, title: "Chat", createdAt: 1 }], ...extra,
 });
 const row = <K extends string>(home: K, id: string, over: Partial<PlaceBotRow> = {}) => ({ home, id, threadId: `t-${id}`, name: id[0]!.toUpperCase() + id.slice(1), color: "blue", ...over });
-const OWN = [bot("mausbot", { chiefOfStaff: true }), bot("git"), bot("ledger", { section: "Finance" })];
-const CLOUD_ROWS = [row("cloud" as const, "mausbot", { chief: true }), row("cloud" as const, "atlas", { working: true })];
-const MINI_ROWS = [row(MINI, "forge", { section: "Studio", working: true, preview: "Build passed." }), row(MINI, "render", { section: "Studio" }), row(MINI, "mausbot", { chief: true })] as OwnPlaceRow[];
+const OWN = [bot("vietduo", { chiefOfStaff: true }), bot("git"), bot("ledger", { section: "Finance" })];
+const CLOUD_ROWS = [row("cloud" as const, "vietduo", { chief: true }), row("cloud" as const, "atlas", { working: true })];
+const MINI_ROWS = [row(MINI, "forge", { section: "Studio", working: true, preview: "Build passed." }), row(MINI, "render", { section: "Studio" }), row(MINI, "vietduo", { chief: true })] as OwnPlaceRow[];
 const computer: OwnPlace = { key: "computer", kind: "this-computer", name: null, environmentId: null, state: "ready", lastSeenAt: null, bots: [], sections: [], newBot: true, here: true, home: true };
 const cloud = (over: Partial<OwnPlace> = {}): OwnPlace => ({ key: "cloud", kind: "my-cloud", name: null, environmentId: null, state: "ready", lastSeenAt: NOW, bots: CLOUD_ROWS, sections: [], newBot: true, ...over });
 const mini = (over: Partial<OwnPlace> = {}): OwnPlace => ({ key: MINI, kind: "home-computer", name: "Mac mini", environmentId: "0b6f7c1e-52a4-4d0b-9a55-3f1c2d9e8a10", state: "ready", lastSeenAt: NOW, bots: MINI_ROWS, sections: ["Studio"], newBot: true, ...over });
@@ -147,25 +147,25 @@ describe("all places", () => {
     expect(all("[data-place-dot]")).toHaveLength(0);
     expect(all("[data-place-header]").map((header) => header.dataset.placeHeader)).toEqual(["computer", "cloud", MINI]);
     expect(all("[data-place-header]").map((header) => header.textContent)).toEqual(["This computer", "My Cloud", "Mac mini"]);
-    expect(rows(group("cloud"))).toEqual(["cloud:mausbot", "cloud:atlas"]);
-    expect(rows(group(MINI))).toEqual([`${MINI}:mausbot`, `${MINI}:forge`, `${MINI}:render`]);
+    expect(rows(group("cloud"))).toEqual(["cloud:vietduo", "cloud:atlas"]);
+    expect(rows(group(MINI))).toEqual([`${MINI}:vietduo`, `${MINI}:forge`, `${MINI}:render`]);
     expect(q(`${group(MINI)} [data-section="Studio"]`)).not.toBeNull();
     expect(q('[data-sidebar-section-id="section:My Cloud"]'), "no place is a department any more").toBeNull();
     expect(q("[data-bot-place]"), "the header says the place, so no row marks it").toBeNull();
-    expect(rows().filter((id) => id === "mausbot")).toHaveLength(1);
+    expect(rows().filter((id) => id === "vietduo")).toHaveLength(1);
   });
 
-  it("keeps this computer's own MausBot as Simple's tile, not a row of its group", async () => {
+  it("keeps this computer's own VietDuo as Simple's tile, not a row of its group", async () => {
     await shows(said([computer, cloud()]));
-    expect(q('[data-sidebar-section-id] [data-sidebar-bot-row="mausbot"]')).toBeNull();
-    expect(rows()).toContain("mausbot");
-    expect(rows().indexOf("mausbot")).toBeLessThan(rows().indexOf("git"));
+    expect(q('[data-sidebar-section-id] [data-sidebar-bot-row="vietduo"]')).toBeNull();
+    expect(rows()).toContain("vietduo");
+    expect(rows().indexOf("vietduo")).toBeLessThan(rows().indexOf("git"));
   });
 
-  it("draws this computer's own MausBot as a row under its header in Advanced", async () => {
+  it("draws this computer's own VietDuo as a row under its header in Advanced", async () => {
     mode.advanced = true;
     await shows(said([computer, cloud()]));
-    expect(q('[data-place-group="computer"] ~ * [data-sidebar-bot-row="mausbot"], [data-place-group="computer"] ~ [data-sidebar-bot-row="mausbot"]')).not.toBeNull();
+    expect(q('[data-place-group="computer"] ~ * [data-sidebar-bot-row="vietduo"], [data-place-group="computer"] ~ [data-sidebar-bot-row="vietduo"]')).not.toBeNull();
   });
 
   it("draws a department heading as the same small label with or without a place header", async () => {
@@ -291,17 +291,17 @@ describe("all places", () => {
 
 describe("a place a window chose in the pill it once had", () => {
   it.each([MINI, "computer", "cloud"])("is dropped, never read: every place is listed under its header (%s)", async (key) => {
-    sessionStorage.setItem("omb.sidebar.place", key);
+    sessionStorage.setItem("vietduo.sidebar.place", key);
     await shows(said([computer, cloud(), mini()]));
-    expect(sessionStorage.getItem("omb.sidebar.place")).toBeNull();
+    expect(sessionStorage.getItem("vietduo.sidebar.place")).toBeNull();
     expect(all("[data-place-header]").map((header) => header.dataset.placeHeader)).toEqual(["computer", "cloud", MINI]);
     expect(rows()).toEqual(expect.arrayContaining(["git", "cloud:atlas", `${MINI}:forge`]));
   });
 
   it("is dropped even while main lists one place", async () => {
-    sessionStorage.setItem("omb.sidebar.place", MINI);
+    sessionStorage.setItem("vietduo.sidebar.place", MINI);
     await shows(said([computer]));
-    expect(sessionStorage.getItem("omb.sidebar.place")).toBeNull();
+    expect(sessionStorage.getItem("vietduo.sidebar.place")).toBeNull();
   });
 });
 

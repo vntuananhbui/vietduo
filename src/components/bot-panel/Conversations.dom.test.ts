@@ -128,7 +128,7 @@ describe("a bot's conversations in its panel", () => {
       click(host.querySelector('[aria-label="Actions for Translate the launch post"]'));
       await vi.waitFor(() => expect(document.querySelector("[data-thread-overlay]")?.textContent).toContain("Copy link (HTTPS)"));
       click([...document.querySelector("[data-thread-overlay]")!.querySelectorAll("button")].find((button) => button.textContent === "Copy link")!);
-      expect(writeText).toHaveBeenCalledWith("openmausbot://thread/launch?bot=research&server=chat.example%3A8443");
+      expect(writeText).toHaveBeenCalledWith("vietduo://thread/launch?bot=research&server=chat.example%3A8443");
     } finally { vi.unstubAllGlobals(); setAdvancedMode(false); }
   });
 

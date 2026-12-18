@@ -34,7 +34,7 @@ const WINDOWS_HELPER = path.join(__dirname, "resources", "speech-helper-windows.
 const WINDOWS_ONECORE_HELPER = path.join(__dirname, "resources", "speech-helper-windows-onecore.ps1");
 // A signed app bundle must never be rewritten: lazy compilation would break its seal.
 const BUNDLE = app.isPackaged
-  ? path.join(process.resourcesPath, "OpenMausBot Speech.app")
+  ? path.join(process.resourcesPath, "VietDuo Speech.app")
   : speechHelperBundle;
 const BIN = app.isPackaged
   ? path.join(BUNDLE, "Contents", "MacOS", "speech-helper")
@@ -131,7 +131,7 @@ function startWindowsSpeech(sink, endpointMs, language) {
   let sessionDir;
   let script;
   try {
-    sessionDir = mkdtempSync(path.join(app.getPath("temp"), "openmausbot-speech-"));
+    sessionDir = mkdtempSync(path.join(app.getPath("temp"), "vietduo-speech-"));
     script = path.join(sessionDir, "speech-helper.ps1");
     writeFileSync(script, readFileSync(WINDOWS_HELPER));
     writeFileSync(path.join(sessionDir, "speech-helper-onecore.ps1"), readFileSync(WINDOWS_ONECORE_HELPER));
@@ -201,7 +201,7 @@ function startWindowsSpeech(sink, endpointMs, language) {
 export function speechMicStatus() {
   if (process.platform !== "darwin") return Promise.resolve(null);
   try { ensureBuilt(); } catch { return Promise.resolve(null); }
-  const dir = mkdtempSync(path.join(app.getPath("temp"), "openmausbot-speech-"));
+  const dir = mkdtempSync(path.join(app.getPath("temp"), "vietduo-speech-"));
   const out = path.join(dir, "stdout.ndjson");
   return new Promise((resolve) => {
     // macOS 26: `open -W` can return before a helper this quick has written ("Unable to block on application").
@@ -254,7 +254,7 @@ export function startSpeech(target, options = {}) {
   }
 
   // A direct spawn loses the bundle identity and TCC kills it; LaunchServices keeps it. `open` sends stdout/stderr to files, tailed here.
-  const sessionDir = mkdtempSync(path.join(app.getPath("temp"), "openmausbot-speech-"));
+  const sessionDir = mkdtempSync(path.join(app.getPath("temp"), "vietduo-speech-"));
   const outputPath = path.join(sessionDir, "stdout.ndjson");
   const errorPath = path.join(sessionDir, "stderr.log");
   const stopPath = path.join(sessionDir, "stop");

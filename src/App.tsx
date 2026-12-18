@@ -9,7 +9,7 @@ import { useWelcomeViewer } from "@/components/onboarding/welcome-viewer";
 import { PageViewerContext } from "@/lib/cloud-sign-in";
 import {
   LazyAppNotices, LazyConversationShareDialogs, LazyFirstConversationTour, LazyGuidedTour,
-  LazyMausBotWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
+  LazyVietDuoWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
 } from "@/components/lazy-overlays";
 import { NewBotNameHost } from "@/components/NewBotName";
 import { CloudTimeZoneSync } from "@/components/CloudTimeZone";
@@ -660,7 +660,7 @@ function Application() {
           <PageViewerContext value={viewer}><Shell viewer={viewer} /></PageViewerContext>
         </ThreadRefsProvider>
         <LazyWelcomeGate viewer={viewer} />
-        <LazyMausBotWelcome viewer={viewer} />
+        <LazyVietDuoWelcome viewer={viewer} />
         <NewBotNameHost />
         <CloudTimeZoneSync viewer={viewer} />
         <LazyGuidedTour />

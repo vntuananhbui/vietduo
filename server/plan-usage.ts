@@ -1,7 +1,7 @@
 // Plan usage comes only from each engine's own CLI: Claude through the Agent SDK's `get_usage`, Codex through
 // `codex app-server`'s `account/rateLimits/read`, Antigravity through `agy usage`. Security: nothing here reads a
 // provider's stored login (a credentials file, the keychain, an auth.json) or sends its token anywhere; OpenCode Go is read
-// only with the key saved in OpenMausBot's own settings.
+// only with the key saved in VietDuo's own settings.
 import type { InstanceConfigMap, ProviderInstance } from "./contracts.ts";
 import { chatgptAccountHome, chatgptAccountSignsInByDevice } from "./drivers/codex-account-home.ts";
 import { codexHasCredits } from "./codex-credits.ts";
@@ -73,7 +73,7 @@ export interface PlanAccount {
   configDir?: string;
   /** Antigravity only: the account's saved CLI path, resolved as its turns resolve it. */
   cli?: string;
-  /** No usage reading: a ChatGPT plan signed in through OpenMausBot has no CLI login of its own, a Claude instance that runs on its own API key has no plan to read, and a Claude instance whose config sets `usageMeter: false` is never asked (a refused turn still fails over). */
+  /** No usage reading: a ChatGPT plan signed in through VietDuo has no CLI login of its own, a Claude instance that runs on its own API key has no plan to read, and a Claude instance whose config sets `usageMeter: false` is never asked (a refused turn still fails over). */
   noUsage?: true;
 }
 
@@ -696,7 +696,7 @@ function authRejected(status: number): boolean {
   return status === 401 || status === 403;
 }
 
-/** Go's allowance, read with the key saved in OpenMausBot's settings. A key without a Go subscription answers 403. */
+/** Go's allowance, read with the key saved in VietDuo's settings. A key without a Go subscription answers 403. */
 async function fetchOpenCode(account: PlanAccount, token: string, deps: PlanUsageDeps): Promise<PlanProviderRow> {
   const result = await fetchJson(deps.fetch, OPENCODE_GO_USAGE_URL, { Authorization: `Bearer ${token}`, Accept: "application/json" }, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS);
   // 403 is Go's own answer for a key without a Go subscription: the account works and has no allowance to report.

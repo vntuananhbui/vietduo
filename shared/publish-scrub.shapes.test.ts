@@ -21,7 +21,7 @@ const SHAPES: ReadonlyArray<[name: string, sample: string]> = [
   ["hugging face", "hf_" + "A".repeat(30)],
   ["npm", "npm_" + "A".repeat(20)],
   ["webhook", "whsec_AbCdEfGhIjKlMnOpQrSt"],
-  ["mausbot", "omd_" + "A".repeat(43)],
+  ["vietduo", "omd_" + "A".repeat(43)],
   ["bot api", "bak_AbCdEfGhIjKlMnOpQrSt"],
   ["cerebras", "csk-" + "A".repeat(32)],
   ["meta model api", "LLM|123456|AbCdEfGhIjKlMnOp"],

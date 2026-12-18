@@ -61,7 +61,7 @@ function quotedLine(messages: readonly Message[], last: Message, advanced: boole
   return last;
 }
 
-/** A question, approval or proposal card by what it asks, or by how it was settled; MausBot's intro by its first line, as each mode's intro says it. */
+/** A question, approval or proposal card by what it asks, or by how it was settled; VietDuo's intro by its first line, as each mode's intro says it. */
 function optionCardPreview(last: Message, name: string, chiefOfStaff: boolean, advanced: boolean): string {
   if (last.helperIntro) return t(advanced ? "helperIntro.title" : chiefOfStaff ? "helperIntro.hello" : "helperIntro.hi.helper", { name });
   const card = last.card!;

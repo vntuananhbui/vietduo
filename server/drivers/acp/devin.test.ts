@@ -18,7 +18,7 @@ const MODES = "accept-edits,smart,ask,plan,bypass";
 describe("Devin sign-in", () => {
   let scratch: string;
   beforeEach(() => {
-    scratch = mkdtempSync(join(tmpdir(), "omb-devin-sign-in-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-devin-sign-in-"));
   });
   afterEach(async () => {
     await removeTempDir(scratch);
@@ -149,7 +149,7 @@ describe("Devin ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-devin-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-devin-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();
@@ -284,19 +284,19 @@ describe("Devin ACP driver", () => {
     const { instance, recorder } = await create({ FAKE_ACP_LAUNCH_COUNT_FILE: launches });
     const turn = (text: string, token: string) => ({
       threadId: "devin-agents", text, model: "agent-default", approvalMode: "ask" as const,
-      integrations: { agents: { command: "node", args: ["agents-proxy"], env: { OMB_COMMS_TOKEN: token } } },
+      integrations: { agents: { command: "node", args: ["agents-proxy"], env: { VIETDUO_COMMS_TOKEN: token } } },
     });
     const mounted = () => (JSON.parse(readFileSync(join(scratch, "launch.json.mcp.json"), "utf8")) as Array<{ name: string; env: Array<{ name: string; value: string }> }>)
       .find((server) => server.name === "agents");
 
     const first = await instance.adapter.sendTurn(turn("hello", "generation-1-token"));
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === first.turnId);
-    expect(mounted()?.env).toContainEqual({ name: "OMB_COMMS_TOKEN", value: "generation-1-token" });
+    expect(mounted()?.env).toContainEqual({ name: "VIETDUO_COMMS_TOKEN", value: "generation-1-token" });
     const before = Number(readFileSync(launches, "utf8"));
 
     const second = await instance.adapter.sendTurn(turn("follow up", "generation-2-token"));
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === second.turnId);
     expect(Number(readFileSync(launches, "utf8"))).toBe(before + 1);
-    expect(mounted()?.env).toContainEqual({ name: "OMB_COMMS_TOKEN", value: "generation-2-token" });
+    expect(mounted()?.env).toContainEqual({ name: "VIETDUO_COMMS_TOKEN", value: "generation-2-token" });
   });
 });

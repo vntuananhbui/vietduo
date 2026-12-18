@@ -7,21 +7,21 @@ import { CREDENTIAL_TARGETS, credentialConfigPatch, desktopCredentialSlot, isCon
 import { KEY_CATALOG, KEY_SECTIONS, keyEntry, keyForInstance, keyHidden, keyMatches, looksLikeOtherKey, savedState, shownKeyEntry, type KeyId } from "./key-catalog";
 
 const NOT_A_PERSONS_KEY: Record<string, string> = {
-  OMB_ANTHROPIC_API_URL: "the address the Anthropic key goes to, set by a hosted install",
-  OMB_HOSTED_MODEL_TOKEN: "a hosted install's model token",
-  OMB_HOSTED_MODELS: "a hosted install's model list",
-  OMB_COMPOSIO_BROKER_TOKEN: "MausBot Cloud's connected-apps broker",
-  OMB_CLOUD_BOAT_TOKEN: "MausBot Cloud's included computers",
-  OMB_CLOUD_VOICE_TOKEN: "MausBot Cloud's included voice",
-  OMB_CLOUD_DECIDER_TOKEN: "MausBot Cloud's included decisions",
-  OMB_CLOUD_AI_TOKEN: "MausBot Cloud's included AI",
-  OMB_CLOUD_X_TOKEN: "MausBot Cloud's included X research",
-  OMB_CLOUD_HOSTING_TOKEN: "MausBot Cloud's included app hosting",
-  OMB_CLOUD_CONNECTED_APPS_GRANT: "MausBot Cloud's connected apps",
-  OMB_BROWSER_CONNECTION: "the app's own browser, not a credential",
-  OMB_USER_DATA: "the app's own data folder, not a credential",
-  OMB_BOAT_API: "the Boat address, not a credential",
-  OMB_MCP_SIGN_IN_KEY: "the desktop app's own key for its saved sign-ins, never typed by a person",
+  VIETDUO_ANTHROPIC_API_URL: "the address the Anthropic key goes to, set by a hosted install",
+  VIETDUO_HOSTED_MODEL_TOKEN: "a hosted install's model token",
+  VIETDUO_HOSTED_MODELS: "a hosted install's model list",
+  VIETDUO_COMPOSIO_BROKER_TOKEN: "VietDuo Cloud's connected-apps broker",
+  VIETDUO_CLOUD_BOAT_TOKEN: "VietDuo Cloud's included computers",
+  VIETDUO_CLOUD_VOICE_TOKEN: "VietDuo Cloud's included voice",
+  VIETDUO_CLOUD_DECIDER_TOKEN: "VietDuo Cloud's included decisions",
+  VIETDUO_CLOUD_AI_TOKEN: "VietDuo Cloud's included AI",
+  VIETDUO_CLOUD_X_TOKEN: "VietDuo Cloud's included X research",
+  VIETDUO_CLOUD_HOSTING_TOKEN: "VietDuo Cloud's included app hosting",
+  VIETDUO_CLOUD_CONNECTED_APPS_GRANT: "VietDuo Cloud's connected apps",
+  VIETDUO_BROWSER_CONNECTION: "the app's own browser, not a credential",
+  VIETDUO_USER_DATA: "the app's own data folder, not a credential",
+  VIETDUO_BOAT_API: "the Boat address, not a credential",
+  VIETDUO_MCP_SIGN_IN_KEY: "the desktop app's own key for its saved sign-ins, never typed by a person",
 };
 
 const electron = (file: string) => readFileSync(new URL(`../../../electron/${file}`, import.meta.url), "utf8");

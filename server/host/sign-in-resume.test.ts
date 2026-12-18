@@ -516,7 +516,7 @@ describe("createSignInResume", () => {
   });
 
   it("starts with what it can read of a damaged saved file", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "omb-sign-in-resume-"));
+    const directory = mkdtempSync(join(tmpdir(), "vd-sign-in-resume-"));
     scratch.push(directory);
     const file = join(directory, "sign-in-resume.json");
     const w = world({ file });
@@ -536,7 +536,7 @@ describe("createSignInResume", () => {
   });
 
   function hostWorld() {
-    const directory = mkdtempSync(join(tmpdir(), "omb-sign-in-resume-"));
+    const directory = mkdtempSync(join(tmpdir(), "vd-sign-in-resume-"));
     scratch.push(directory);
     const w = world();
     const sawSignedIn = vi.fn();
@@ -586,7 +586,7 @@ describe("createSignInResume", () => {
   });
 
   it("after a restart, asks the AI once and sends what was left waiting", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "omb-sign-in-resume-"));
+    const directory = mkdtempSync(join(tmpdir(), "vd-sign-in-resume-"));
     scratch.push(directory);
     const file = join(directory, "sign-in-resume.json");
     const w = world({ file });

@@ -181,7 +181,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
       const posted = await deps.requestCredential(bot, turn.threadId, { credentialId: entry.credentialId, reason: typeof body.reason === "string" ? body.reason : undefined });
       if (!posted.body.error && posted.body.alreadyConfigured === true) return reply(200, { text: `${entry.label} is already set. To replace it, the user changes it in ${placePath(entry.where)}.` });
       if (posted.status >= 300) return refuse(posted.status, String(posted.body.error ?? "The secure card could not be shown."));
-      return reply(200, { text: `A secure card for ${entry.label} is ready in MausBot. End this turn now and say in one line that you are waiting for it; MausBot resumes you when the user saves it or declines. You never see the key.` });
+      return reply(200, { text: `A secure card for ${entry.label} is ready in VietDuo. End this turn now and say in one line that you are waiting for it; VietDuo resumes you when the user saves it or declines. You never see the key.` });
     }
     const parsed = parseValue(entry, body.value);
     if (!parsed.success) return refuse(400, `${entry.label} takes ${entry.allowed}. ${parsed.error.issues.map((issue) => issue.message).join("; ")}`);
@@ -328,7 +328,7 @@ export function whyNotOwners(why: NotOwners, where: string, perBot = false): str
     case "service": return `This server is set up as a shared or hosted server, so bots never change its settings. ${themselves}`;
     case "guest": return `A guest writes in this conversation, so it is not the owner's own. ${themselves}`;
     case "someone-else": return `Someone else wrote or answered in this conversation, or a bot opened it, so asking again here won't work. ${themselves} ${fresh}`;
-    case "chat-only-device": return `A device signed in here with chat and approvals only (such as a phone paired with \`openmausbot pair --phone\`) wrote or answered in this conversation, and such a device counts as someone else, so asking again here won't work. ${themselves} If it is the owner's own phone, they can pair it again with full access in Settings → Devices on the computer running this server, then ask again in a new conversation with this bot.`;
+    case "chat-only-device": return `A device signed in here with chat and approvals only (such as a phone paired with \`vietduo pair --phone\`) wrote or answered in this conversation, and such a device counts as someone else, so asking again here won't work. ${themselves} If it is the owner's own phone, they can pair it again with full access in Settings → Devices on the computer running this server, then ask again in a new conversation with this bot.`;
     case "not-owner": return `This turn was started by someone other than the owner, or by a routine, webhook or app the owner didn't write. ${themselves} ${fresh}`;
     case "memory-changed":
     case "memory-changed-here": return `This bot's memory was changed in a conversation the owner didn't write. ${themselves} Or, in this bot's settings, they open Memory, check what changed, tap Mark reviewed and ask again.`;

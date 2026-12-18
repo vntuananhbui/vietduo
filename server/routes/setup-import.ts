@@ -14,7 +14,7 @@ import type { BusyFlag } from "./config.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface SetupImportRouteDeps {
-  /** True only on the desktop app's own server. Never on `openmausbot serve`, where any local process, a bot's shell
+  /** True only on the desktop app's own server. Never on `vietduo serve`, where any local process, a bot's shell
    * among them, is the owner's loopback; nor on a Cloud home or a hosted organization server, whose files are not the
    * person's own. */
   local: boolean;
@@ -49,7 +49,7 @@ const ADOPT_REFUSED = {
   ended: "That MCP link was turned off here.",
   unavailable: "This server has no service to hold an MCP link.",
 } as const;
-const LOCAL_ONLY = "Only the desktop app on the computer running OpenMausBot can bring in that computer's skills and tools.";
+const LOCAL_ONLY = "Only the desktop app on the computer running VietDuo can bring in that computer's skills and tools.";
 const requestSchema = z.object({ skills: z.boolean().optional(), tools: z.boolean().optional() }).strict();
 const historySchema = z.object({ botId: z.string().min(1).max(200), grokName: z.string().trim().min(1).max(500) }).strict();
 

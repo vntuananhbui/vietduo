@@ -40,7 +40,7 @@ function Wait-Operation($operation, [Type]$type) {
   return $task.Result
 }
 
-$sources = 'omb-onecore-heard', 'omb-onecore-recognized', 'omb-onecore-completed'
+$sources = 'vd-onecore-heard', 'vd-onecore-recognized', 'vd-onecore-completed'
 $recognizer = $null
 function Exit-CannotListen {
   foreach ($source in $sources) { Unregister-Event -SourceIdentifier $source -ErrorAction SilentlyContinue }
@@ -81,7 +81,7 @@ try {
     foreach ($received in @(Get-Event)) {
       Remove-Event -EventIdentifier $received.EventIdentifier
       switch ($received.SourceIdentifier) {
-        'omb-onecore-heard' {
+        'vd-onecore-heard' {
           $text = Join-Text $committed $received.SourceEventArgs.Hypothesis.Text
           if ($text -ne $shown) {
             $shown = $text
@@ -89,7 +89,7 @@ try {
             Send-Line @{ partial = $true; text = $text }
           }
         }
-        'omb-onecore-recognized' {
+        'vd-onecore-recognized' {
           $result = $received.SourceEventArgs.Result
           if ($result.Status -eq $success -and $result.Text) {
             $committed = Join-Text $committed $result.Text
@@ -98,7 +98,7 @@ try {
           $changedAt = [DateTime]::UtcNow
           Send-Line @{ partial = $true; text = $committed }
         }
-        'omb-onecore-completed' {
+        'vd-onecore-completed' {
           # Success after "finish", TimeoutExceeded after the long quiet above: both end with what was heard.
           $status = $received.SourceEventArgs.Status
           if ($status -ne $success -and $status -ne [Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus]::TimeoutExceeded) {

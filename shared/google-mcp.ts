@@ -1,5 +1,5 @@
 // Google's own hosted MCP servers, one per service. From 1 February 2027 Google lets an AI agent reach Gmail, Calendar
-// and Drive only through these servers, so OpenMausBot writes no Google tools of its own: each service is an ordinary
+// and Drive only through these servers, so VietDuo writes no Google tools of its own: each service is an ordinary
 // URL MCP server entry under a name kept for it, and one Google sign-in serves every service the person turned on.
 // Endpoints and scopes as Google's "Configure the Google MCP servers" page lists them (checked 2026-12-12).
 
@@ -50,7 +50,7 @@ export const GOOGLE_ACCOUNT_KEY = "google:account";
 export const GOOGLE_ACCOUNT_URL = "https://accounts.google.com/";
 
 /** The setup page in our docs; it walks through the Google Cloud steps and links on to Google's own guide. */
-export const GOOGLE_MCP_DOCS_URL = "https://docs.openmausbot.com/docs/connected-apps/google";
+export const GOOGLE_MCP_DOCS_URL = "https://docs.vietduo.vn/docs/connected-apps/google";
 
 const BY_NAME: ReadonlyMap<string, GoogleService> = new Map(GOOGLE_SERVICES.map((service) => [service.name, service]));
 
@@ -70,7 +70,7 @@ export function isGoogleServiceName(name: string): boolean {
 export interface GoogleConnectionStatus {
   /** `signed-in`: Google answered for every service that is on; `needs-sign-in`: one that is on still needs it. */
   account: "signed-in" | "needs-sign-in" | "none";
-  /** Which Google app signs in: the person's own (its client ID shown), OpenMausBot's own, or none set up yet. */
+  /** Which Google app signs in: the person's own (its client ID shown), VietDuo's own, or none set up yet. */
   app: { source: "own"; clientId: string } | { source: "built-in" } | { source: "none" };
   /** The return address to register on a Google app of the "Web application" type. */
   redirectUri: string;
@@ -87,7 +87,7 @@ export interface GoogleConnectionStatus {
     /** The built-in Google app offers it in part (the relay says what): the card says what it can't do. */
     limited?: true;
   }>;
-  /** The services MausBot's own Google app offers, when there is one. */
+  /** The services VietDuo's own Google app offers, when there is one. */
   builtInOffers?: GoogleServiceId[];
   /** The Google account signed in, when Google named it. */
   email?: string;
@@ -95,7 +95,7 @@ export interface GoogleConnectionStatus {
   problem?: "agent-app";
   /** Signed out here, but Google could not be told to end the grant: the person removes it themselves. */
   revokeFailed?: true;
-  /** On a personal Cloud, MausBot's own Google app isn't available right now (the relay said so): only the own app works. */
+  /** On a personal Cloud, VietDuo's own Google app isn't available right now (the relay said so): only the own app works. */
   builtInUnavailable?: true;
 }
 

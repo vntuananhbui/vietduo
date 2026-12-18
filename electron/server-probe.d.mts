@@ -1,6 +1,6 @@
 import type { ServerInputProblem, ServerTransport } from "./server-address.mjs";
 
-export type ServerProbeProblem = ServerInputProblem | "unreachable" | "dns" | "certificate" | "notMausBot" | "desktopApp" | "loopback" | "localNetwork"
+export type ServerProbeProblem = ServerInputProblem | "unreachable" | "dns" | "certificate" | "notVietDuo" | "desktopApp" | "loopback" | "localNetwork"
   | "desktopAppTailnet" | "tailscaleOff" | "otherTailnet" | "tailnetBlocked" | "tailnetSilent";
 export type ServerProbe =
   | { outcome: "found"; origin: string; label: string; /** It said no name: `label` is its address. */ unnamed?: true; version: string | null; transport: ServerTransport; code: string | null; credential: string | null }

@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { knownLocales, loadLocale, resolveLocale } from "@/lib/i18n";
 import { localeChoices, localePacks } from "@/locales";
 
-export const LANGUAGE_KEY = "omb-language";
+export const LANGUAGE_KEY = "vd-language";
 
 let sessionChoice: string | null | undefined;
 let storedChoiceOffered = false;

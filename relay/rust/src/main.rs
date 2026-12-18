@@ -1,5 +1,5 @@
-use omb_relay::config::load_config;
-use omb_relay::server::{RelayServer, run_healthcheck};
+use vd_relay::config::load_config;
+use vd_relay::server::{RelayServer, run_healthcheck};
 use std::process::ExitCode;
 
 #[tokio::main]

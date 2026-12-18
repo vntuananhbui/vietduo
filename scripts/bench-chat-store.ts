@@ -16,9 +16,9 @@ function medianMs(run: () => unknown) {
   return Number(samples.sort((a, b) => a - b)[50]!.toFixed(4));
 }
 
-const directory = mkdtempSync(join(tmpdir(), "omb-chat-store-"));
+const directory = mkdtempSync(join(tmpdir(), "vd-chat-store-"));
 process.env.HOME = process.env.USERPROFILE = directory;
-process.env.OMB_DATA_DIR = join(directory, "data");
+process.env.VIETDUO_DATA_DIR = join(directory, "data");
 const db = await import("../server/message-db.ts");
 const { Store } = await import("../server/store.ts");
 

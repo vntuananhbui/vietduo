@@ -12,7 +12,7 @@ vi.mock("node:crypto", async (original) => (await import("./testing/memo-scrypt.
 const PASSWORD = "correct horse battery staple";
 const NOW = new Date("2026-12-15T10:00:00.000Z");
 const scratch: string[] = [];
-const directory = () => { const path = mkdtempSync(join(tmpdir(), "omb-restore-attempts-")); scratch.push(path); return path; };
+const directory = () => { const path = mkdtempSync(join(tmpdir(), "vd-restore-attempts-")); scratch.push(path); return path; };
 afterEach(() => { for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true }); });
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const json = (path: string, value: unknown) => writeFileSync(path, JSON.stringify(value));

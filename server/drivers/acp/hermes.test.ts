@@ -18,8 +18,8 @@ import {
   HERMES_ACP_MODELS_TIMEOUT_ENV,
   HERMES_ACP_MODELS_DEFAULT_TIMEOUT_MS,
   HERMES_CONFIG_MODEL_ID,
-  HERMES_OPENMAUS_SCREENSHOT_COMPAT,
-  HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL,
+  HERMES_OPENDUO_SCREENSHOT_COMPAT,
+  HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL,
   bindHermesScreenshotCompat,
   ensureHermesInjectProvider,
   fetchHermesAcpModels,
@@ -28,31 +28,31 @@ import {
   resolveHermesModels,
 } from "./hermes.ts";
 
-describe("Hermes OpenMaus screenshot compatibility binding", () => {
+describe("Hermes VietDuo screenshot compatibility binding", () => {
   it("binds the exact leaf model for an injected local picker model", () => {
     const env = {
-      [HERMES_OPENMAUS_SCREENSHOT_COMPAT]: undefined,
-      [HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL]: undefined,
+      [HERMES_OPENDUO_SCREENSHOT_COMPAT]: undefined,
+      [HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL]: undefined,
     };
 
     bindHermesScreenshotCompat(env, "omlx::gemma-4-31b-it-bf16");
 
-    expect(env[HERMES_OPENMAUS_SCREENSHOT_COMPAT]).toBe("1");
-    expect(env[HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL]).toBe("gemma-4-31b-it-bf16");
+    expect(env[HERMES_OPENDUO_SCREENSHOT_COMPAT]).toBe("1");
+    expect(env[HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL]).toBe("gemma-4-31b-it-bf16");
   });
 
   it.each([undefined, "", "anthropic/claude-opus-4.6", "unknown::model"])(
     "clears inherited compatibility for an unbound model %s",
     (model) => {
       const env = {
-        [HERMES_OPENMAUS_SCREENSHOT_COMPAT]: "1",
-        [HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL]: "stale/model",
+        [HERMES_OPENDUO_SCREENSHOT_COMPAT]: "1",
+        [HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL]: "stale/model",
       };
 
       bindHermesScreenshotCompat(env, model);
 
-      expect(env[HERMES_OPENMAUS_SCREENSHOT_COMPAT]).toBeUndefined();
-      expect(env[HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL]).toBeUndefined();
+      expect(env[HERMES_OPENDUO_SCREENSHOT_COMPAT]).toBeUndefined();
+      expect(env[HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL]).toBeUndefined();
     },
   );
 });
@@ -64,7 +64,7 @@ describe("hermesConfiguredModel", () => {
   });
 
   const home = (env: string, cfg?: string) => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-"));
     dirs.push(root);
     const h = join(root, ".hermes");
     mkdirSync(h, { recursive: true });
@@ -120,14 +120,14 @@ describe("hermesConfiguredModel", () => {
   });
 
   it("returns null when there is no .env and no config.yaml, leaving local-only setups unchanged", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-bare-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-bare-"));
     dirs.push(root);
     mkdirSync(join(root, ".hermes"), { recursive: true });
     expect(hermesConfiguredModel({ HERMES_HOME: join(root, ".hermes") })).toBeNull();
   });
 
   it("offers the configured model when only config.yaml exists (Nous Portal OAuth)", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-nous-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-nous-"));
     dirs.push(root);
     const h = join(root, ".hermes");
     mkdirSync(h, { recursive: true });
@@ -219,7 +219,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("uses custom:<model> when Hermes' custom endpoint already points at that local host", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-ollama-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-ollama-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -234,7 +234,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("avoids custom:<model> when the model tag would select another providers key", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-qwen-clash-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-qwen-clash-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -258,7 +258,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("avoids custom:<model> when a legacy custom_providers name matches the model tag", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-providers-clash-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-providers-clash-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -282,7 +282,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("reads providers.<name> when Hermes uses provider custom:<name>", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-named-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-named-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -307,7 +307,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("keeps custom:<name>:<model> when a named custom provider already points at the local host", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-local-match-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-local-match-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -332,7 +332,7 @@ describe("hermesAcpModelId", () => {
   });
 
   it("keeps a different path from matching the local host endpoint", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-custom-path-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-custom-path-"));
     dirs.push(root);
     const hermesHome = join(root, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
@@ -398,7 +398,7 @@ process.stdin.on("data", (chunk) => {
   ];
 
   function fakeCli(env: Record<string, string>, source = FAKE_CLI_SOURCE, name = "fake-hermes.ts"): { cli: string; env: Record<string, string> } {
-    const home = mkdtempSync(join(tmpdir(), "omb-hermes-probe-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-hermes-probe-"));
     dirs.push(home);
     const cli = join(home, name);
     writeFileSync(cli, source, { mode: 0o755 });
@@ -414,7 +414,7 @@ process.stdin.on("data", (chunk) => {
   it("finds the catalog CLI on the supplied PATH, including a Windows npm shim", async () => {
     const { cli, env } = fakeCli({ [HERMES_ACP_MODELS_TIMEOUT_ENV]: "2000" });
     const root = dirname(cli);
-    const command = "omb-hermes-probe";
+    const command = "vd-hermes-probe";
     if (process.platform === "win32") {
       writeFileSync(join(root, "probe.js"), FAKE_CLI_SOURCE);
       writeFileSync(join(root, `${command}.cmd`), '@echo off\nnode "%~dp0\\probe.js" %*\n');
@@ -485,7 +485,7 @@ describe("resolveHermesModels when Hermes has no model to list", () => {
 
   // A Hermes home plus a stand-in `hermes` that never answers, so a catalog probe ends at its deadline.
   function setup(dotenv: string, configYaml?: string): { cli: string; missing: string; env: Record<string, string> } {
-    const root = mkdtempSync(join(tmpdir(), "omb-hermes-models-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-hermes-models-"));
     dirs.push(root);
     const home = join(root, ".hermes");
     mkdirSync(home, { recursive: true });
@@ -625,7 +625,7 @@ describe("Hermes advertised ACP edit modes", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-hermes-modes-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-hermes-modes-"));
   });
 
   afterEach(async () => {
@@ -647,7 +647,7 @@ describe("Hermes advertised ACP edit modes", () => {
         HOME: scratch,
         USERPROFILE: scratch,
         HERMES_HOME: hermesHome,
-        OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+        VIETDUO_PROBE_LOCAL_INJECT: "0",
         FAKE_ACP_DUMP: join(scratch, "launch.json"),
         ...environment,
       },
@@ -966,7 +966,7 @@ describe("Hermes explicit existing profile", () => {
   });
 
   it.skipIf(!process.getuid?.())("refuses a missing profile without creating it or trying another home", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-hermes-profile-missing-"));
+    const scratch = mkdtempSync(join(tmpdir(), "vd-hermes-profile-missing-"));
     try {
       const missing = join(scratch, "missing-profile");
       await expect(HermesAgentDriver.create({
@@ -980,7 +980,7 @@ describe("Hermes explicit existing profile", () => {
   });
 
   it.skipIf(!process.getuid?.())("rejects a valid existing profile whose resolved path is private to the active bot box", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-hermes-profile-private-"));
+    const scratch = mkdtempSync(join(tmpdir(), "vd-hermes-profile-private-"));
     const profileHome = join(scratch, "my-hermes");
     const link = join(scratch, "selected-profile");
     const enabled = vi.spyOn(botBox, "enabled").mockReturnValue(true);
@@ -1006,9 +1006,9 @@ describe("Hermes explicit existing profile", () => {
   });
 
   it.skipIf(!process.getuid?.())("rejects a profile beneath a server-only folder, including its resolved alias", async () => {
-    const scratch = realpathSync(mkdtempSync(join(tmpdir(), "omb-hermes-profile-hidden-")));
+    const scratch = realpathSync(mkdtempSync(join(tmpdir(), "vd-hermes-profile-hidden-")));
     const serverHome = join(scratch, "server-home");
-    const dataDir = join(serverHome, ".openmausbot");
+    const dataDir = join(serverHome, ".vietduo");
     const hidden = join(serverHome, "private-folder");
     const profileHome = join(hidden, "hermes");
     const selected = join(scratch, "selected-profile");
@@ -1018,13 +1018,13 @@ describe("Hermes explicit existing profile", () => {
       serverOnlyHomePaths(serverHome, dataDir).some((base) => boxPlan.under(path, base)));
     try {
       mkdirSync(profileHome, { recursive: true });
-      symlinkSync(hidden, join(serverHome, ".omb-edge"));
+      symlinkSync(hidden, join(serverHome, ".vd-edge"));
       symlinkSync(profileHome, selected);
       const config = join(profileHome, "config.yaml");
       writeFileSync(config, "model: fixture-owner-model\n");
       writeFileSync(cli, `#!/bin/sh\ntouch '${launchMarker}'\n`, { mode: 0o700 });
       expect(signInMasks({ home: serverHome, dataDir, env: {} }).hidden).toEqual([hidden]);
-      for (const path of [join(serverHome, ".omb-edge", "hermes"), selected]) {
+      for (const path of [join(serverHome, ".vd-edge", "hermes"), selected]) {
         await expect(HermesAgentDriver.create({
           instanceId: "hidden-hermes-profile", displayName: "Existing Hermes", enabled: true,
           environment: { HOME: scratch, HERMES_HOME: join(scratch, "unselected") },
@@ -1053,7 +1053,7 @@ describe("Hermes explicit existing profile", () => {
   });
 
   it.skipIf(!process.getuid?.())("uses the installed CLI and exact profile on an ACP turn, leaving its configuration intact", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-hermes-existing-"));
+    const scratch = mkdtempSync(join(tmpdir(), "vd-hermes-existing-"));
     let instance: ProviderInstance | undefined;
     let recorder: EventRecorder | undefined;
     try {
@@ -1083,7 +1083,7 @@ import(${JSON.stringify(pathToFileURL(FAKE_ACP_CLI).href)});
       const empty = join(scratch, "wrong-profile");
       instance = await HermesAgentDriver.create({
         instanceId: "selected-hermes-profile", displayName: "Existing Hermes", enabled: true,
-        environment: { HOME: scratch, HERMES_HOME: empty, OPENMAUSBOT_PROBE_LOCAL_INJECT: "0", FAKE_ACP_SESSION_MODES: HERMES_SESSION_MODES },
+        environment: { HOME: scratch, HERMES_HOME: empty, VIETDUO_PROBE_LOCAL_INJECT: "0", FAKE_ACP_SESSION_MODES: HERMES_SESSION_MODES },
         config: { cli, fullAuto: false, profileHome },
       });
       recorder = recordEvents(instance.adapter);

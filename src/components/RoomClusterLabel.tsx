@@ -3,12 +3,12 @@ import { Fragment, memo, type ReactNode } from "react";
 import { BotAvatar } from "./Avatar";
 import { cn } from "@/lib/cn";
 import { sameDrawnBots } from "@/lib/drawn-bots";
-import { MAUS_COLOR_NAMES, normalizeState, type MausColor } from "@/lib/mascot";
+import { DUO_COLOR_NAMES, normalizeState, type DuoColor } from "@/lib/mascot";
 import type { RoomAddressee } from "@/lib/room-addressees";
 import type { Bot, Message } from "@/state/store";
 
-function isPaletteColor(color: string | undefined): color is MausColor {
-  return (MAUS_COLOR_NAMES as readonly string[]).includes(color ?? "");
+function isPaletteColor(color: string | undefined): color is DuoColor {
+  return (DUO_COLOR_NAMES as readonly string[]).includes(color ?? "");
 }
 
 function Name({ name, color }: { name: string; color?: string }) {

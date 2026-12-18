@@ -48,7 +48,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv).toContain("--restricted");
     expect(seen.argv[seen.argv.indexOf("--disallowedTools") + 1]).toBe("Write");
     expect(seen.mcpConfig.mcpServers).not.toHaveProperty("browser");
-    expect(JSON.parse(seen.mcpConfig.mcpServers.agents.env.OMB_GATE_TOOL_SCOPE)).toEqual({ allow: ["native:*", "mcp:agents:list_bots"] });
+    expect(JSON.parse(seen.mcpConfig.mcpServers.agents.env.VIETDUO_GATE_TOOL_SCOPE)).toEqual({ allow: ["native:*", "mcp:agents:list_bots"] });
   });
 
   it("keeps a bot's tool selection working with the person's own skills", async () => {
@@ -259,7 +259,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     ]);
   };
 
-  it("keeps OpenMausBot's own computer and browser screenshots out of the chat, and a custom tool's in", async () => {
+  it("keeps VietDuo's own computer and browser screenshots out of the chat, and a custom tool's in", async () => {
     await fx.create(undefined, { FAKE_CLAUDE_TOOL_CALLS: screenCalls() });
     const mount = { command: process.execPath, args: ["fixture-screen"], env: {} };
     await fx.instance.adapter.sendTurn({ threadId: "t-own-screen", text: "look at the screen",
@@ -270,7 +270,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     ]);
   });
 
-  it("keeps a screenshot from a same-named server OpenMausBot did not mount this turn", async () => {
+  it("keeps a screenshot from a same-named server VietDuo did not mount this turn", async () => {
     await fx.create(undefined, { FAKE_CLAUDE_TOOL_CALLS: screenCalls() });
     await fx.instance.adapter.sendTurn({ threadId: "t-unmounted-screen", text: "look at the screen" });
     await fx.recorder.until((e) => e.type === "turn.completed");
@@ -390,7 +390,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.recorder.until((event) => event.type === "turn.completed");
     const errors = fx.recorder.events.filter((event) => event.type === "runtime.error");
     expect(errors).toEqual([expect.objectContaining({ message: claudeLimitMessage({ window: "seven_day", resetsAt }), limitResetsAt: resetsAt * 1000, limit: "engine" })]);
-    expect((errors[0] as any).message).toMatch(/^Your Claude weekly limit is used up\. It resets .+\. This is Claude's limit, not your MausBot plan\. For now, /);
+    expect((errors[0] as any).message).toMatch(/^Your Claude weekly limit is used up\. It resets .+\. This is Claude's limit, not your VietDuo plan\. For now, /);
     expect(errors[0]).not.toHaveProperty("setup");
     expect(errors[0]).not.toHaveProperty("claudeUpdate");
     expect(fx.recorder.events.some((event) => event.type === "item.completed" && event.itemType === "assistant_text")).toBe(false);
@@ -591,15 +591,15 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   });
 
   it("hands a hosted tenant's CLI the hosted model token but none of the operator's control-plane secrets", async () => {
-    await fx.create(undefined, { ANTHROPIC_API_KEY: "omb_workspace_fixture", ANTHROPIC_AUTH_TOKEN: "omb_workspace_fixture" });
+    await fx.create(undefined, { ANTHROPIC_API_KEY: "vd_workspace_fixture", ANTHROPIC_AUTH_TOKEN: "vd_workspace_fixture" });
     const dump = join(fx.scratch, "dump-hosted.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
     Object.assign(process.env, CONTROL_PLANE_FIXTURE);
     await fx.instance.adapter.sendTurn({ threadId: "t-hosted-env", text: "hello" });
     await fx.recorder.until((e) => e.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.env.ANTHROPIC_API_KEY).toBe("omb_workspace_fixture");
-    expect(seen.env.ANTHROPIC_AUTH_TOKEN).toBe("omb_workspace_fixture");
+    expect(seen.env.ANTHROPIC_API_KEY).toBe("vd_workspace_fixture");
+    expect(seen.env.ANTHROPIC_AUTH_TOKEN).toBe("vd_workspace_fixture");
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) expect(seen.env[name]).toBeUndefined();
   });
 
@@ -610,7 +610,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     process.env.ANTHROPIC_API_KEY = "sk-should-not-leak";
     process.env.XAI_API_KEY = "xai-should-not-leak";
     process.env.BOX_TOKEN = "box-should-not-leak";
-    process.env.OMB_TTS_KEY = "tts-should-not-leak";
+    process.env.VIETDUO_TTS_KEY = "tts-should-not-leak";
 
     await fx.instance.adapter.sendTurn({ threadId: "t-hygiene", text: "the secret prompt", system: "You are Testy." });
     await fx.recorder.until((e) => e.type === "turn.completed");
@@ -628,7 +628,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.env.CLAUDE_CODE_ENTRYPOINT).toBe("sdk-ts");
     expect(seen.env.XAI_API_KEY).toBeUndefined();
     expect(seen.env.BOX_TOKEN).toBeUndefined();
-    expect(seen.env.OMB_TTS_KEY).toBeUndefined();
+    expect(seen.env.VIETDUO_TTS_KEY).toBeUndefined();
   });
 
   it("per-bot Ask restores the broker on a legacy bypass instance", async () => {

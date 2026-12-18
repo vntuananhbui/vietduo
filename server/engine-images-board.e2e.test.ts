@@ -13,13 +13,13 @@ it("keeps a Team Board dispatch outside person work when it delegates artwork to
   const fx = await launchCloudSendFixture({
     onePasswordToken: `ops_fake-board-images-${randomBytes(8).toString("hex")}`,
     team: {
-      id: "team-board-images", name: "Artwork", env: { OMB_BOARD_TIME_SCALE: "0.05" },
+      id: "team-board-images", name: "Artwork", env: { VIETDUO_BOARD_TIME_SCALE: "0.05" },
       engine: 'process.env.FAKE_CLAUDE_ROOM_PLAN = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/room-plan.json";',
     },
   });
   const team = fx.team!;
   try {
-    const dataDir = join(team.home, ".openmausbot");
+    const dataDir = join(team.home, ".vietduo");
     const configPath = join(dataDir, "config.json");
     const config = JSON.parse(readFileSync(configPath, "utf8"));
     const fakeCodex = fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url));

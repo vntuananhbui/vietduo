@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { serveStatic } from "./static-files.ts";
 
-const dir = mkdtempSync(join(tmpdir(), "omb-static-"));
+const dir = mkdtempSync(join(tmpdir(), "vd-static-"));
 writeFileSync(join(dir, "index.html"), "app");
 writeFileSync(join(dir, "rail.html"), "rail");
 writeFileSync(join(dir, "point.html"), "point");

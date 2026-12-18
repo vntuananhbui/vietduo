@@ -19,7 +19,7 @@ describe("local apps store", () => {
   });
 
   it("writes one file another store reads back, and names every kept document", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-local-apps-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-local-apps-"));
     const store = new LocalAppsStore(dir);
     const app = store.add({ name: "Board", botId: "b1", threadId: "t1", messageId: "m1", versions: versions(2), manifest: { name: "Board" } });
     expect(new LocalAppsStore(dir).get(app.id)).toMatchObject({ name: "Board", versions: [{ rev: 0 }, { rev: 1 }] });
@@ -29,7 +29,7 @@ describe("local apps store", () => {
   });
 
   it("starts empty on a file it can't read", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-local-apps-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-local-apps-"));
     writeFileSync(localAppsFile(dir), "{not json");
     const store = new LocalAppsStore(dir);
     expect(store.list()).toEqual([]);
@@ -40,7 +40,7 @@ describe("local apps store", () => {
   });
 
   it("won't name documents from a file it can't read, so the sweep skips instead of deleting them", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-local-apps-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-local-apps-"));
     const store = new LocalAppsStore(dir);
     store.add({ name: "Board", botId: "b1", threadId: "t1", messageId: "m1", versions: versions(1), manifest: { name: "Board" } });
     writeFileSync(localAppsFile(dir), "{not json");

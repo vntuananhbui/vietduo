@@ -22,7 +22,7 @@ const posixIt = it.skipIf(process.platform === "win32");
 
 describe("augmentedPath", () => {
   afterEach(() => {
-    delete process.env.OMB_EXTRA_PATH;
+    delete process.env.VIETDUO_EXTRA_PATH;
     resetPathCacheForTests();
   });
 
@@ -30,16 +30,16 @@ describe("augmentedPath", () => {
     resetPathCacheForTests();
     const path = augmentedPath();
     const firstExisting = (process.env.PATH ?? "").split(delimiter).filter(Boolean)[0];
-    // OMB_EXTRA_PATH is unset here, so the inherited PATH leads
+    // VIETDUO_EXTRA_PATH is unset here, so the inherited PATH leads
     expect(path.split(delimiter)[0]).toBe(firstExisting);
   });
 
-  it("prepends OMB_EXTRA_PATH and dedupes", () => {
-    process.env.OMB_EXTRA_PATH = ["/tmp/omb-extra", "/tmp/omb-extra"].join(delimiter);
+  it("prepends VIETDUO_EXTRA_PATH and dedupes", () => {
+    process.env.VIETDUO_EXTRA_PATH = ["/tmp/vd-extra", "/tmp/vd-extra"].join(delimiter);
     resetPathCacheForTests();
     const parts = augmentedPath().split(delimiter);
-    expect(parts[0]).toBe("/tmp/omb-extra");
-    expect(parts.filter((p) => p === "/tmp/omb-extra")).toHaveLength(1);
+    expect(parts[0]).toBe("/tmp/vd-extra");
+    expect(parts.filter((p) => p === "/tmp/vd-extra")).toHaveLength(1);
   });
 
   posixIt("includes nvm bin dirs from the home dir, newest node first", () => {
@@ -68,14 +68,14 @@ describe("augmentedPath", () => {
   posixIt("makes a CLI in a known install dir spawnable despite a bare PATH", async () => {
     const bin = join(homedir(), ".local", "bin");
     mkdirSync(bin, { recursive: true });
-    const fake = join(bin, "omb-fake-cli");
+    const fake = join(bin, "vd-fake-cli");
     writeFileSync(fake, "#!/bin/sh\necho found-me\n");
     chmodSync(fake, 0o755);
     resetPathCacheForTests();
 
     const stdout = await new Promise<string>((resolve, reject) => {
       execFile(
-        "omb-fake-cli",
+        "vd-fake-cli",
         [],
         // bare GUI-style PATH + our augmentation — the augmentation must win
         { env: { PATH: augmentedPath() } },
@@ -357,13 +357,13 @@ describe("augmentedPath", () => {
       delete process.env.VITEST;
 
       // Control: unsealed, the product scans both dirs; that is the leak.
-      delete process.env.OMB_TEST_SEALED_PATH;
+      delete process.env.VIETDUO_TEST_SEALED_PATH;
       resetPathCacheForTests();
       expect(augmentedPath().split(delimiter)).toEqual(expect.arrayContaining(machineDirs));
       await vi.waitFor(() => expect(augmentedPath().split(delimiter)).toContain(rcOnlyBin));
       rmSync(ran);
 
-      process.env.OMB_TEST_SEALED_PATH = "1";
+      process.env.VIETDUO_TEST_SEALED_PATH = "1";
       resetPathCacheForTests();
       const sealed = augmentedPath().split(delimiter);
       for (const dir of machineDirs) expect(sealed).not.toContain(dir);
@@ -373,7 +373,7 @@ describe("augmentedPath", () => {
       expect(existsSync(ran)).toBe(false);
       expect(augmentedPath().split(delimiter)).not.toContain(rcOnlyBin);
     } finally {
-      delete process.env.OMB_TEST_SEALED_PATH;
+      delete process.env.VIETDUO_TEST_SEALED_PATH;
       restore("PATH");
       restore("SHELL");
       restore("VITEST");
@@ -390,7 +390,7 @@ describe("augmentedPath", () => {
 
   it.skipIf(process.platform !== "win32")("finds Antigravity installed after launch", () => {
     const previous = process.env.LOCALAPPDATA;
-    const localAppData = mkdtempSync(join(tmpdir(), "omb-localappdata-"));
+    const localAppData = mkdtempSync(join(tmpdir(), "vd-localappdata-"));
     try {
       process.env.LOCALAPPDATA = localAppData;
       const agyBin = join(localAppData, "agy", "bin");
@@ -407,7 +407,7 @@ describe("augmentedPath", () => {
 
   it.skipIf(process.platform !== "win32")("finds Devin CLI installed after launch without a refreshed user PATH", () => {
     const previous = { LOCALAPPDATA: process.env.LOCALAPPDATA, PATHEXT: process.env.PATHEXT };
-    const localAppData = mkdtempSync(join(tmpdir(), "omb-localappdata-"));
+    const localAppData = mkdtempSync(join(tmpdir(), "vd-localappdata-"));
     try {
       process.env.LOCALAPPDATA = localAppData;
       const devinBin = join(localAppData, "devin", "cli", "bin");
@@ -429,7 +429,7 @@ describe("augmentedPath", () => {
 
   it.skipIf(process.platform !== "win32")("finds Docker Desktop's bin dir (#2117)", () => {
     const previous = process.env.ProgramFiles;
-    const programFiles = mkdtempSync(join(tmpdir(), "omb-programfiles-"));
+    const programFiles = mkdtempSync(join(tmpdir(), "vd-programfiles-"));
     try {
       process.env.ProgramFiles = programFiles;
       const dockerBin = join(programFiles, "Docker", "Docker", "resources", "bin");
@@ -469,7 +469,7 @@ describe("augmentedPath", () => {
   it("finds Podman installed after launch on Windows", () => {
     const realPlatform = process.platform;
     const previous = { ProgramFiles: process.env.ProgramFiles, PATHEXT: process.env.PATHEXT };
-    const programFiles = mkdtempSync(join(tmpdir(), "omb-programfiles-"));
+    const programFiles = mkdtempSync(join(tmpdir(), "vd-programfiles-"));
     try {
       Object.defineProperty(process, "platform", { value: "win32" });
       process.env.ProgramFiles = programFiles;
@@ -617,7 +617,7 @@ describe("resolveCli", () => {
 winOnly("resolveCli (Windows)", () => {
   let dir: string;
   const onPath = () => {
-    process.env.OMB_EXTRA_PATH = dir;
+    process.env.VIETDUO_EXTRA_PATH = dir;
     resetPathCacheForTests();
   };
   const shimWith = (name: string, body: string, target: string, targetBody: string) => {
@@ -627,10 +627,10 @@ winOnly("resolveCli (Windows)", () => {
   };
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "omb-shim-"));
+    dir = mkdtempSync(join(tmpdir(), "vd-shim-"));
   });
   afterEach(async () => {
-    delete process.env.OMB_EXTRA_PATH;
+    delete process.env.VIETDUO_EXTRA_PATH;
     resetPathCacheForTests();
     // These tests spawn the shims out of this directory; a just-exited one can
     // still be holding it for a beat after the call returns.
@@ -774,11 +774,11 @@ winOnly("resolveCli (Windows)", () => {
   });
 
   it("leaves a non-sibling or -Command PowerShell launcher as the .cmd", () => {
-    const outside = join(dir, "..", "omb-outside.ps1");
+    const outside = join(dir, "..", "vd-outside.ps1");
     const escaped = join(dir, "escaped.cmd");
     const commanded = join(dir, "commanded.cmd");
     writeFileSync(outside, "Write-Output no\r\n");
-    writeFileSync(escaped, '%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -File "%SCRIPT_DIR%\\..\\omb-outside.ps1" %*\r\n');
+    writeFileSync(escaped, '%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -File "%SCRIPT_DIR%\\..\\vd-outside.ps1" %*\r\n');
     writeFileSync(commanded, 'powershell.exe -Command "Write-Output hi"\r\n');
     writeFileSync(join(dir, "ok.ps1"), "Write-Output ok\r\n");
     const mixedCommand = join(dir, "mixed-command.cmd");
@@ -882,7 +882,7 @@ describe("resolveCli with wrapper commands", () => {
     const bin = join(homedir(), ".local", "bin");
     mkdirSync(bin, { recursive: true });
     // simulate "/Applications/My Tools/claude": a real file at a spaced path
-    const spacedDir = join(bin, "omb space dir");
+    const spacedDir = join(bin, "vietduo space dir");
     mkdirSync(spacedDir, { recursive: true });
     const spaced = join(spacedDir, "myclaude");
     writeFileSync(spaced, "#!/bin/sh\n");
@@ -892,7 +892,7 @@ describe("resolveCli with wrapper commands", () => {
     });
     // a NONEXISTENT spaced string still splits (wrapper interpretation)
     expect(resolveCli(join(spacedDir, "nope two words"), ["--version"])).toEqual({
-      command: join(bin, "omb"),
+      command: join(bin, "vietduo"),
       args: ["space", "dir/nope", "two", "words", "--version"],
     });
   });
@@ -902,7 +902,7 @@ describe("registerPathDir", () => {
   afterEach(() => resetPathCacheForTests());
 
   it("puts an app-managed directory ahead of PATH once it exists, and survives a rescan", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-registered-path-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-registered-path-"));
     const missing = join(dir, "not-yet");
     try {
       registerPathDir(missing);
@@ -926,7 +926,7 @@ describe("registerFallbackPathDir", () => {
   });
 
   posixIt("keeps an app-installed directory last even when the inherited PATH already lists it first", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-fallback-path-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-fallback-path-"));
     originalPath = process.env.PATH;
     try {
       const own = join(dir, "own-bin");
@@ -946,7 +946,7 @@ describe("registerFallbackPathDir", () => {
   });
 
   posixIt("puts an app-installed directory after PATH and the vendors' own folders, so a person's copy wins", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-fallback-path-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-fallback-path-"));
     originalPath = process.env.PATH;
     try {
       const own = join(dir, "own-bin");

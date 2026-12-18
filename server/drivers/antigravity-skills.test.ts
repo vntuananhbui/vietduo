@@ -19,8 +19,8 @@ function fixture(name: string) {
 describe("Antigravity skill staging", () => {
   // The native CLI refuses every read under its app-data folder; agy_acp_server reads only there in the profile.
   it.each([
-    [true, ["omb-skills"]],
-    [false, ["antigravity-acp", "omb-skills"]],
+    [true, ["vd-skills"]],
+    [false, ["antigravity-acp", "vd-skills"]],
   ])("stages selected skills and references where the runtime reads them (native CLI: %s), rewriting every prompt half and slash command", (nativeCli, folder) => {
     const { source, cwd, file } = fixture("stage-" + String(nativeCli));
     const text = "Read " + JSON.stringify(file);
@@ -71,8 +71,8 @@ describe("Antigravity skill staging", () => {
 
   it.each([
     ["antigravity-acp", false],
-    ["antigravity-acp/omb-skills", false],
-    ["omb-skills", true],
+    ["antigravity-acp/vd-skills", false],
+    ["vd-skills", true],
   ])("rejects a link at %s before staging", (path, nativeCli) => {
     const { cwd, file } = fixture(join("staging-links", path));
     const outside = join(cwd, "..", "outside");
@@ -119,11 +119,11 @@ describe("Antigravity skill staging", () => {
     const outside = join(DATA_DIR, "race-outside");
     mkdirSync(task, { recursive: true });
     mkdirSync(outside, { recursive: true });
-    symlinkSync(outside, join(task, ".omb-skills"), process.platform === "win32" ? "junction" : "dir");
+    symlinkSync(outside, join(task, ".vd-skills"), process.platform === "win32" ? "junction" : "dir");
     const staged = stageAntigravitySkills({ threadId: "thread", text: "Read " + JSON.stringify(file), skillFiles: [file], cwd: task }, cwd, true);
-    expect(staged.text).toContain("omb-skills");
+    expect(staged.text).toContain("vd-skills");
     expect(readdirSync(outside)).toEqual([]);
-    expect(existsSync(join(task, "omb-skills"))).toBe(false);
+    expect(existsSync(join(task, "vd-skills"))).toBe(false);
   });
 
   it.each(["file", "link", "folder"])("rejects an unexpected %s in a reused staged copy", (kind) => {

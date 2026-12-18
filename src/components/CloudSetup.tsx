@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Cloud, Minus } from "lucide-react";
-import { MausAvatar } from "@/components/Avatar";
+import { DuoAvatar } from "@/components/Avatar";
 import { engineReady } from "@/components/EngineLibrary";
 import { staggerIndex } from "@/components/onboarding/beats/shared";
 import { withViewTransition } from "@/components/onboarding/view-transition";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 import { CLOUD_INTENT_GIVEN, CLOUD_SETUP_HIDDEN, cloudSetupItems, cloudSetupStage, cloudWelcomeStage, type CloudSetupItem, type CloudSetupStep } from "@/lib/cloud-setup";
 import { endWelcomeHere, returnToWelcome, saveWelcomeHints, useCloudWelcome, withEarlyHints } from "@/lib/cloud-welcome";
 import { intlLocale, t } from "@/lib/i18n";
-import type { MausMotion } from "@/lib/mascot";
+import type { DuoMotion } from "@/lib/mascot";
 import { hintSeen, type WelcomeViewer } from "@/lib/onboarding";
 import type { LocaleKey } from "@/locales";
 import type { Routine } from "@/lib/routines";
@@ -29,7 +29,7 @@ const WELCOME_HINT: Partial<Record<CloudSetupStep, LocaleKey>> = {
   move: "cloudWelcome.compact.bring", engine: "cloudSetup.engine.hint", files: "cloudWelcome.compact.files",
 };
 
-const COLLAPSED_KEY = "omb.cloudSetup.collapsed";
+const COLLAPSED_KEY = "vietduo.cloudSetup.collapsed";
 function storedCollapsed(): boolean {
   try { return globalThis.localStorage?.getItem(COLLAPSED_KEY) === "1"; } catch { return false; }
 }
@@ -52,7 +52,7 @@ function nextRunLabel(at: number | null, now = Date.now()): string | null {
 
 function CloudReady({ routine, onDone }: { routine?: Routine; onDone: () => void }) {
   const dispatch = useStoreDispatch();
-  const [motion, setMotion] = useState<{ kind: MausMotion; key: number }>({ kind: "none", key: 0 });
+  const [motion, setMotion] = useState<{ kind: DuoMotion; key: number }>({ kind: "none", key: 0 });
   const [leaving, setLeaving] = useState(false);
   const [run, setRun] = useState<"idle" | "starting" | "started" | "failed">("idle");
   useEffect(() => {
@@ -79,7 +79,7 @@ function CloudReady({ routine, onDone }: { routine?: Routine; onDone: () => void
   };
   const next = routine ? nextRunLabel(routine.nextRunAt) : null;
   return <aside aria-labelledby="cloud-ready-title" data-cloud-setup-ready className={cn(CARD, "flex flex-col items-center p-5 pt-6 text-center", leaving ? "animate-pop-out" : "animate-spot-in")}>
-    <MausAvatar color="green" state="celebrate" motion={motion.kind} motionKey={motion.key} size={56} label={productName()} />
+    <DuoAvatar color="green" state="celebrate" motion={motion.kind} motionKey={motion.key} size={56} label={productName()} />
     <div role="status" className="relative">
       <h2 id="cloud-ready-title" className="mt-3 text-[15px] font-semibold">{t("cloudSetup.ready.title")}</h2>
       {routine

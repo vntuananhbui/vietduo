@@ -11,7 +11,7 @@ import { createOneHome, QUIET_MS } from "./one-home.mjs";
 const HOUR = 60 * 60_000;
 import { heldInProfile, holdsMovedBots, movedBotsProfile, stayedProfile } from "./one-home-stayed.mjs";
 
-const CLOUD = "https://omb-t-1.fly.dev";
+const CLOUD = "https://vd-t-1.fly.dev";
 const DAY = 24 * 60 * 60_000;
 /** How long after the move an older app deleted this computer's copy. */
 const KEPT_MS = 30 * DAY;
@@ -23,9 +23,9 @@ const BOTS = ["b1", "b2", "b3", "b4"];
  * not be taken for; one with those bots restored but home still My Cloud leaves the same files.
  */
 function stuck(t, { phase = "done", journal = {}, profileBots = BOTS, changedAfter = true, marker = true, routinesOn = true } = {}) {
-  const parent = mkdtempSync(join(tmpdir(), "omb-stayed-"));
+  const parent = mkdtempSync(join(tmpdir(), "vd-stayed-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
-  const own = join(parent, ".openmausbot"), profile = profileDir(own, "default");
+  const own = join(parent, ".vietduo"), profile = profileDir(own, "default");
   mkdirSync(own, { recursive: true });
   mkdirSync(profile, { recursive: true });
   const at = (file, ms) => utimesSync(file, ms / 1000, ms / 1000);
@@ -151,7 +151,7 @@ test("keep turned on while the profile runs: that profile is home, My Cloud's au
 });
 
 test("home in the profile, My Cloud ending (with no address, or gone) never opens the frozen copy nor forgets the profile", async (t) => {
-  for (const cloud of [{ ended: true, ready: false, origin: null, machine: null }, { ended: true, ready: false }, { origin: "https://omb-t-2.fly.dev", machine: "https://omb-t-2.fly.dev" }]) {
+  for (const cloud of [{ ended: true, ready: false, origin: null, machine: null }, { ended: true, ready: false }, { origin: "https://vd-t-2.fly.dev", machine: "https://vd-t-2.fly.dev" }]) {
     const w = stuck(t);
     w.keep = { v: 1, on: true, at: 2 };
     await start(w);

@@ -58,7 +58,7 @@ afterAll(async () => { for (const cwd of scratch) await removeTempDir(cwd); });
 afterEach(() => { hooks.mode = "large"; hooks.target = "untracked"; hooks.checked = 0; hooks.listings = 0; hooks.onListing = null; hooks.onStat = null; hooks.active = 0; hooks.peak = 0; hooks.scanSpawned = false; hooks.scanTimeout = null; vi.restoreAllMocks(); });
 
 function workspace() {
-  const cwd = mkdtempSync(join(tmpdir(), "omb-listing-"));
+  const cwd = mkdtempSync(join(tmpdir(), "vd-listing-"));
   scratch.push(cwd);
   writeFileSync(join(cwd, "source.txt"), "source");
   const sparse = (name: string) => {

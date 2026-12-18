@@ -82,8 +82,8 @@ export function fakeRelay(origin: () => string, app: { clientId: string; clientS
   const refusal = (req: IncomingMessage, label: string, body: string): [number, Record<string, string>] | null => {
     for (const header of ["origin", "sec-fetch-site"]) if (req.headers[header] !== undefined) relay.browserHeaders.push(header);
     if (req.headers.origin !== undefined || req.headers["sec-fetch-site"] === "cross-site") return [403, { error: "browser_request_refused" }];
-    const machine = String(req.headers["x-omb-cloud-machine"] ?? ""), timestamp = String(req.headers["x-omb-cloud-timestamp"] ?? "");
-    const nonce = String(req.headers["x-omb-cloud-nonce"] ?? ""), presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(String(req.headers["x-omb-cloud-signature"] ?? ""))?.[1];
+    const machine = String(req.headers["x-vd-cloud-machine"] ?? ""), timestamp = String(req.headers["x-vd-cloud-timestamp"] ?? "");
+    const nonce = String(req.headers["x-vd-cloud-nonce"] ?? ""), presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(String(req.headers["x-vd-cloud-signature"] ?? ""))?.[1];
     const signed = presented && machine === FAKE_CLOUD.machineId && /^[A-Za-z0-9_-]{16,128}$/.test(nonce)
       && presented === signatureOf(label, FAKE_CLOUD.secret, machine, timestamp, nonce, body)
       && Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300 && !nonces.has(nonce);
@@ -101,7 +101,7 @@ export function fakeRelay(origin: () => string, app: { clientId: string; clientS
     if (relay.down) { req.socket.destroy(); return true; }
     if (url.pathname === "/api/google-sign-in" && req.method === "GET") {
       relay.configAsks += 1;
-      const refused = refusal(req, "omb-google-sign-in-config-v1", "");
+      const refused = refusal(req, "vd-google-sign-in-config-v1", "");
       if (refused) return json(res, ...refused), true;
       json(res, 200, {
         ready: true, clientId: app!.clientId, redirectUri: `${origin()}/api/google-sign-in/callback`, issuer: origin(), returnTo,
@@ -112,7 +112,7 @@ export function fakeRelay(origin: () => string, app: { clientId: string; clientS
     }
     if (url.pathname === "/api/google-sign-in/start" && req.method === "POST") {
       const text = await read(req);
-      const refused = refusal(req, "omb-google-sign-in-start-v1", text);
+      const refused = refusal(req, "vd-google-sign-in-start-v1", text);
       if (refused) return json(res, ...refused), true;
       const body = JSON.parse(text) as { services?: string[]; returnTo?: unknown; state?: string; codeChallenge?: string; loginHint?: string; consent?: boolean };
       relay.starts.push(body);
@@ -141,7 +141,7 @@ export function fakeRelay(origin: () => string, app: { clientId: string; clientS
     }
     if (url.pathname === "/api/google-sign-in/token" && req.method === "POST") {
       const text = await read(req);
-      const refused = refusal(req, "omb-google-sign-in-token-v1", text);
+      const refused = refusal(req, "vd-google-sign-in-token-v1", text);
       if (refused) return json(res, ...refused), true;
       const form = new URLSearchParams(text);
       relay.tokenRequests.push(form);

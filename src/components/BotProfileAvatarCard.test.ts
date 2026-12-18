@@ -11,8 +11,8 @@ function makeBot(overrides: Partial<Bot> = {}): Bot {
   return {
     id: "bot-1",
     threadId: "thread-1",
-    name: "Maus",
-    title: "Maus",
+    name: "Duo",
+    title: "Duo",
     description: "",
     notifications: false,
     color: "green",

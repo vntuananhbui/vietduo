@@ -15,23 +15,23 @@ const turn = (extra: Partial<SendTurnInput> = {}): SendTurnInput => ({
   text: "x",
   integrations: {
     agents: { command: "/usr/local/bin/node", args: ["/app/dist-server/drivers/agents-proxy.js"],
-      env: { OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "agents-capability", OMB_BOT_ID: "chief", OMB_THREAD_ID: "t1", OMB_CHIEF_OF_STAFF: "1", NODE_OPTIONS: "--x" } },
+      env: { VIETDUO_HARNESS_URL: HARNESS, VIETDUO_COMMS_TOKEN: "agents-capability", VIETDUO_BOT_ID: "chief", VIETDUO_THREAD_ID: "t1", VIETDUO_CHIEF_OF_STAFF: "1", NODE_OPTIONS: "--x" } },
     browser: { command: "/usr/local/bin/node", args: ["/app/dist-server/harness-mcp-proxy.js", "browser"],
-      env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "browser-capability" } },
+      env: { VIETDUO_HARNESS_URL: HARNESS, VIETDUO_MCP_TOKEN_BROWSER: "browser-capability" } },
     data: { command: "node", args: ["--experimental-strip-types", "/src/server/harness-mcp-proxy.ts", "data"],
-      env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_DATA: "data-capability" } },
+      env: { VIETDUO_HARNESS_URL: HARNESS, VIETDUO_MCP_TOKEN_DATA: "data-capability" } },
     custom: { notes: { command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } } },
   },
   ...extra,
 } as SendTurnInput);
 
-const composio = { command: "/usr/local/bin/node", args: ["/app/dist-server/connector-proxy.js"], env: { OMB_CONNECTOR_TOKEN: "apps-capability" } };
+const composio = { command: "/usr/local/bin/node", args: ["/app/dist-server/connector-proxy.js"], env: { VIETDUO_CONNECTOR_TOKEN: "apps-capability" } };
 const withApps = (extra: Partial<SendTurnInput> = {}) => {
   const base = turn(extra);
   return { ...base, integrations: { ...base.integrations, composio } } as SendTurnInput;
 };
 
-describe("OpenMausBot's own MCP servers for an engine that reaches servers by URL", () => {
+describe("VietDuo's own MCP servers for an engine that reaches servers by URL", () => {
   it("turns each own proxy into this server's endpoint with the same capability, and leaves the person's servers as they are", () => {
     const servers = acpMcpServers(turn(), { http: true });
     expect(servers.map((server) => [server.name, "url" in server ? server.url : server.command])).toEqual([
@@ -45,7 +45,7 @@ describe("OpenMausBot's own MCP servers for an engine that reaches servers by UR
     const header = (name: string) => agents.headers.find((entry) => entry.name === name)?.value;
     expect(header("authorization")).toBe("Bearer agents-capability");
     expect(JSON.parse(Buffer.from(header(AGENTS_ENV_HEADER)!, "base64url").toString("utf8")))
-      .toEqual({ OMB_BOT_ID: "chief", OMB_THREAD_ID: "t1", OMB_CHIEF_OF_STAFF: "1" });
+      .toEqual({ VIETDUO_BOT_ID: "chief", VIETDUO_THREAD_ID: "t1", VIETDUO_CHIEF_OF_STAFF: "1" });
     expect((servers[1] as { headers: unknown }).headers).toEqual([{ name: "authorization", value: "Bearer browser-capability" }]);
   });
 
@@ -56,11 +56,11 @@ describe("OpenMausBot's own MCP servers for an engine that reaches servers by UR
   });
 
   it("recognises only a proxy that reaches this server on loopback and carries its capability", () => {
-    const browser = { name: "browser", command: "node", args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { OMB_HARNESS_URL: HARNESS } };
+    const browser = { name: "browser", command: "node", args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { VIETDUO_HARNESS_URL: HARNESS } };
     expect(ownMcpOverHttp(browser)).toBeNull();
-    expect(ownMcpOverHttp({ ...browser, env: { OMB_HARNESS_URL: "http://203.0.113.9:8799", OMB_MCP_TOKEN_BROWSER: "c" } })).toBeNull();
-    expect(ownMcpOverHttp({ ...browser, args: ["/app/dist-server/harness-mcp-proxy.js", "shell"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "c" } })).toBeNull();
-    expect(ownMcpOverHttp({ name: "x", command: "node", args: ["/tmp/my-agents-proxy.js.bak"], env: { OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "c" } })).toBeNull();
+    expect(ownMcpOverHttp({ ...browser, env: { VIETDUO_HARNESS_URL: "http://203.0.113.9:8799", VIETDUO_MCP_TOKEN_BROWSER: "c" } })).toBeNull();
+    expect(ownMcpOverHttp({ ...browser, args: ["/app/dist-server/harness-mcp-proxy.js", "shell"], env: { VIETDUO_HARNESS_URL: HARNESS, VIETDUO_MCP_TOKEN_BROWSER: "c" } })).toBeNull();
+    expect(ownMcpOverHttp({ name: "x", command: "node", args: ["/tmp/my-agents-proxy.js.bak"], env: { VIETDUO_HARNESS_URL: HARNESS, VIETDUO_COMMS_TOKEN: "c" } })).toBeNull();
   });
 });
 
@@ -78,7 +78,7 @@ describe("the MCP servers a Kimi Code turn gets", () => {
     for (const server of servers) expect([server.name, env(server)[TOOL_SCHEMA_PROFILE_ENV]]).toEqual([server.name, "moonshot"]);
     const notes = servers.find((server) => server.name === "notes") as { command: string; args: string[] };
     expect(notes.args).toEqual([SPAWNED_PROXIES.mcpGate]);
-    expect(JSON.parse(env(servers[3]!).OMB_GATE_UPSTREAM!)).toEqual({ command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } });
+    expect(JSON.parse(env(servers[3]!).VIETDUO_GATE_UPSTREAM!)).toEqual({ command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } });
     expect((servers[4] as { args: string[] }).args).toEqual([SPAWNED_PROXIES.mcpRemote]);
   });
 
@@ -115,7 +115,7 @@ describe("the MCP servers of a turn whose model takes a limited number of tools"
     const notes = servers[3] as { args: string[] };
     expect(notes.args).toEqual([SPAWNED_PROXIES.mcpGate]);
     expect(env(servers[3]!)[TOOL_LIMIT_ENV]).toBe("3");
-    expect(JSON.parse(env(servers[3]!).OMB_GATE_UPSTREAM!)).toEqual({ command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } });
+    expect(JSON.parse(env(servers[3]!).VIETDUO_GATE_UPSTREAM!)).toEqual({ command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } });
   });
 
   it("trims the agents server too when the budget is smaller than its list", () => {
@@ -186,16 +186,16 @@ describe("the MCP servers of a turn whose model reads text only", () => {
 });
 
 describe("the bearer a turn's agents server carries", () => {
-  const upstream = JSON.stringify({ command: "node", args: ["agents.js"], env: { OMB_COMMS_TOKEN: "bearer-1" } });
+  const upstream = JSON.stringify({ command: "node", args: ["agents.js"], env: { VIETDUO_COMMS_TOKEN: "bearer-1" } });
   it.each([
-    ["mounted plainly", [{ name: "OMB_COMMS_TOKEN", value: "bearer-1" }]],
-    ["behind a tool-selection gate", [{ name: "OMB_GATE_NAME", value: "agents" }, { name: "OMB_GATE_UPSTREAM", value: upstream }]],
-    ["behind a gate whose settings sit in one private variable", [{ name: `OMB_GATE_CONFIG_${"a".repeat(64)}`, value: JSON.stringify({ OMB_GATE_NAME: "agents", OMB_GATE_UPSTREAM: upstream }) }]],
+    ["mounted plainly", [{ name: "VIETDUO_COMMS_TOKEN", value: "bearer-1" }]],
+    ["behind a tool-selection gate", [{ name: "VIETDUO_GATE_NAME", value: "agents" }, { name: "VIETDUO_GATE_UPSTREAM", value: upstream }]],
+    ["behind a gate whose settings sit in one private variable", [{ name: `VIETDUO_GATE_CONFIG_${"a".repeat(64)}`, value: JSON.stringify({ VIETDUO_GATE_NAME: "agents", VIETDUO_GATE_UPSTREAM: upstream }) }]],
   ])("is read when %s", (_how, env) => {
     expect(agentsBearerOf([{ name: "agents", command: "node", args: [], env }])).toBe("bearer-1");
   });
   it("is read from an HTTP mount's authorization header, and is null without an agents server", () => {
     expect(agentsBearerOf([{ type: "http", name: "agents", url: "http://127.0.0.1/mcp", headers: [{ name: "Authorization", value: "Bearer b" }] }])).toBe("Bearer b");
-    expect(agentsBearerOf([{ name: "computer", command: "node", args: [], env: [{ name: "OMB_COMMS_TOKEN", value: "x" }] }])).toBeNull();
+    expect(agentsBearerOf([{ name: "computer", command: "node", args: [], env: [{ name: "VIETDUO_COMMS_TOKEN", value: "x" }] }])).toBeNull();
   });
 });

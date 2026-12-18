@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-vietduo.ts";
 import { startFakeConnectedApps } from "./testing/fake-connected-apps.ts";
 
 it("applies independent creation templates through the real isolated HTTP routes", async () => {
@@ -91,7 +91,7 @@ it("applies independent creation templates through the real isolated HTTP routes
 it("gives new bots the saved app and phone limits, and keeps them editable after an app is disconnected", async () => {
   const apps = await startFakeConnectedApps();
   apps.connected = { gmail: true };
-  const fixture = await launchVerificationServer({ ...process.env, OMB_COMPOSIO_BROKER_URL: apps.url, OMB_COMPOSIO_BROKER_TOKEN: apps.token });
+  const fixture = await launchVerificationServer({ ...process.env, VIETDUO_COMPOSIO_BROKER_URL: apps.url, VIETDUO_COMPOSIO_BROKER_TOKEN: apps.token });
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method, headers: { "content-type": "application/json", origin: fixture.info.url },

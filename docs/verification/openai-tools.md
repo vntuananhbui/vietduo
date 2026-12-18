@@ -182,7 +182,7 @@ Content-Type: application/json
 {"tools": false}
 ```
 
-Use the exact instance ID from `pnpm control:omb models --url URL`, and direct
+Use the exact instance ID from `pnpm control:vietduo models --url URL`, and direct
 the request only to that explicitly selected server. The route accepts this
 setting for OpenAI-compatible, Grok API, and MiniMax API instances, refuses
 changes while the instance is busy, and stores `config.tools` on that instance.
@@ -240,7 +240,7 @@ rewind, a compaction, another model, new bot instructions, an app restart.
 
 Every request's native log line says how much of the previous request it
 repeats, as `repeats: { messages, of, tools }`. Start the app with
-`OPENMAUS_LOG_CHAT_REQUESTS=1` to log each request's full messages and tools
+`OPENDUO_LOG_CHAT_REQUESTS=1` to log each request's full messages and tools
 too (secrets redacted, images left out), to see where two requests differ.
 
 ```sh

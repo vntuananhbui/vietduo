@@ -1,7 +1,7 @@
 import { readFileSync, rmSync } from "node:fs";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { agentsMcp } from "./drivers/agents-mcp.ts";
 
 type Dump = { systemPrompt?: string; mcpConfig?: { mcpServers?: { agents?: { env?: Record<string, string> } } } };
@@ -9,7 +9,7 @@ type RpcResult = { result?: { isError?: boolean; content?: Array<{ text?: string
 
 it("keeps a room's plan through the mounted tool and reads it on the next turn", async () => {
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
-  const env = { OPENMAUSBOT_URL: fixture.info.url };
+  const env = { VIETDUO_URL: fixture.info.url };
   const dump = (): Dump | undefined => {
     try { return JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as Dump; } catch { return undefined; }
   };
@@ -28,7 +28,7 @@ it("keeps a room's plan through the mounted tool and reads it on the next turn",
       name: "Plan room", memberIds: [lead.id, peer.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: lead.id } },
     }) as { group: { id: string } };
     await api("POST", `/api/groups/${group.id}/messages`, { text: "Plan Lead, start the shared plan." });
-    await expect.poll(() => dump()?.mcpConfig?.mcpServers?.agents?.env?.OMB_ROOM, { timeout: 30_000 }).toBe("1");
+    await expect.poll(() => dump()?.mcpConfig?.mcpServers?.agents?.env?.VIETDUO_ROOM, { timeout: 30_000 }).toBe("1");
     const mounted = dump()!.mcpConfig!.mcpServers!.agents!.env!;
     const rpc = agentsMcp(mounted);
     let nextId = 0;

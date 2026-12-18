@@ -5,7 +5,7 @@
 // adds the one fact `initialize` leaves out: when a stored claude.ai login ends.
 //
 // Signing in, by viewer (server/claude-sign-in-viewer.ts): a person at this computer signs in in its own terminal
-// (`claude auth login`, opened for them here or run themselves), so the sign-in never passes through OpenMausBot. Anyone
+// (`claude auth login`, opened for them here or run themselves), so the sign-in never passes through VietDuo. Anyone
 // else (a Cloud home, a Team Cloud, a phone or a remote browser) uses the relay that runs the unmodified
 // `claude auth login` on this server and writes the code the person pastes to its standard input (claude-login-auth.ts).
 import { spawn, spawnSync } from "node:child_process";
@@ -79,7 +79,7 @@ async function askIdleClaude<T>(input: { cli: string; executable: string; env: N
   const timer = setTimeout(() => abort.abort(), input.timeoutMs ?? ACCOUNT_READ_TIMEOUT_MS);
   timer.unref?.();
   try {
-    cwd = mkdtempSync(join(tmpdir(), "omb-claude-read-"));
+    cwd = mkdtempSync(join(tmpdir(), "vd-claude-read-"));
     const q = sdk.query({
       prompt: neverYields(abort.signal),
       options: {
@@ -167,7 +167,7 @@ export async function withClaudeAccountModels(catalog: Promise<ModelCatalog>, in
   fallback?: () => ModelCatalog;
 }): Promise<{ catalog: ModelCatalog; rows: ClaudeAccountRows | null }> {
   const vitest = input.env.VITEST ?? process.env.VITEST;
-  const optedIn = (input.env.OPENMAUSBOT_READ_ACCOUNT_MODELS ?? process.env.OPENMAUSBOT_READ_ACCOUNT_MODELS) === "1";
+  const optedIn = (input.env.VIETDUO_READ_ACCOUNT_MODELS ?? process.env.VIETDUO_READ_ACCOUNT_MODELS) === "1";
   const skip = input.hardened || (input.small ?? isSmallBox(boxMemory().bytes)) || (vitest === "true" && !optedIn);
   const at = findCliCandidates(input.cli, input.env.PATH ?? "")[0];
   const read = skip

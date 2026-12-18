@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { usePageVisible } from "@/lib/page-visible";
 import { api, type Bot } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
-import { BrowserProfilesManager, mausbotStatusText } from "./BrowserProfilesManager";
+import { BrowserProfilesManager, vietduoStatusText } from "./BrowserProfilesManager";
 import { ChromeRow, type BrowserNav, type BrowserTab } from "./browser/ChromeRow";
 import { ExtensionsMenu, extensionsOf, type BrowserExtension } from "./browser/ExtensionsMenu";
 import { MoreMenu } from "./browser/MoreMenu";
@@ -549,20 +549,20 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   </div>;
 }
 
-/** A bot on My Chrome (MausBot) works in the person's own Chrome: there is no page here to watch, only where it is. */
-function MausBotChrome({ bot }: { bot: Bot }) {
-  const mausbot = useStoreSelector((state) => state.config?.browserEngine?.mausbot);
+/** A bot on My Chrome (VietDuo) works in the person's own Chrome: there is no page here to watch, only where it is. */
+function VietDuoChrome({ bot }: { bot: Bot }) {
+  const vietduo = useStoreSelector((state) => state.config?.browserEngine?.vietduo);
   const [profiles, setProfiles] = useState(false);
   return <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto rounded-xl bg-card p-5">
-    <div className="flex items-center gap-2 text-[15px] font-medium text-ink"><Globe size={16} className="shrink-0 text-ink-secondary" />{t("settings.profiles.myChromeMausBot")}</div>
-    <p className="text-[13px] leading-relaxed text-ink-secondary">{t("browser.panel.mausbotWorks", { name: bot.name })}</p>
-    <p role="status" className="text-[13px] leading-relaxed text-ink-secondary">{mausbotStatusText(mausbot)}</p>
-    <button type="button" className="ui-button ui-button-md rounded-full" aria-expanded={profiles} onClick={() => setProfiles((open) => !open)}>{t("browser.panel.mausbotProfile")}</button>
+    <div className="flex items-center gap-2 text-[15px] font-medium text-ink"><Globe size={16} className="shrink-0 text-ink-secondary" />{t("settings.profiles.myChromeVietDuo")}</div>
+    <p className="text-[13px] leading-relaxed text-ink-secondary">{t("browser.panel.vietduoWorks", { name: bot.name })}</p>
+    <p role="status" className="text-[13px] leading-relaxed text-ink-secondary">{vietduoStatusText(vietduo)}</p>
+    <button type="button" className="ui-button ui-button-md rounded-full" aria-expanded={profiles} onClick={() => setProfiles((open) => !open)}>{t("browser.panel.vietduoProfile")}</button>
     {profiles && <div className="w-full"><BrowserProfilesManager bot={bot} onProfileChanged={() => setProfiles(false)} /></div>}
   </div>;
 }
 
-/** `choice`: the browser the bot uses (its own, or the person's Chrome through MausBot) above it, as the bot's Browser tab
+/** `choice`: the browser the bot uses (its own, or the person's Chrome through VietDuo) above it, as the bot's Browser tab
  * shows it. */
 export function BrowserPanel({ choice, ...props }: { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage; choice?: boolean }) {
   return choice ? <><BrowserChoice bot={props.bot} /><BrowserPanelBody {...props} /></> : <BrowserPanelBody {...props} />;
@@ -583,7 +583,7 @@ function BrowserPanelBody({ bot, signIn, page }: { bot: Bot; signIn?: BrowserSig
     finally { setRequested(false); }
   };
   if (bot.browser === false) return <div className="p-5 text-[13px] text-ink-secondary">{t("browser.panel.enableBot")}</div>;
-  if (config?.browserProfiles?.some((profile) => profile.id === bot.browserProfile && profile.browser === "mausbot")) return <MausBotChrome bot={bot} />;
+  if (config?.browserProfiles?.some((profile) => profile.id === bot.browserProfile && profile.browser === "vietduo")) return <VietDuoChrome bot={bot} />;
   if (engine?.kind === "engine" && !installing && !engine.installError) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} />;
   return <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-3 rounded-xl bg-card p-5">
     <div className="text-[15px] font-medium text-ink">{engine?.kind === "engine" ? t("browser.panel.installIncomplete") : t("browser.panel.engineNotInstalled")}</div>

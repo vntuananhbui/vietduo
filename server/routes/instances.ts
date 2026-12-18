@@ -199,10 +199,10 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
     // (deploy/update.sh), which a shared server lets a local caller without a session make (SERVICE_ALLOW).
     // Where the bots' sandbox is required and did not start, none can: an update that leads there is rolled back.
     if (method === "GET" && path === "/api/health/engines") {
-      if ((deps.boxRefusing ?? (() => botBox.refusing()))()) return json(res, 200, { app: "openmausbot", engines: 0, sandbox: "refusing" });
+      if ((deps.boxRefusing ?? (() => botBox.refusing()))()) return json(res, 200, { app: "vietduo", engines: 0, sandbox: "refusing" });
       const described = await describeInstances();
       const available = Array.isArray(described) ? described.filter((instance) => Object(Object(instance).snapshot).state === "available").length : 0;
-      return json(res, 200, { app: "openmausbot", engines: available });
+      return json(res, 200, { app: "vietduo", engines: available });
     }
     const companyMutation = /^\/api\/instances\/(company\.[\w.-]+)(?:\/|$)/.exec(path);
     if (hostedModels && path.startsWith("/api/instances/") && method !== "GET") return json(res, 403, { error: HOSTED_PROVIDER_SETTINGS_ERROR });
@@ -403,7 +403,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
     if (own !== PASS) return own;
     // Each phone has its own sign-in, so it never resumes or reads the computer's, or another phone's.
     const signInOwner = () => auth.kind === "session" ? auth.session.id
-      : fromPairedDevice(req, auth) ? `companion:${String(req.headers["x-openmausbot-companion-device"] ?? "")}` : "loopback";
+      : fromPairedDevice(req, auth) ? `companion:${String(req.headers["x-vietduo-companion-device"] ?? "")}` : "loopback";
     const authStatus = /^\/api\/instances\/([\w.-]+)\/auth\/status$/.exec(path);
     if (method === "GET" && authStatus) {
       res.setHeader("cache-control", "no-store");
@@ -465,7 +465,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         }
         if (action === "install") {
           const installed = await registry.installRuntime(instanceId);
-          if (!installed) return json(res, 404, { error: "Installing this engine from Settings is not available on this server. Use the install command on the machine running OpenMausBot." });
+          if (!installed) return json(res, 404, { error: "Installing this engine from Settings is not available on this server. Use the install command on the machine running VietDuo." });
           const usingAppCopy = installed !== true && await useAppCopy(instanceId, installed.useCli);
           return json(res, 200, { instances: await describeInstances(), ...(usingAppCopy ? { usingAppCopy: true } : {}) });
         }
@@ -721,7 +721,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         if (providerInUse(instanceId)) {
           return json(res, 409, { error: inUseRefusal(instanceId, "removing") });
         }
-        // OpenMausBot keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it. An added
+        // VietDuo keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it. An added
         // Antigravity account's sign-in, on either runtime, is in its profile, which is removed below.
         const live = addedChatgpt ? registry.get(instanceId) : undefined;
         if (live?.signOut) {
@@ -734,7 +734,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         }
         delete instances[instanceId];
         await persistProviderInstance(instanceId, instances);
-        // An added Antigravity account's Google sign-in lives in OpenMausBot's data folder too: removing the account deletes it.
+        // An added Antigravity account's Google sign-in lives in VietDuo's data folder too: removing the account deletes it.
         if (addedAntigravity) await removeAntigravityProfile(instanceId);
         return json(res, 200, { instances: await describeInstances() });
       } finally {

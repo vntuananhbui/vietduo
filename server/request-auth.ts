@@ -30,7 +30,7 @@ export type RequestAuth =
   }
   | {
     kind: "session"; session: SessionRecord; via: "bearer" | "cookie" | "ticket"; scopes: readonly Scope[];
-    /** Set only on a browser link ticket: the copy of MausBot the ticket was issued to. */
+    /** Set only on a browser link ticket: the copy of VietDuo the ticket was issued to. */
     installation?: string;
   };
 
@@ -58,15 +58,15 @@ const SERVICE_SCOPES: readonly Scope[] = ["client"];
  * shares the workspace's network namespace), and the turn-scoped capability routes, whose bearer the handler checks.
  *
  * A bot's shell is a loopback caller too. With a relay token configured
- * (`OMB_SLACK_RELAY_TOKEN`), the worker's five mutation routes (SLACK_RELAY_ROUTES) answer a session-less loopback
- * caller only with the matching `x-openmausbot-relay-token` header; without one they stay open to it as before. */
+ * (`VIETDUO_SLACK_RELAY_TOKEN`), the worker's five mutation routes (SLACK_RELAY_ROUTES) answer a session-less loopback
+ * caller only with the matching `x-vietduo-relay-token` header; without one they stay open to it as before. */
 export const SERVICE_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: RegExp }> = [
   { methods: ["GET"], path: /^\/api\/health$/ },
   { methods: ["GET"], path: /^\/api\/health\/engines$/ }, // a count: deploy/update.sh checks the server can still start a bot
   { methods: ["GET"], path: /^\/api\/auth\/session$/ },
   { methods: ["GET"], path: /^\/api\/edition$/ },
   { methods: ["GET"], path: /^\/api\/brand$/ },
-  { methods: ["GET"], path: /^\/api\/seats$/ }, // a number: the MausBot connector on the same server reads it
+  { methods: ["GET"], path: /^\/api\/seats$/ }, // a number: the VietDuo connector on the same server reads it
   { methods: ["GET"], path: /^\/api\/bots$/ },
   { methods: ["GET"], path: /^\/api\/threads\/[\w-]+\/messages$/ },
   { methods: ["GET"], path: /^\/api\/attachments\/[\w.-]+$/ },
@@ -97,7 +97,7 @@ export function ownerOrAdmin(auth: RequestAuth): boolean {
   return auth.kind === "loopback" ? auth.trust !== "service" : auth.scopes.includes("admin");
 }
 
-/** Packaged desktop: `owner`. Else OMB_LOOPBACK_TRUST=owner|service; unset, a hosted workspace (any OMB_ADMIN_*)
+/** Packaged desktop: `owner`. Else VIETDUO_LOOPBACK_TRUST=owner|service; unset, a hosted workspace (any VIETDUO_ADMIN_*)
  * gets `service` and a headless server `owner`. Any other value fails closed. `localBrowsers`: see localBrowserTrust. */
 export function resolveLoopbackTrust(input: {
   env?: NodeJS.ProcessEnv;
@@ -115,25 +115,25 @@ export function resolveLoopbackTrust(input: {
 }
 
 function loopbackTrust(input: Parameters<typeof resolveLoopbackTrust>[0]): { trust: LoopbackTrust; reason: string; warning?: string } {
-  const raw = (input.env ?? process.env).OMB_LOOPBACK_TRUST;
+  const raw = (input.env ?? process.env).VIETDUO_LOOPBACK_TRUST;
   const requested = raw?.trim().toLowerCase();
   if (input.cloudHome) {
-    return { trust: "service", reason: "MausBot Cloud home", ...(raw !== undefined && requested !== "service" ? { warning: "OMB_LOOPBACK_TRUST is ignored on a MausBot Cloud home: a local request is always a service" } : {}) };
+    return { trust: "service", reason: "VietDuo Cloud home", ...(raw !== undefined && requested !== "service" ? { warning: "VIETDUO_LOOPBACK_TRUST is ignored on a VietDuo Cloud home: a local request is always a service" } : {}) };
   }
   if (input.desktopManaged) {
-    return { trust: "owner", reason: "desktop app", ...(raw !== undefined ? { warning: "OMB_LOOPBACK_TRUST is ignored in the desktop app" } : {}) };
+    return { trust: "owner", reason: "desktop app", ...(raw !== undefined ? { warning: "VIETDUO_LOOPBACK_TRUST is ignored in the desktop app" } : {}) };
   }
   if (requested === "owner" || requested === "service") {
     return {
       trust: requested,
-      reason: "OMB_LOOPBACK_TRUST",
+      reason: "VIETDUO_LOOPBACK_TRUST",
       ...(requested === "owner" && input.hostedWorkspace
-        ? { warning: "OMB_LOOPBACK_TRUST=owner on a shared workspace: every bot's shell can change settings and approve cards as the owner" }
+        ? { warning: "VIETDUO_LOOPBACK_TRUST=owner on a shared workspace: every bot's shell can change settings and approve cards as the owner" }
         : {}),
     };
   }
   if (raw !== undefined && requested !== "") {
-    return { trust: "service", reason: "OMB_LOOPBACK_TRUST", warning: `OMB_LOOPBACK_TRUST="${raw.replace(/[^\w.-]/g, "").slice(0, 40)}" is not owner or service; using service` };
+    return { trust: "service", reason: "VIETDUO_LOOPBACK_TRUST", warning: `VIETDUO_LOOPBACK_TRUST="${raw.replace(/[^\w.-]/g, "").slice(0, 40)}" is not owner or service; using service` };
   }
   if (input.hostedWorkspace) return { trust: "service", reason: "hosted workspace" };
   return { trust: "owner", reason: "self-hosted default" };
@@ -172,7 +172,7 @@ export function fromBrowser(req: IncomingMessage): boolean {
   return headerValue(headers.upgrade)?.toLowerCase() === "websocket" && headers.origin !== undefined;
 }
 
-const LOCAL_BROWSER_TRUST = "OMB_DEV_TRUST_LOCAL_BROWSER";
+const LOCAL_BROWSER_TRUST = "VIETDUO_DEV_TRUST_LOCAL_BROWSER";
 
 /** Development only: a server run from a source checkout (`pnpm dev:server`, test fixtures) lets this machine's browsers in
  * as before, because Vite's dev proxy forwards them; a packaged, bundled, hosted or service-trust server ignores it. */
@@ -224,7 +224,7 @@ export function isProxied(req: IncomingMessage): boolean {
 /** A paired phone's request. The companion marks everything it forwards and the mark only narrows, so this also
  * covers the standalone companion, which has no desktop token and so never sets `companionDevice`. */
 export function fromPairedDevice(req: IncomingMessage, auth: RequestAuth): boolean {
-  return (auth.kind === "loopback" && auth.companionDevice !== undefined) || req.headers?.["x-openmausbot-companion"] === "1";
+  return (auth.kind === "loopback" && auth.companionDevice !== undefined) || req.headers?.["x-vietduo-companion"] === "1";
 }
 
 const LOOPBACK_PEER = /^(?:127\.|::1$|::ffff:127\.)/;
@@ -243,7 +243,7 @@ export function ipcPeer(req: IncomingMessage): boolean {
 
 let legacyOrigins: ReadonlySet<string> = new Set();
 
-/** A Cloud home that moved to another provider (OMB_CLOUD_LEGACY_ORIGINS): its old address forwards here with Host
+/** A Cloud home that moved to another provider (VIETDUO_CLOUD_LEGACY_ORIGINS): its old address forwards here with Host
  * rewritten to this home's own name, so a page or client still on the old address sends that address as its Origin.
  * Security: only these exact origins count as this server's own besides its Host's; X-Forwarded-Host, which any client
  * writes, is never read. */
@@ -331,7 +331,7 @@ export function bearerToken(header: string | string[] | undefined): string | und
 
 /** Cookies are scoped by host, not port; the environment id stops a reinstalled server reading its predecessor's cookie. */
 export function sessionCookieName(port: number, environmentId: string): string {
-  return `omb_session_${port}_${environmentId.replace(/[^a-z0-9]/gi, "").slice(0, 12)}`;
+  return `vd_session_${port}_${environmentId.replace(/[^a-z0-9]/gi, "").slice(0, 12)}`;
 }
 
 export function serializeSessionCookie(
@@ -375,7 +375,7 @@ export const CLIENT_ALLOW: ReadonlyArray<{
   // A Team Cloud member's own Claude subscription sign-in, in their own engine home; anywhere else it is not found.
   { methods: ["POST"], path: /^\/api\/instances\/[\w.-]+\/own-auth\/(?:start|complete|cancel|sign-out)$/ },
   { methods: ["GET"], path: /^\/api\/instances\/[\w.-]+\/own-auth\/status$/ },
-  // A self-hosted member's own code for MausBot: it carries their address and scopes, never more.
+  // A self-hosted member's own code for VietDuo: it carries their address and scopes, never more.
   { methods: ["POST"], path: /^\/api\/auth\/member-code$/ },
   // A Team Cloud member's own phone: the code carries their address and role, never more (routes/team-phone.ts).
   { methods: ["POST"], path: /^\/api\/team\/phone-pairing$/ },
@@ -387,7 +387,7 @@ export const CLIENT_ALLOW: ReadonlyArray<{
   { methods: ["GET"], path: /^\/api\/shared-computers$/, feature: "sharedComputers" },
   // The same desktop's device link: a WebSocket bound to that secret too.
   { methods: ["GET"], path: /^\/api\/shared-computers\/[\w-]+\/link$/, feature: "sharedComputers" },
-  // MausBot's browser link in this person's own Chrome: the ticket is bound to the session's installation.
+  // VietDuo's browser link in this person's own Chrome: the ticket is bound to the session's installation.
   { methods: ["POST"], path: /^\/api\/browser\/extension-link\/ticket$/, feature: "sharedComputers" },
   { methods: ["GET"], path: /^\/api\/browser\/extension-link$/, feature: "sharedComputers" },
   // This phone's own apps, keyed by its session (routes/phones.ts): register, poll, lease, answer.
@@ -441,7 +441,7 @@ export const CLIENT_ALLOW: ReadonlyArray<{
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/start-fresh$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/skill-review$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/context$/ },
-  { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/helper-followup$/ }, // MausBot's own person only: see mayFollowUp
+  { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/helper-followup$/ }, // VietDuo's own person only: see mayFollowUp
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/interrupt$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/read$/ },
   { methods: ["DELETE"], path: /^\/api\/bots\/[\w-]+\/queue\/[\w-]+$/ },
@@ -642,28 +642,28 @@ export function requiredScope(
   return "admin";
 }
 
-// Security: a session of MausBot, the Chrome extension (one bound to a copy's installation), is never admin anywhere,
+// Security: a session of VietDuo, the Chrome extension (one bound to a copy's installation), is never admin anywhere,
 // whatever role it records. It reaches what a paired chat device reaches and its own routes below, never a route that makes
-// a code, a key, a sign-in or a lent computer, so nothing it opens outlives "remove MausBot". Handlers see `["client"]`
+// a code, a key, a sign-in or a lent computer, so nothing it opens outlives "remove VietDuo". Handlers see `["client"]`
 // everywhere; the role its session records only says whose it is (a personal Cloud's owner's lines, cards and Chrome).
-/** MausBot's own routes beyond a chat device's: renewing its places through the desktop app, and its browser link in the
+/** VietDuo's own routes beyond a chat device's: renewing its places through the desktop app, and its browser link in the
  * person's Chrome (whose handlers decide who may link). */
-export const MAUSBOT_ROUTES: ReadonlyArray<{ methods: readonly string[]; path: RegExp }> = [
+export const VIETDUO_ROUTES: ReadonlyArray<{ methods: readonly string[]; path: RegExp }> = [
   { methods: ["POST"], path: /^\/api\/auth\/extension-login\/renew$/ },
   { methods: ["POST"], path: /^\/api\/browser\/extension-link\/ticket$/ },
   { methods: ["GET"], path: /^\/api\/browser\/extension-link$/ },
 ];
-/** A chat device's routes MausBot never reaches: each makes a code, a sign-in or a link of its own (its member code is only
+/** A chat device's routes VietDuo never reaches: each makes a code, a sign-in or a link of its own (its member code is only
  * ever for its own copy: routes/member-code.ts). */
-export const MAUSBOT_NEVER: readonly RegExp[] = [
+export const VIETDUO_NEVER: readonly RegExp[] = [
   /^\/api\/team\/phone-pairing$/, /^\/api\/shared-computers(?:\/|$)/, /^\/api\/phones\/self(?:\/|$)/,
-  // A bot's API key, and a sign-in that moves a bot in: credentials of their own that would outlive removing MausBot.
+  // A bot's API key, and a sign-in that moves a bot in: credentials of their own that would outlive removing VietDuo.
   /^\/api\/bots\/[\w-]+\/bot-api(?:\/|$)/, /^\/api\/team-move-in(?:\/|$)/,
 ];
 
-export function mausbotMayReach(method: string, path: string, features: { sharedComputers?: boolean; perBotLocalVm?: boolean } = {}, member = false): boolean {
-  if (MAUSBOT_ROUTES.some((rule) => rule.methods.includes(method.toUpperCase()) && rule.path.test(path))) return true;
-  return !MAUSBOT_NEVER.some((never) => never.test(path)) && requiredScope(method, path, features, member) === "client";
+export function vietduoMayReach(method: string, path: string, features: { sharedComputers?: boolean; perBotLocalVm?: boolean } = {}, member = false): boolean {
+  if (VIETDUO_ROUTES.some((rule) => rule.methods.includes(method.toUpperCase()) && rule.path.test(path))) return true;
+  return !VIETDUO_NEVER.some((never) => never.test(path)) && requiredScope(method, path, features, member) === "client";
 }
 
 /** A client may change how a bot looks, never what it may do. */
@@ -675,13 +675,13 @@ const CLIENT_BOT_PATCH_FIELDS = new Set([
 const SHARED_LOOK_FIELDS = new Set([
   "color", "mascotExpression", "mascotBody", "mascotFaceColor", "mascotBodyColor", "mascotMaterial", "avatarUrl", "avatarCrop", "avatarZoom", "avatarFocusX", "avatarFocusY",
 ]);
-/** `ownMausBot`: the session's own MausBot on a Team Cloud, which its member may also rename. `teamMember`: a Team Cloud
+/** `ownVietDuo`: the session's own VietDuo on a Team Cloud, which its member may also rename. `teamMember`: a Team Cloud
  * member's session, which changes no other bot's look. */
-export function clientBotPatchViolation(body: unknown, ownMausBot = false, teamMember = false): string | null {
+export function clientBotPatchViolation(body: unknown, ownVietDuo = false, teamMember = false): string | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "body";
   for (const key of Object.keys(body)) {
-    if (ownMausBot && key === "name") continue;
-    if (!CLIENT_BOT_PATCH_FIELDS.has(key) || (teamMember && !ownMausBot && SHARED_LOOK_FIELDS.has(key))) return key;
+    if (ownVietDuo && key === "name") continue;
+    if (!CLIENT_BOT_PATCH_FIELDS.has(key) || (teamMember && !ownVietDuo && SHARED_LOOK_FIELDS.has(key))) return key;
   }
   return null;
 }
@@ -699,7 +699,7 @@ export function pairedDeviceBotPatchViolation(body: unknown): string | null {
 
 /** All a paired device or a Team Cloud move-in may give a bot it makes or brings in: who the bot is, how it looks, its
  * own playbooks, projects and library skills, and which of this place's models it runs on. Everything else (what it may
- * do and reach, where it runs, its department, whom it answers to or directs, whether it is the MausBot or a package's
+ * do and reach, where it runs, its department, whom it answers to or directs, whether it is the VietDuo or a package's
  * bot) only an admin on the host sets. */
 const BOT_PROFILE_SETTINGS: ReadonlySet<string> = new Set([
   ...CLIENT_BOT_PATCH_FIELDS, ...BOT_PROFILE_PATCH_FIELDS, "hidden",
@@ -724,8 +724,8 @@ const EDITOR_BOT_PATCH_FIELDS: ReadonlySet<string> = new Set([
 /** A member who can only view a bot marks it read, nothing else. */
 const VIEWER_BOT_PATCH_FIELDS: ReadonlySet<string> = new Set(["unread"]);
 
-export function memberBotPatchViolation(body: unknown, level: "view" | "chat" | "edit", ownMausBot = false, teamMember = false): string | null {
-  if (level === "chat") return clientBotPatchViolation(body, ownMausBot, teamMember);
+export function memberBotPatchViolation(body: unknown, level: "view" | "chat" | "edit", ownVietDuo = false, teamMember = false): string | null {
+  if (level === "chat") return clientBotPatchViolation(body, ownVietDuo, teamMember);
   if (!body || typeof body !== "object" || Array.isArray(body)) return "body";
   const allowed = level === "edit" ? EDITOR_BOT_PATCH_FIELDS : VIEWER_BOT_PATCH_FIELDS;
   return Object.keys(body).find((key) => !allowed.has(key)) ?? null;
@@ -761,10 +761,10 @@ export interface ResolveOptions {
   features?: { sharedComputers?: boolean; perBotLocalVm?: boolean };
   /** Absent is `owner`; ignored while loopbackMutationToken is in force. */
   loopbackTrust?: LoopbackTrust;
-  /** Under `service`: a per-launch secret from `openmausbot serve` over stdin (never env, which other children read); it opens only pairing codes. */
+  /** Under `service`: a per-launch secret from `vietduo serve` over stdin (never env, which other children read); it opens only pairing codes. */
   cliOwnerToken?: string;
   /** Under `service`: the cloud Slack worker's relay token. When set, that worker's five mutation routes
-   * (see SLACK_RELAY_ROUTES) require it in the `x-openmausbot-relay-token` header; unset keeps today's behaviour. */
+   * (see SLACK_RELAY_ROUTES) require it in the `x-vietduo-relay-token` header; unset keeps today's behaviour. */
   slackRelayToken?: string;
   /** resolveLoopbackTrust's `localBrowsers`: a development server lets this machine's browsers use loopback trust. */
   trustLocalBrowser?: boolean;
@@ -774,13 +774,13 @@ export interface ResolveOptions {
   scopeRefusal?(method: string, path: string): string | null;
 }
 
-const CLI_OWNER_HEADER = "x-openmausbot-cli-owner";
+const CLI_OWNER_HEADER = "x-vietduo-cli-owner";
 const CLI_OWNER_ROUTE = /^\/api\/auth\/pairing$/;
 
-const RELAY_TOKEN_HEADER = "x-openmausbot-relay-token";
+const RELAY_TOKEN_HEADER = "x-vietduo-relay-token";
 
 /** The cloud Slack worker's five mutation routes. Under `service` trust with a relay token configured,
- * a session-less loopback caller reaches these only with the matching `x-openmausbot-relay-token` header. */
+ * a session-less loopback caller reaches these only with the matching `x-vietduo-relay-token` header. */
 const SLACK_RELAY_ROUTES: ReadonlyArray<{ methods: readonly string[]; path: RegExp }> = [
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/tasks$/ },
   { methods: ["POST"], path: /^\/api\/bots\/[\w-]+\/messages\/guarded$/ },
@@ -794,7 +794,7 @@ function slackRelayRoute(method: string, path: string): boolean {
   return SLACK_RELAY_ROUTES.some((rule) => rule.methods.includes(upper) && rule.path.test(path));
 }
 
-const DESKTOP_OWNER_HEADER = "x-openmausbot-desktop-owner";
+const DESKTOP_OWNER_HEADER = "x-vietduo-desktop-owner";
 
 function mutatingPublicRoute(method: string, path: string): boolean {
   const upper = method.toUpperCase();
@@ -834,7 +834,7 @@ function secureTokenMatch(actual: string | undefined, expected: string): boolean
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-/** Whether a public read (GET /.well-known/openmausbot/environment) comes from someone signed in here, by the same rules
+/** Whether a public read (GET /.well-known/vietduo/environment) comes from someone signed in here, by the same rules
  * resolveRequestAuth lets them in by: a live session (bearer, or a cookie on a same-origin request), this computer's
  * desktop app, a paired phone through the companion with its token, or a non-browser caller on this machine (the CLI,
  * deploy/update.sh, a bot's shell). Renews nothing and checks no scope. Security: never a browser page or a proxied,
@@ -844,7 +844,7 @@ export function hasAuthenticatedRequest(
   options: Pick<ResolveOptions, "sessions" | "cookieName" | "loopbackMutationToken" | "companionMutationToken" | "loopbackTrust" | "trustLocalBrowser">,
 ): boolean {
   const bearer = bearerToken(req.headers.authorization);
-  if (bearer?.startsWith("omb_sess_")) {
+  if (bearer?.startsWith("vd_sess_")) {
     const session = options.sessions.authenticate(bearer);
     return Boolean(session && !session.cookieOnly);
   }
@@ -852,9 +852,9 @@ export function hasAuthenticatedRequest(
   if (cookie) return isSameOrigin(req) && Boolean(options.sessions.authenticate(cookie));
   if (isProxied(req) || !isLoopbackHost(headerValue(req.headers.host)) || !isAllowedOrigin(headerValue(req.headers.origin))) return false;
   // The companion marks everything it forwards, and adds its token only for a phone that is paired.
-  if (req.headers["x-openmausbot-companion"] !== undefined || req.headers["x-openmausbot-companion-auth"] !== undefined) {
-    return options.loopbackMutationToken !== undefined && req.headers["x-openmausbot-companion"] === "1"
-      && secureTokenMatch(headerValue(req.headers["x-openmausbot-companion-auth"]), options.companionMutationToken ?? "");
+  if (req.headers["x-vietduo-companion"] !== undefined || req.headers["x-vietduo-companion-auth"] !== undefined) {
+    return options.loopbackMutationToken !== undefined && req.headers["x-vietduo-companion"] === "1"
+      && secureTokenMatch(headerValue(req.headers["x-vietduo-companion-auth"]), options.companionMutationToken ?? "");
   }
   const desktopOwner = options.loopbackMutationToken !== undefined &&
     secureTokenMatch(headerValue(req.headers[DESKTOP_OWNER_HEADER]), options.loopbackMutationToken) && fromOwnPage(req);
@@ -878,7 +878,7 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
   let session: SessionRecord | null = null;
   let via: "bearer" | "cookie" | "ticket" | null = null;
   let installation: string | undefined;
-  if (bearer?.startsWith("omb_sess_")) {
+  if (bearer?.startsWith("vd_sess_")) {
     session = options.sessions.authenticate(bearer);
     via = "bearer";
   } else if (ticket && purpose) {
@@ -902,7 +902,7 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
     const narrowed = options.restricted?.(session, method, path, options.url) ?? null;
     if (narrowed) return deny(403, narrowed);
     const member = Boolean(session.email?.trim());
-    if (session.installation && !mausbotMayReach(method, path, options.features ?? {}, member)) {
+    if (session.installation && !vietduoMayReach(method, path, options.features ?? {}, member)) {
       return deny(403, options.scopeRefusal?.(method, path) ?? userError("serverError.auth.lacksScope", { scope: "admin" }));
     }
     const needed = session.installation ? "client" : requiredScope(method, path, options.features ?? {}, member);
@@ -930,15 +930,15 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
   const proxied = isProxied(req);
   const loopback = !proxied && isLoopbackHost(headerValue(req.headers.host)) && isAllowedOrigin(headerValue(req.headers.origin));
   if (loopback) {
-    const companionToken = headerValue(req.headers["x-openmausbot-companion-auth"]);
+    const companionToken = headerValue(req.headers["x-vietduo-companion-auth"]);
     if (companionToken && options.loopbackMutationToken !== undefined) {
       if (
         !secureTokenMatch(companionToken, options.companionMutationToken ?? "") ||
-        req.headers["x-openmausbot-companion"] !== "1" ||
-        !/^[\w-]{1,128}$/.test(headerValue(req.headers["x-openmausbot-companion-device"]) ?? "") ||
+        req.headers["x-vietduo-companion"] !== "1" ||
+        !/^[\w-]{1,128}$/.test(headerValue(req.headers["x-vietduo-companion-device"]) ?? "") ||
         (companionDenial({ path, method, authenticated: true }) && !isCompanionNotice(method, path))
       ) return deny(403, userError("serverError.auth.invalidCompanion"));
-      return { auth: { kind: "loopback", scopes: LOOPBACK_SCOPES, companionDevice: headerValue(req.headers["x-openmausbot-companion-device"]) }, status: 401, error: "" };
+      return { auth: { kind: "loopback", scopes: LOOPBACK_SCOPES, companionDevice: headerValue(req.headers["x-vietduo-companion-device"]) }, status: 401, error: "" };
     }
     const desktopOwner = options.loopbackMutationToken !== undefined &&
       secureTokenMatch(headerValue(req.headers[DESKTOP_OWNER_HEADER]), options.loopbackMutationToken) && fromOwnPage(req);
@@ -953,7 +953,7 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
       ) {
         return { auth: { kind: "loopback", scopes: LOOPBACK_SCOPES }, status: 401, error: "" };
       }
-      // The MausBot connector's licence-state read: it reaches the route, which answers only a digest of a licence this
+      // The VietDuo connector's licence-state read: it reaches the route, which answers only a digest of a licence this
       // server accepted (routes/license.ts), and with six fields of state, never the licence.
       if (connectorLicenseRead(method, path, headerValue(req.headers[LICENSE_PROOF_HEADER]))) {
         return { auth: { kind: "loopback", scopes: SERVICE_SCOPES, trust: "service" }, status: 401, error: "" };
@@ -972,7 +972,7 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
       }
       return { auth: { kind: "loopback", scopes: SERVICE_SCOPES, trust: "service" }, status: 401, error: "" };
     }
-    const atThisComputer = req.headers["x-openmausbot-companion"] === undefined
+    const atThisComputer = req.headers["x-vietduo-companion"] === undefined
       && (desktopOwner || (options.loopbackMutationToken === undefined && options.trustLocalBrowser === true && fromBrowser(req)));
     return {
       auth: {

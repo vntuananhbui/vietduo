@@ -66,7 +66,7 @@ test("the switch that keeps this computer's bots here: only on this app's pages,
   const ask = (channel, page, ...args) => handlers.get(channel)({ page }, ...args);
   const hidden = { shown: false, on: false, moved: false, coming: false };
   const account = { id: "acct-1", email: "person@example.test" };
-  const machine = { status: "ready", origin: "https://omb-t-1.fly.dev", moves: true };
+  const machine = { status: "ready", origin: "https://vd-t-1.fly.dev", moves: true };
   try {
     for (const channel of ["one-home:keep", "one-home:keep-set"]) assert.throws(() => ask(channel, null, true), /only available/u, channel);
     assert.deepEqual(ask("one-home:keep", "local"), hidden, "signed out");
@@ -119,7 +119,7 @@ test("while a server of the person's own is chosen as home, no move to My Cloud 
       ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, cloudPage: () => "local", server: () => null, home: () => null, cookieFetch: async () => json({}, 401),
       reconnect: async () => false, power: { asleep: () => false }, file: () => "/nonexistent/cloud-send.json", window: () => null, localOrigin: () => "http://127.0.0.1:4100",
       fetch: async () => json({}, 404), localRequest: async (route) => (route === "/api/move/freeze" ? json({ frozen: false }) : json({}, 404)),
-      account: () => ({ state: () => ({ status: "connected", account: { id: "acct-1" }, machine: { status: "ready", origin: "https://omb-u-1.fly.dev", moves: true } }),
+      account: () => ({ state: () => ({ status: "connected", account: { id: "acct-1" }, machine: { status: "ready", origin: "https://vd-u-1.fly.dev", moves: true } }),
         pairHome: async () => { throw new Error("no code in this test"); } }),
       journalFile: () => "/nonexistent/one-home.json", tempRoot: () => "/nonexistent", journal: { read: () => kept, write: (value) => { kept = value; } }, other,
     });
@@ -135,7 +135,7 @@ test("while a server of the person's own is chosen as home, no move to My Cloud 
   const none = install(() => null);
   try {
     await none.main.kick();
-    assert.equal(none.journal()?.cloud.origin, "https://omb-u-1.fly.dev", "without one, My Cloud's move starts as before");
+    assert.equal(none.journal()?.cloud.origin, "https://vd-u-1.fly.dev", "without one, My Cloud's move starts as before");
   } finally { none.main.close(); }
 });
 
@@ -158,8 +158,8 @@ test("the team bring handlers receive the same dynamic translator as one home", 
 });
 
 test("a first move waits for the person's choice, asked on whichever page is open; with one bot there is nothing to choose", async () => {
-  const CLOUD = "https://omb-t-1.fly.dev";
-  const folder = mkdtempSync(join(tmpdir(), "omb-move-choice-"));
+  const CLOUD = "https://vd-t-1.fly.dev";
+  const folder = mkdtempSync(join(tmpdir(), "vd-move-choice-"));
   const launch = (bots) => {
     const handlers = new Map();
     let kept = null, url = "http://127.0.0.1:4100/";
@@ -174,8 +174,8 @@ test("a first move waits for the person's choice, asked on whichever page is ope
     return { main, ask: (channel, page, ...args) => handlers.get(channel)({ page }, ...args), kept: () => kept, show: (next) => { url = next; } };
   };
   const named = (count) => Array.from({ length: count }, (_, i) => ({ id: `b${i}`, name: `Bot ${i}` }));
-  const asked = launch([...named(3), { id: "maus", name: "Maus", defaultBot: { v: 1 } }]);
-  const alone = launch([...named(1), { id: "maus", name: "Maus", defaultBot: { v: 1 } }]);
+  const asked = launch([...named(3), { id: "duo", name: "Duo", defaultBot: { v: 1 } }]);
+  const alone = launch([...named(1), { id: "duo", name: "Duo", defaultBot: { v: 1 } }]);
   try {
     await asked.main.kick();
     assert.equal(asked.kept(), null, "nothing starts by itself");
@@ -195,8 +195,8 @@ test("a first move waits for the person's choice, asked on whichever page is ope
 });
 
 test("the move step's commands: main's own dialog is asked only when the person asked for them and they aren't lent yet, before the move starts; a failure goes on the move's line", async () => {
-  const CLOUD = "https://omb-t-1.fly.dev";
-  const root = mkdtempSync(join(tmpdir(), "omb-move-commands-"));
+  const CLOUD = "https://vd-t-1.fly.dev";
+  const root = mkdtempSync(join(tmpdir(), "vd-move-commands-"));
   let n = 0;
   const launch = ({ terminal = false, allow = async () => {} } = {}) => {
     const handlers = new Map(), asked = [];
@@ -235,8 +235,8 @@ test("the move step's commands: main's own dialog is asked only when the person 
 });
 
 test("a computer whose bots live on My Cloud hands its MCP link over from its own copy's folder, and a link record it can't write never stops the move", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-link-handover-"));
-  const origin = "https://omb-u-1.fly.dev", secret = "k".repeat(43), keyFile = join(dir, "own-copy", "grok-connector-key");
+  const dir = mkdtempSync(join(tmpdir(), "vd-link-handover-"));
+  const origin = "https://vd-u-1.fly.dev", secret = "k".repeat(43), keyFile = join(dir, "own-copy", "grok-connector-key");
   mkdirSync(join(dir, "own-copy"));
   writeFileSync(keyFile, `${secret}\n`);
   const install = () => {
@@ -249,7 +249,7 @@ test("a computer whose bots live on My Cloud hands its MCP link over from its ow
       fetch: async (url, init) => {
         const route = new URL(url).pathname;
         sent.push({ route, body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers.authorization });
-        if (route === "/api/auth/pair") return json({ token: "omb_sess_1" });
+        if (route === "/api/auth/pair") return json({ token: "vd_sess_1" });
         if (route === "/api/setup-import/grok/connector") return json({ link: { url: "https://mcp.test/mcp/move/abc", reach: "connected" } });
         return json({});
       },
@@ -265,8 +265,8 @@ test("a computer whose bots live on My Cloud hands its MCP link over from its ow
     await moved.main.kick();
     await moved.main.link();
     assert.deepEqual(moved.sent.filter((one) => one.route !== "/api/auth/pair"), [
-      { route: "/api/setup-import/grok/connector", body: { adopt: secret }, auth: "Bearer omb_sess_1" },
-      { route: "/api/auth/logout", body: {}, auth: "Bearer omb_sess_1" },
+      { route: "/api/setup-import/grok/connector", body: { adopt: secret }, auth: "Bearer vd_sess_1" },
+      { route: "/api/auth/logout", body: {}, auth: "Bearer vd_sess_1" },
     ]);
     const handed = JSON.parse(readFileSync(join(dir, "mcp-link-handed.json"), "utf8"));
     assert.deepEqual({ ...handed, at: typeof handed.at }, { v: 1, origin, url: "https://mcp.test/mcp/move/abc", at: "number" });
@@ -283,8 +283,8 @@ test("a computer whose bots live on My Cloud hands its MCP link over from its ow
 });
 
 test("bots taken as home in a profile are never offered to move to My Cloud one by one: that would read the frozen copy", async () => {
-  const CLOUD = "https://omb-t-1.fly.dev";
-  const folder = mkdtempSync(join(tmpdir(), "omb-move-stayed-"));
+  const CLOUD = "https://vd-t-1.fly.dev";
+  const folder = mkdtempSync(join(tmpdir(), "vd-move-stayed-"));
   const handlers = new Map();
   let kept = { v: 1, phase: "back", kept: true, cloud: { origin: CLOUD, account: "acct-1", machine: CLOUD } };
   const main = installOneHome({
@@ -305,9 +305,9 @@ test("bots taken as home in a profile are never offered to move to My Cloud one 
 });
 
 test("the keep switch, turned on while My Cloud sleeps, takes the profile that holds the moved bots from this computer's own files", async () => {
-  const CLOUD = "https://omb-t-1.fly.dev";
-  const folder = mkdtempSync(join(tmpdir(), "omb-keep-profile-"));
-  const own = join(folder, ".openmausbot"), profile = join(`${own}-profiles`, "default");
+  const CLOUD = "https://vd-t-1.fly.dev";
+  const folder = mkdtempSync(join(tmpdir(), "vd-keep-profile-"));
+  const own = join(folder, ".vietduo"), profile = join(`${own}-profiles`, "default");
   mkdirSync(own, { recursive: true });
   mkdirSync(profile, { recursive: true });
   const bots = JSON.stringify([{ id: "b1" }, { id: "b2" }]);

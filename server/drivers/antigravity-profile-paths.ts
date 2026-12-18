@@ -14,7 +14,7 @@ export function antigravitySessionOutputDirectory(profile: string, sessionId: st
  * antigravity-acp and its own skill folders. Google's native CLI refuses every read under its app-data folder ("Matches
  * hardcoded system protection boundary rule") but reads the rest of the profile. Neither discovers skills in either. */
 function antigravitySkillsDirectory(profile: string, nativeCli: boolean): string {
-  return nativeCli ? join(profile, "omb-skills") : join(profile, ANTIGRAVITY_APP_DATA_DIR, "omb-skills");
+  return nativeCli ? join(profile, "vd-skills") : join(profile, ANTIGRAVITY_APP_DATA_DIR, "vd-skills");
 }
 
 export function antigravityProfileBox(profile: string): { rw: string[]; ro: string[] } {

@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readFileSync, statSync, utimesSync } from "
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../../scripts/control-vietduo.ts";
 import { readRegistry } from "../testing/registry.ts";
 import { AGE_MS, sweepThreadLogs } from "./thread-log-sweep.ts";
 

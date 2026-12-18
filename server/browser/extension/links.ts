@@ -1,4 +1,4 @@
-// The browser links MausBot opens from the person's Chrome to this place: the handshake, the heartbeat, the end of a
+// The browser links VietDuo opens from the person's Chrome to this place: the handshake, the heartbeat, the end of a
 // link when its session ends, and the tabs each link's grants name.
 import type { IncomingMessage } from "node:http";
 import type { Socket } from "node:net";
@@ -8,7 +8,7 @@ import {
   agreedProtocol, compareVersions, frame, LINK_CLOSE, LINK_LIMITS, LINK_PROTOCOL, readExtensionFrame,
   type Hello, type PlaceFrame, type Pong, type SessionEnded, type TabEndReason, type TabEvent, type TabInfo, type UpdateRequired, type Welcome,
 } from "../../../shared/browser-link.ts";
-import { MIN_EXTENSION_VERSION } from "../../../shared/mausbot-protocol.ts";
+import { MIN_EXTENSION_VERSION } from "../../../shared/vietduo-protocol.ts";
 import type { SessionEndCode } from "../../../shared/session-end.ts";
 import { grantControl, type OpenedBrowser } from "../backends.ts";
 import { OpClient } from "./ops.ts";
@@ -74,8 +74,8 @@ export interface ExtensionLinksOptions {
   linkGoneMs?: number;
 }
 
-const UPDATE_EXTENSION = "Update MausBot to keep using it with this place.";
-const UPDATE_PLACE = "This place needs an update before MausBot can use it.";
+const UPDATE_EXTENSION = "Update VietDuo to keep using it with this place.";
+const UPDATE_PLACE = "This place needs an update before VietDuo can use it.";
 
 interface Link {
   ws: WebSocket;

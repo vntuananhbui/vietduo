@@ -20,7 +20,7 @@
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
 const PAIR = "/api/bot-link/pair";
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/vietduo/environment";
 /** A server that refused the pairing is asked again after this long (or when the switch is turned on again). */
 export const SERVER_RETRY_MS = 6 * 60 * 60_000;
 /** A server on a version that does not link yet is asked again once a day. */

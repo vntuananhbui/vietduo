@@ -19,7 +19,7 @@ let recorder: EventRecorder | undefined;
 
 beforeEach(() => {
   ensureDirs();
-  scratch = mkdtempSync(join(tmpdir(), "omb-session-steering-"));
+  scratch = mkdtempSync(join(tmpdir(), "vd-session-steering-"));
 });
 
 afterEach(async () => {
@@ -41,7 +41,7 @@ const start = async (driver: AnyProviderDriver, models: string, extra: Record<st
       HOME: scratch,
       USERPROFILE: scratch,
       XDG_DATA_HOME: join(scratch, "data"),
-      OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+      VIETDUO_PROBE_LOCAL_INJECT: "0",
       DSH_HOME: join(scratch, "dsh"),
       FAKE_ACP_MODELS: models,
       FAKE_ACP_MODE: "opencode-steer",

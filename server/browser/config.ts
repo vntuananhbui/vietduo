@@ -24,9 +24,9 @@ export const browserProfileSchema = z.object({
   // Lowercase only: Chromium partition directories collide on case-insensitive filesystems.
   id: z.string().regex(BROWSER_PROFILE_ID).refine((id) => id !== "guest", "guest is reserved"),
   name: z.string().trim().min(1).max(40),
-  /** "chrome" uses the person's own running Chrome (My Chrome); "mausbot" uses it through MausBot's browser link, where
-   * this place lends it (My Chrome (MausBot)). */
-  browser: z.enum(["chrome", "mausbot"]).optional(),
+  /** "chrome" uses the person's own running Chrome (My Chrome); "vietduo" uses it through VietDuo's browser link, where
+   * this place lends it (My Chrome (VietDuo)). */
+  browser: z.enum(["chrome", "vietduo"]).optional(),
 }).strict();
 
 export const legacyBrowserProfileSchema = browserProfileSchema.extend({
@@ -47,9 +47,9 @@ export type BrowserEngineKind = "agent-browser" | "chrome";
 export const browserEngineConfigSchema = z.object({
   attachCdpUrl: z.string().trim().max(2048).refine((value) => value === "" || isValidCdpTarget(value),
     { message: "browserEngine.attachCdpUrl must be a CDP port (1-65535) or an http(s)/ws(s) URL" }).optional(),
-  idleTimeoutMinutes: z.number().int().min(0).max(60).optional(), // an unused browser closes after this in minutes (0 keeps it open; 10 when unset, 3 on MausBot Cloud)
+  idleTimeoutMinutes: z.number().int().min(0).max(60).optional(), // an unused browser closes after this in minutes (0 keeps it open; 10 when unset, 3 on VietDuo Cloud)
   egress: browserEgressConfigSchema.optional(),
-  /** "chrome" runs the bots' browsers on OpenMausBot's own Chrome driver, an early test; agent-browser is the default. */
+  /** "chrome" runs the bots' browsers on VietDuo's own Chrome driver, an early test; agent-browser is the default. */
   engine: z.enum(["agent-browser", "chrome"]).optional(),
   /** "pane" shows the Chrome engine's browser on the desktop app as a real page the person uses directly, an early test; streamed when unset. */
   surface: z.enum(["stream", "pane"]).optional(),

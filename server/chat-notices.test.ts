@@ -16,7 +16,7 @@ describe("chat notices", () => {
   });
 
   it("names the product a notice speaks of, and sends that name with it so every reader words it the same", () => {
-    expect(productParams("chat.notice.usageLimit", { provider: "Codex", detail: "" })).toEqual({ provider: "Codex", detail: "", app: "MausBot" });
+    expect(productParams("chat.notice.usageLimit", { provider: "Codex", detail: "" })).toEqual({ provider: "Codex", detail: "", app: "VietDuo" });
     expect(productParams("chat.notice.usageLimitNoPlan", { provider: "Codex", detail: "" })).toEqual({ provider: "Codex", detail: "" });
     expect(productParams("chat.notice.usageLimit", { provider: "Codex", detail: "", app: "Acme" })).toEqual({ provider: "Codex", detail: "", app: "Acme" });
     try {
@@ -25,7 +25,7 @@ describe("chat notices", () => {
         .toBe("Your Claude weekly limit is used up. This is Claude's limit, not your Acme Bots plan. For now, choose another model for this bot.");
       expect(failedNoticeTool("chat.notice.usageLimit", { provider: "Codex", detail: "" }).nameParams).toEqual({ provider: "Codex", detail: "", app: "Acme Bots" });
     } finally {
-      setNoticeProduct("MausBot");
+      setNoticeProduct("VietDuo");
     }
   });
 

@@ -1,4 +1,4 @@
-// OpenCode keeps its logins in <xdg data>/opencode/auth.json. OpenMausBot never reads that file: which logins it holds comes
+// OpenCode keeps its logins in <xdg data>/opencode/auth.json. VietDuo never reads that file: which logins it holds comes
 // from OpenCode's own `opencode auth list` (1.18.27 names each stored login's provider and kind, never a key), asked again only
 // when the file's stat changes, and whether one changed comes from that stat alone. OpenCode 2 runs some commands through a
 // shared background service that keeps the environment it started with; `auth list` there is unverified, so on any CLI but

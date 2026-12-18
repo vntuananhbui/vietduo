@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 
 it("returns whole Unicode characters at search snippet edges through the HTTP route", async () => {
   const fixture = await launchVerificationServer();

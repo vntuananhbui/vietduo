@@ -8,7 +8,7 @@ import { build } from "esbuild";
 import { it } from "vitest";
 
 it("fetches through Undici in a split server bundle", async () => {
-  const outdir = await mkdtemp(join(tmpdir(), "omb-chat-fetch-bundle-"));
+  const outdir = await mkdtemp(join(tmpdir(), "vd-chat-fetch-bundle-"));
   try {
     await build({
       entryPoints: [fileURLToPath(new URL("./openai-chat-fetch.ts", import.meta.url))],

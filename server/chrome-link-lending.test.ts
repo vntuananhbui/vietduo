@@ -15,7 +15,7 @@ const turn = (overrides: Partial<CloudLendingTurn> = {}): CloudLendingTurn => ({
 });
 const routine = (ownerAuthored: boolean) => () => ({ triggerSource: "schedule" as const, ownerStarted: false, ownerAuthored });
 
-describe("who may use the person's Chrome through MausBot: the rule every lent computer has", () => {
+describe("who may use the person's Chrome through VietDuo: the rule every lent computer has", () => {
   it("their own line in a conversation nobody else wrote in may", () => {
     expect(linkLendingRefusal("lends", turn())).toBeNull();
   });
@@ -93,7 +93,7 @@ describe("which places lend Chrome, and to which sessions", () => {
 describe("the Chrome link host: who may link, and links that no longer may", () => {
   const MBX = "mbx_" + "A".repeat(22);
   type Session = import("./sessions.ts").SessionRecord;
-  const session = (over: Partial<Session>): Session => ({ id: "s1", tokenHash: "x".repeat(64), label: "MausBot (Chrome)", scopes: ["admin", "client"], createdAt: 0, lastSeenAt: 0, expiresAt: 1e15, ...over } as Session);
+  const session = (over: Partial<Session>): Session => ({ id: "s1", tokenHash: "x".repeat(64), label: "VietDuo (Chrome)", scopes: ["admin", "client"], createdAt: 0, lastSeenAt: 0, expiresAt: 1e15, ...over } as Session);
   async function host(place: { desktop?: boolean; oneOwner?: boolean; shared?: boolean }) {
     const { createChromeLinkHost } = await import("./host/chrome-link.ts");
     let shared = place.shared === true;
@@ -107,7 +107,7 @@ describe("the Chrome link host: who may link, and links that no longer may", () 
     return { ...made, sharedOff: () => { shared = false; } };
   }
 
-  it("lets This computer's owner's MausBot link even once guests can sign in, and no guest", async () => {
+  it("lets This computer's owner's VietDuo link even once guests can sign in, and no guest", async () => {
     const desktop = await host({ desktop: true, oneOwner: false });
     try {
       expect(desktop.mayLinkChrome(session({ installation: MBX })), "the desktop card's session: its owner").toBe(true);

@@ -37,7 +37,7 @@ describe("engineFailureMessage", () => {
     const cases: Array<[string, string, string, boolean]> = [
       [grok("402 Payment Required", "Grok Build us…"), "Your Grok account is out of credits", "quota", false],
       [grok("429 Too Many Requests", "You've reached your free Grok Build usage limit for now. Get SuperGrok for much higher limits"),
-        'Your Grok usage limit is used up (Grok says: "You\'ve reached your free Grok Build usage limit for now"). This is Grok\'s limit, not your MausBot plan. Wait for it to reset', "quota", false],
+        'Your Grok usage limit is used up (Grok says: "You\'ve reached your free Grok Build usage limit for now"). This is Grok\'s limit, not your VietDuo plan. Wait for it to reset', "quota", false],
       [grok("429 Too Many Requests", "slow down please"), 'Grok hit a rate limit (HTTP 429; Grok says: "slow down please"). Wait a minute', "rate_limited", true],
       [grok("529 Overloaded"), "Grok is overloaded right now (HTTP 529). This is usually temporary", "overloaded", true],
       [grok("503 Service Unavailable", "upstream connect error"), 'Grok had a temporary server problem (HTTP 503; Grok says: "upstream connect error")', "server_error", true],
@@ -142,10 +142,10 @@ describe("errorReplyFailure", () => {
   it("names a usage limit and its reset from a 429's retry-after, in the zone given", () => {
     const reply = `${anthropic(429, "rate_limit_error", "[1308][Usage limit reached for 5 hour. Your limit will reset at 2026-10-27 15:22:19][2026]")} retry-after-ms=4171000`;
     expect(errorReplyFailure("omp", reply, NOW, "UTC")).toEqual({
-      message: 'Your omp usage limit is used up (omp says: "[1308][Usage limit reached for 5 hour"). It resets Oct 27, 7:22 AM (UTC). This is omp\'s limit, not your MausBot plan. Until then, switch this bot to another AI.',
+      message: 'Your omp usage limit is used up (omp says: "[1308][Usage limit reached for 5 hour"). It resets Oct 27, 7:22 AM (UTC). This is omp\'s limit, not your VietDuo plan. Until then, switch this bot to another AI.',
       text: { key: "chat.notice.usageLimitResets", params: {
         provider: "omp", detail: ' (omp says: "[1308][Usage limit reached for 5 hour")',
-        resetsAt: NOW + 4_171_000, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)", app: "MausBot",
+        resetsAt: NOW + 4_171_000, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)", app: "VietDuo",
       } },
       stopReason: "quota",
       limit: "engine",
@@ -254,9 +254,9 @@ describe("engineFailure", () => {
   it("carries the reset instant and zone for the reader's language, with the same English fallback", () => {
     const resetsAt = Date.UTC(2026, 9, 27, 7, 22);
     const failure = engineFailure("Grok", "usage limit", { resetsAt, timeZone: "UTC" })!;
-    expect(failure.message).toBe('Your Grok usage limit is used up (Grok says: "usage limit"). It resets Oct 27, 7:22 AM (UTC). This is Grok\'s limit, not your MausBot plan. Until then, switch this bot to another AI.');
+    expect(failure.message).toBe('Your Grok usage limit is used up (Grok says: "usage limit"). It resets Oct 27, 7:22 AM (UTC). This is Grok\'s limit, not your VietDuo plan. Until then, switch this bot to another AI.');
     expect(failure.text).toEqual({ key: "chat.notice.usageLimitResets", params: {
-      provider: "Grok", detail: ' (Grok says: "usage limit")', resetsAt, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)", app: "MausBot",
+      provider: "Grok", detail: ' (Grok says: "usage limit")', resetsAt, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)", app: "VietDuo",
     } });
     const unknownZone = engineFailure("Grok", "usage limit", { resetsAt, timeZone: "not-a-zone" })!;
     expect(unknownZone.message).toContain("2026-10-27 07:22 UTC");
@@ -268,7 +268,7 @@ describe("engineFailure", () => {
     const failure = engineFailure("Grok", "Internal error: API error (status 429): You have reached your usage limit for this month (session/prompt)", { kind: "usage_limit" });
     expect(failure?.text?.key).toBe("chat.notice.usageLimit");
     expect(failure?.message).toBe(engineFailureMessage("Grok", "Internal error: API error (status 429): You have reached your usage limit for this month (session/prompt)", { kind: "usage_limit" }));
-    expect(failure?.text?.params).toEqual({ provider: "Grok", detail: expect.stringMatching(/^ \(Grok says: ".+"\)$/), app: "MausBot" });
+    expect(failure?.text?.params).toEqual({ provider: "Grok", detail: expect.stringMatching(/^ \(Grok says: ".+"\)$/), app: "VietDuo" });
     expect(engineFailure("Grok", "429 Too Many Requests", { kind: "rate_limit" })).toEqual({ message: expect.stringContaining("rate limit") });
   });
 });
@@ -396,8 +396,8 @@ describe("a usage limit in plain words", () => {
   it("says whose limit it is and that it is not the person's plan, and still reads as the account's quota", () => {
     const plain = engineFailure("Codex", "usage limit", { kind: "usage_limit" })!;
     const timed = engineFailure("Codex", "usage limit", { kind: "usage_limit", resetsAt, timeZone: "UTC" })!;
-    expect(plain.message).toBe('Your Codex usage limit is used up (Codex says: "usage limit"). This is Codex\'s limit, not your MausBot plan. Wait for it to reset, or switch this bot to another AI.');
-    expect(timed.message).toBe('Your Codex usage limit is used up (Codex says: "usage limit"). It resets Oct 27, 7:22 AM (UTC). This is Codex\'s limit, not your MausBot plan. Until then, switch this bot to another AI.');
+    expect(plain.message).toBe('Your Codex usage limit is used up (Codex says: "usage limit"). This is Codex\'s limit, not your VietDuo plan. Wait for it to reset, or switch this bot to another AI.');
+    expect(timed.message).toBe('Your Codex usage limit is used up (Codex says: "usage limit"). It resets Oct 27, 7:22 AM (UTC). This is Codex\'s limit, not your VietDuo plan. Until then, switch this bot to another AI.');
     for (const failure of [plain, timed]) {
       expect(classifyError({ text: failure.message })).toEqual({ transient: false, reason: "quota" });
       expect(classifiedCode(failure.message)).toBe("quota");
@@ -409,8 +409,8 @@ describe("a usage limit in plain words", () => {
   it("names the allowance that ran out when a driver meters its models separately", () => {
     const plain = engineFailure("Google Gemini (Antigravity)", "", { kind: "usage_limit", allowance: "Claude and GPT models" })!;
     const timed = engineFailure("Google Gemini (Antigravity)", "", { kind: "usage_limit", resetsAt, timeZone: "UTC", allowance: "Claude and GPT models" })!;
-    expect(plain.message).toBe("Your Claude and GPT models usage limit is used up on Google Gemini (Antigravity). This limit belongs to Claude and GPT models, not your MausBot plan. Wait for it to reset, or switch this bot to another AI.");
-    expect(timed.message).toBe("Your Claude and GPT models usage limit is used up on Google Gemini (Antigravity). It resets Oct 27, 7:22 AM (UTC). This limit belongs to Claude and GPT models, not your MausBot plan. Until then, switch this bot to another AI.");
+    expect(plain.message).toBe("Your Claude and GPT models usage limit is used up on Google Gemini (Antigravity). This limit belongs to Claude and GPT models, not your VietDuo plan. Wait for it to reset, or switch this bot to another AI.");
+    expect(timed.message).toBe("Your Claude and GPT models usage limit is used up on Google Gemini (Antigravity). It resets Oct 27, 7:22 AM (UTC). This limit belongs to Claude and GPT models, not your VietDuo plan. Until then, switch this bot to another AI.");
     expect([plain.text?.key, timed.text?.key]).toEqual(["chat.notice.usageLimitAllowance", "chat.notice.usageLimitAllowanceResets"]);
     for (const failure of [plain, timed]) {
       expect(failure.text?.params).toMatchObject({ provider: "Google Gemini (Antigravity)", allowance: "Claude and GPT models" });
@@ -458,6 +458,6 @@ describe("a limit on a server its operator runs, with no plan of ours", () => {
     } finally {
       setNoticePlan(true);
     }
-    expect(engineFailure("Codex", "usage limit", { kind: "usage_limit" })!.message).toContain("not your MausBot plan");
+    expect(engineFailure("Codex", "usage limit", { kind: "usage_limit" })!.message).toContain("not your VietDuo plan");
   });
 });

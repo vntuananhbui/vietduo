@@ -29,7 +29,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * check never fires on the real ⌃⌥). */
 export function pointerDevArgs(env, packaged) {
   if (packaged) return [];
-  return env.OMB_POINT_SIMULATED === "1" ? ["--dev-simulated"] : [];
+  return env.VIETDUO_POINT_SIMULATED === "1" ? ["--dev-simulated"] : [];
 }
 
 /** The picture the helper wrote, read once and removed: only a file directly inside `dir` is taken. */
@@ -45,7 +45,7 @@ export function takePicture(file, dir, { read = readFileSync, real = realpathSyn
   }
 }
 
-const PICTURE_FOLDER = /^omb-point-(\d+)-/;
+const PICTURE_FOLDER = /^vd-point-(\d+)-/;
 
 /** Whether a process is running (one this user may not signal is). */
 function running(pid) {
@@ -82,7 +82,7 @@ export function pointerSupported(version) {
 export function pointerHelperPath({ packaged, resourcesPath, build }) {
   if (packaged) {
     return () => {
-      const binary = path.join(resourcesPath ?? "", "OpenMausBot Pointer.app", "Contents", "MacOS", "pointer-helper");
+      const binary = path.join(resourcesPath ?? "", "VietDuo Pointer.app", "Contents", "MacOS", "pointer-helper");
       return resourcesPath && existsSync(binary) ? binary : null;
     };
   }
@@ -107,7 +107,7 @@ export function createPointAndAsk({ BrowserWindow, screen, request, origin, avai
   /** A folder only this user reads, made when the helper first starts and removed when Show and tell stops. */
   const pictureDir = () => {
     if (!swept) { swept = true; sweepPictureFolders(tmpdir, { own: ownerPid }); }
-    return (pictures ??= mkdtempSync(path.join(tmpdir, `omb-point-${ownerPid}-`)));
+    return (pictures ??= mkdtempSync(path.join(tmpdir, `vd-point-${ownerPid}-`)));
   };
   const dropPictures = () => {
     if (pictures) rmSync(pictures, { recursive: true, force: true });
@@ -135,7 +135,7 @@ export function createPointAndAsk({ BrowserWindow, screen, request, origin, avai
         if (win && localVoice && value === true) localVoice.start(win, {});
         else if (win && localVoice) localVoice.finish(win);
       } else if (channel === "point-card:open-in-app") {
-        if (ID.test(value?.botId ?? "") && ID.test(value?.threadId ?? "")) openLink(`openmausbot://thread/${encodeURIComponent(value.threadId)}?bot=${encodeURIComponent(value.botId)}`);
+        if (ID.test(value?.botId ?? "") && ID.test(value?.threadId ?? "")) openLink(`vietduo://thread/${encodeURIComponent(value.threadId)}?bot=${encodeURIComponent(value.botId)}`);
       }
     },
   });
@@ -290,10 +290,10 @@ export function createPointAndAsk({ BrowserWindow, screen, request, origin, avai
     void readFlag();
   }
 
-  // Development only: with holds simulated, each line of the file (a FIFO) at OMB_POINT_DEV_INPUT is one dev-hold,
+  // Development only: with holds simulated, each line of the file (a FIFO) at VIETDUO_POINT_DEV_INPUT is one dev-hold,
   // `{"record":true}` in place of a triple tap, or `{"area":{x,y,width,height}}` for a box dragged with the area keys.
-  if (devArgs.includes("--dev-simulated") && env.OMB_POINT_DEV_INPUT) {
-    const input = createReadStream(env.OMB_POINT_DEV_INPUT, { encoding: "utf8" });
+  if (devArgs.includes("--dev-simulated") && env.VIETDUO_POINT_DEV_INPUT) {
+    const input = createReadStream(env.VIETDUO_POINT_DEV_INPUT, { encoding: "utf8" });
     input.on("error", error => log(`point dev input: ${error?.message ?? error}`));
     createInterface({ input }).on("line", text => {
       try {

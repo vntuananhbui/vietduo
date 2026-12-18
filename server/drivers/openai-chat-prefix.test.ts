@@ -46,9 +46,9 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });
 `;
 
-/** OpenMausBot's own agents server runs as a local process. */
+/** VietDuo's own agents server runs as a local process. */
 function agentsServer() {
-  const directory = mkdtempSync(join(tmpdir(), "omb-prefix-"));
+  const directory = mkdtempSync(join(tmpdir(), "vd-prefix-"));
   cleanups.push(() => removeTempDir(directory));
   const script = join(directory, "agents.mjs");
   writeFileSync(script, STDIO_MCP);

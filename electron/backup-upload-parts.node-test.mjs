@@ -10,7 +10,7 @@ const reply = (status, body = {}) => ({ ok: status < 400, status, body });
 
 /** A file of `text`, and a server that holds what it is sent in turn (`answer` may say something else first). */
 function fixture(t, text, answer = () => null) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-upload-parts-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-upload-parts-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, "backup.ombbackup");
   writeFileSync(file, text);

@@ -10,14 +10,14 @@ const inTeam = { ...ownPlan, teams: [{ id: "t" }] } as unknown as CloudAccountSt
 
 describe("the account menu's Create a team", () => {
   it("starts what What's new's Team slide starts, with its own tag: the website's checkout, or Add a Cloud for a plan of one's own here", () => {
-    const web = { inApp: false, url: "https://cloud.openmausbot.com/pro/buy?plan=team&src=app_team_menu" };
+    const web = { inApp: false, url: "https://cloud.vietduo.vn/pro/buy?plan=team&src=app_team_menu" };
     expect(createTeamAction(anywhere)).toEqual(web);
     expect(createTeamAction({ ...anywhere, account: ownPlan, canAddCloud: true })).toEqual({ inApp: true, source: "app_team_menu" });
     expect(createTeamAction({ ...anywhere, account: ownPlan, canAddCloud: false })).toEqual(web);
     expect(createTeamAction({ ...anywhere, account: { ...ownPlan, staging: true } as CloudAccountState, canAddCloud: false }))
-      .toEqual({ inApp: false, url: "https://omb-cloud-staging.fly.dev/pro/buy?plan=team&src=app_team_menu" });
-    expect(startTeamUrl(false), "What's new's Team slide keeps its tag").toBe("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
-    expect(startTeamsUrl(false), "and the Teams popup its own").toBe("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_teams");
+      .toEqual({ inApp: false, url: "https://vd-cloud-staging.fly.dev/pro/buy?plan=team&src=app_team_menu" });
+    expect(startTeamUrl(false), "What's new's Team slide keeps its tag").toBe("https://cloud.vietduo.vn/pro/buy?plan=team&src=app_whats_new_team");
+    expect(startTeamsUrl(false), "and the Teams popup its own").toBe("https://cloud.vietduo.vn/pro/buy?plan=team&src=app_whats_new_teams");
   });
 
   it("is not offered to someone in a team, nor where What's new keeps the slide out", () => {

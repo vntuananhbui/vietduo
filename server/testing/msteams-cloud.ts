@@ -9,7 +9,7 @@ import { launchCloudSendFixture, type CloudSendFixture } from "../../scripts/tes
 import { TEAM_SLACK_REPORT_PATH, teamSlackSignature, type TeamSlackReport } from "../team-slack.ts";
 import { hostTimeout } from "./host-timeout.ts";
 
-export const label = "Microsoft Teams (MausBot Cloud)";
+export const label = "Microsoft Teams (VietDuo Cloud)";
 export const messages = "/api/slack/team/messages";
 export const ask = (scope: "personal" | "channel", text: string, bot: { id: string } | { name: string } | { default: true } = { default: true }) => ({
   v: 2, id: randomUUID(), audience: scope === "personal" ? "member" : "team", bot, conversationId: null, text, platform: "msteams", msteams: { scope },
@@ -25,16 +25,16 @@ export async function launchTeamsCloud(kind: "team" | "personal") {
     for await (const chunk of req) chunks.push(chunk);
     const raw = Buffer.concat(chunks).toString("utf8");
     const machine = fx.team?.machineId ?? fx.cloudMachineId, secret = fx.team?.secret ?? fx.secret;
-    const timestamp = String(req.headers["x-omb-cloud-timestamp"]), nonce = String(req.headers["x-omb-cloud-nonce"]);
-    if (req.headers["x-omb-cloud-machine"] !== machine || !/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
-        !/^[\w-]{16,128}$/.test(nonce) || nonces.has(nonce) || req.headers["x-omb-cloud-signature"] !== `v1=${teamSlackSignature(secret, machine, timestamp, nonce, raw)}`)
+    const timestamp = String(req.headers["x-vd-cloud-timestamp"]), nonce = String(req.headers["x-vd-cloud-nonce"]);
+    if (req.headers["x-vd-cloud-machine"] !== machine || !/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
+        !/^[\w-]{16,128}$/.test(nonce) || nonces.has(nonce) || req.headers["x-vd-cloud-signature"] !== `v1=${teamSlackSignature(secret, machine, timestamp, nonce, raw)}`)
       return res.writeHead(401).end();
     nonces.add(nonce);
     reports.push(JSON.parse(raw));
     res.writeHead(200, { "content-type": "application/json" }).end('{"ok":true}');
   });
   await new Promise<void>((resolve) => admin.listen(0, "127.0.0.1", resolve));
-  const env = { OMB_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(admin.address() as AddressInfo).port}` };
+  const env = { VIETDUO_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(admin.address() as AddressInfo).port}` };
   const engine = 'process.env.FAKE_CLAUDE_MARKER_REPLIES = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/markers.json";';
   async function close() {
     try { await fx?.close(); } finally { await new Promise<void>((resolve) => admin.close(() => resolve())); }
@@ -47,7 +47,7 @@ export async function launchTeamsCloud(kind: "team" | "personal") {
     writeFileSync(join(home, "markers.json"), JSON.stringify({ "Friday plans?": "Ship on Friday.", "Any news?": "All clear.", "Private notes": "Noted." }));
   } catch (error) { await close(); throw error; }
   return {
-    fx, data: (name: string) => join(home, ".openmausbot", name),
+    fx, data: (name: string) => join(home, ".vietduo", name),
     async finished(id: string) {
       const forId = () => reports.filter((item) => item.id === id);
       await expect.poll(() => forId().at(-1)?.status, { timeout: hostTimeout(60_000), interval: 100 }).toBe("completed");

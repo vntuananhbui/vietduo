@@ -1,35 +1,35 @@
 # Open a chat from outside the app
 
 Open a chat row's **···** menu in the sidebar and choose **Copy link** (a bot
-conversation, a room, or a channel). It copies an `openmausbot://` link that
+conversation, a room, or a channel). It copies an `vietduo://` link that
 opens that chat in the desktop app, so an external dashboard, a browser
 bookmark, or a script can bring the person straight to the right conversation:
 
 ```text
-openmausbot://thread/<thread-id>?bot=<bot-id>
+vietduo://thread/<thread-id>?bot=<bot-id>
 ```
 
 A dashboard that only knows a bot (or a room) also has a link, which opens
 its current conversation:
 
 ```text
-openmausbot://bot/<bot-id>
+vietduo://bot/<bot-id>
 ```
 
 ## The link
 
-- **`openmausbot://thread/<thread-id>?bot=<bot-id>`** — one exact chat. The
+- **`vietduo://thread/<thread-id>?bot=<bot-id>`** — one exact chat. The
   `?bot=` part names who owns it (a bot id or a room id). It is optional when
-  opening (a bare `openmausbot://thread/<thread-id>` resolves against the chats
+  opening (a bare `vietduo://thread/<thread-id>` resolves against the chats
   on this computer the same way a pasted in-app reference does), but **Copy
   link** always writes it, and the app checks it strictly: if the thread is not
   that bot's, nothing opens.
 - **`&server=<host>`** — when this server has a public address, **Copy link**
-  adds it (`openmausbot://thread/<thread-id>?bot=<bot-id>&server=chat.example.com`,
+  adds it (`vietduo://thread/<thread-id>?bot=<bot-id>&server=chat.example.com`,
   with `:port` when it isn't the default). The phone app uses it to open the
   chat on the right saved server; the desktop app accepts it and opens the chat
   here as before.
-- **`openmausbot://bot/<bot-id>`** — the bot's current conversation, exactly
+- **`vietduo://bot/<bot-id>`** — the bot's current conversation, exactly
   as clicking the bot in the sidebar opens it: with threads hidden, its main
   thread. If that chat was archived or deleted, the bot picks the open chat the
   person last wrote in. If nobody has written in an open chat, it uses the selected
@@ -57,7 +57,7 @@ openmausbot://bot/<bot-id>
   instead." — the window moves to that bot, the same way a dead in-app thread
   reference behaves.
 
-Like the `openmausbot://cloud` and `openmausbot://organization` links, these are
+Like the `vietduo://cloud` and `vietduo://organization` links, these are
 local-shell actions: a page loaded from a remote server never receives them, and
 the browser build has no such links at all. An app connected to another
 computer as its companion (**＋ → Connect to another

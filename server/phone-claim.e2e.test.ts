@@ -66,7 +66,7 @@ const noPhoneConflict = async (...botIds: string[]) => {
 async function withPhoneProxy<T>(spec: any, run: (call: (name: string) => Promise<any>) => Promise<T>): Promise<T> {
   // Node acts as an inert cross-platform ADB; never discover or contact a real attached phone.
   const proxy = spawn(spec.command, spec.args, { cwd: fixtureHome,
-    env: { ...process.env, ...spec.env, HOME: fixtureHome, USERPROFILE: fixtureHome, OMB_ADB_PATH: process.execPath },
+    env: { ...process.env, ...spec.env, HOME: fixtureHome, USERPROFILE: fixtureHome, VIETDUO_ADB_PATH: process.execPath },
     stdio: ["pipe", "pipe", "ignore"] });
   try {
     const responses = new Map<number, any>();
@@ -109,7 +109,7 @@ async function withPhoneProxy<T>(spec: any, run: (call: (name: string) => Promis
 }
 
 beforeAll(async () => {
-  fixtureHome = mkdtempSync(join(tmpdir(), "omb-phone-claim-"));
+  fixtureHome = mkdtempSync(join(tmpdir(), "vd-phone-claim-"));
   writeFileSync(join(fixtureHome, "devices"), 'process.stdout.write("List of devices attached\\n");');
   dumpFile = join(fixtureHome, "dump.json");
   finishFile = join(fixtureHome, "finish");
@@ -128,10 +128,10 @@ beforeAll(async () => {
   child = spawn(process.execPath, [join(ROOT, "server/index.ts")], {
     cwd: ROOT, env: {
       ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
-      PATH: process.env.PATH, HOME: fixtureHome, USERPROFILE: fixtureHome, OMB_DATA_DIR: data,
+      PATH: process.env.PATH, HOME: fixtureHome, USERPROFILE: fixtureHome, VIETDUO_DATA_DIR: data,
       APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
       TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
-      OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui, OMB_ADB_PATH: serverAdb,
+      VIETDUO_PORT: String(port), VIETDUO_WEBHOOK_PORT: String(port + 1), VIETDUO_STATIC_DIR: ui, VIETDUO_ADB_PATH: serverAdb,
     }, stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout!.on("data", () => {});
@@ -218,7 +218,7 @@ describe("Lazy phone claim on the real server", () => {
     rmSync(finishFile, { force: true });
     const holder = await makeBot("Android words holder");
     const holderSpec = await holdDirectTurn(holder.id, "help me review this android build log");
-    expect(holderSpec.env.OMB_PHONE_TOKEN).toBeTruthy();
+    expect(holderSpec.env.VIETDUO_PHONE_TOKEN).toBeTruthy();
     await busy(holder.id);
 
     const roomBot = await makeBot("Room phone words");
@@ -265,8 +265,8 @@ describe("Lazy phone claim on the real server", () => {
     const claim = (token: string) => fetch(base + "/api/internal/phone/claim", {
       method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: "{}",
     });
-    expect((await claim(holderSpec.env.OMB_PHONE_TOKEN)).status).toBe(200);
-    expect((await claim(otherSpec.env.OMB_PHONE_TOKEN)).status).toBe(409);
+    expect((await claim(holderSpec.env.VIETDUO_PHONE_TOKEN)).status).toBe(200);
+    expect((await claim(otherSpec.env.VIETDUO_PHONE_TOKEN)).status).toBe(409);
 
     await withPhoneProxy(otherSpec, async (call) => {
       const blocked = await call("status");

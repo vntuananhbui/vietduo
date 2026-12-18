@@ -9,7 +9,7 @@ import "../../src/styles.css";
 
 setLocale("en");
 const botId = new URLSearchParams(location.search).get("bot");
-if (botId) localStorage.setItem("openmausbot.pointBot.v1", botId);
+if (botId) localStorage.setItem("vietduo.pointBot.v1", botId);
 wearSkin(new URLSearchParams(location.search).get("skin") ?? "midnight");
 let listen: ((message: PointCardMessage) => void) | undefined;
 let id = 0;

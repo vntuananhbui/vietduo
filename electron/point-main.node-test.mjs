@@ -108,11 +108,11 @@ test("the input sits under a small element let go over, else under the trail, el
 });
 
 test("development switches never reach a packaged app, and a picture is only taken from its own folder", () => {
-  assert.deepEqual(pointerDevArgs({ OMB_POINT_SIMULATED: "1" }, true), []);
-  assert.deepEqual(pointerDevArgs({ OMB_POINT_SIMULATED: "1" }, false), ["--dev-simulated"]);
+  assert.deepEqual(pointerDevArgs({ VIETDUO_POINT_SIMULATED: "1" }, true), []);
+  assert.deepEqual(pointerDevArgs({ VIETDUO_POINT_SIMULATED: "1" }, false), ["--dev-simulated"]);
   assert.deepEqual(pointerDevArgs({}, false), []);
-  const dir = mkdtempSync(path.join(os.tmpdir(), "omb-point-test-"));
-  const other = mkdtempSync(path.join(os.tmpdir(), "omb-point-other-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "vd-point-test-"));
+  const other = mkdtempSync(path.join(os.tmpdir(), "vd-point-other-"));
   writeFileSync(path.join(dir, "screen-1-5.jpg"), "jpeg");
   writeFileSync(path.join(other, "screen-1-5.jpg"), "jpeg");
   writeFileSync(path.join(dir, "notes.txt"), "secret");
@@ -237,7 +237,7 @@ test("a helper that cannot be found or built is asked for again later", async ()
 });
 
 function harness({ flag = true, available = true, trusted = false, localVoice = null, speech = null } = {}) {
-  const h = { requests: [], windows: [], opened: 0, logs: [], links: [], external: [], screenPane: 0, menus: 0, trusted, available, flag, tmp: mkdtempSync(path.join(os.tmpdir(), "omb-point-harness-")) };
+  const h = { requests: [], windows: [], opened: 0, logs: [], links: [], external: [], screenPane: 0, menus: 0, trusted, available, flag, tmp: mkdtempSync(path.join(os.tmpdir(), "vd-point-harness-")) };
   const { spawn, spawned } = fakeSpawn();
   const clock = fakeTimers();
   h.spawned = spawned;
@@ -375,7 +375,7 @@ test("the switch is saved in this computer's config and starts or stops the help
     { type: "look", accent: "#1084fe", dark: false, bot: "" },
   ]);
   assert.equal(written[2].type, "pictures");
-  assert.ok(written[2].directory.startsWith(path.join(h.tmp, "omb-point-")));
+  assert.ok(written[2].directory.startsWith(path.join(h.tmp, "vd-point-")));
   assert.equal(h.windows.length, 1, "the input's page loads ahead of the first capture");
   h.available = false;
   h.point.refresh();
@@ -473,7 +473,7 @@ test("a capture lands in the input under it in the app's own session; more captu
   assert.equal(JSON.parse(h.helper().written.at(-1)).accent, "#ff0000");
   card.webContents.emit("ipc-message", {}, "point-card:open-in-app", { botId: "scout", threadId: "t-1" });
   card.webContents.emit("ipc-message", {}, "point-card:open-in-app", { botId: "../x", threadId: "t-1" });
-  assert.deepEqual(h.links, ["openmausbot://thread/t-1?bot=scout"]);
+  assert.deepEqual(h.links, ["vietduo://thread/t-1?bot=scout"]);
 
   card.webContents.emit("ipc-message", {}, "point-card:allow-screen");
   assert.deepEqual(JSON.parse(h.helper().written.at(-1)), { type: "ask-screen-access" });
@@ -633,12 +633,12 @@ test("an input whose page has not drawn stays hidden, and a page stuck that way 
 test("only picture folders whose app has gone are swept", () => {
   const removed = [];
   sweepPictureFolders("/tmp", {
-    list: () => ["omb-point-100-abc", "omb-point-200-def", "omb-point-300-ghi", "omb-point-xyz", "other"],
+    list: () => ["vd-point-100-abc", "vd-point-200-def", "vd-point-300-ghi", "vd-point-xyz", "other"],
     alive: pid => pid === 200,
     remove: target => removed.push(target),
     own: 300,
   });
-  assert.deepEqual(removed, [path.join("/tmp", "omb-point-100-abc")]);
+  assert.deepEqual(removed, [path.join("/tmp", "vd-point-100-abc")]);
 });
 
 test("an input page that fails to load is dropped, and the next capture makes a new one", async () => {
@@ -755,7 +755,7 @@ test("the reload buffer keeps only the newest 32 captures the popup has not rele
 
 /** A local voice for Show and tell's trails: a model in use, or `model` downloading as the first use's. */
 function trailVoice({ model = null } = {}) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "omb-point-voice-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "vd-point-voice-"));
   let files = 0;
   return {
     start() {}, finish() {}, stop() {}, warm() {}, hear: async () => null,
@@ -861,7 +861,7 @@ test("a triple tap records into a private folder; the finished recording lands i
   assert.equal(start.type, "record-start");
   assert.equal(start.stop, "t:native.point.stopRecording");
   assert.equal(path.dirname(start.directory), h.tmp);
-  assert.match(path.basename(start.directory), /^omb-point-9-rec-/);
+  assert.match(path.basename(start.directory), /^vd-point-9-rec-/);
   helper.say({ type: "recording", state: "started", at: 5 });
   helper.say({ type: "triple-tap" });
   assert.equal(helper.written.at(-1), '{"type":"record-stop"}\n');

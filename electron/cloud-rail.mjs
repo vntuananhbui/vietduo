@@ -33,7 +33,7 @@ const machineProgress = machine => {
 };
 
 /** One saved place as a circle: what it is, its colour (and who may change it from the rail) and how it is doing, from
- * the session's word for it. A Cloud MausBot runs that the Admin lists as offline is marked so before any click; one that
+ * the session's word for it. A Cloud VietDuo runs that the Admin lists as offline is marked so before any click; one that
  * is only asleep is listed as ready, and isn't. */
 function circle(entry, { activeId, mine, state, offers, waiting, reach }) {
   const connected = state?.status === "connected" ? state : null;
@@ -187,7 +187,7 @@ const CHOICES = Object.freeze(["cloud", "link", "address"]);
  * `acts(event, id)`: who may rename or remove the place with that circle: the rail's page, and this computer's own
  * page for a place its list shows (places-together.mjs `listsCircle`), whose header carries the circle's menu.
  * `places()` is railPlaces' list now; `open(id)` main's own switch; `add` the ＋ sheet's fixed actions; `account()` the
- * MausBot Cloud sign-in; `targets()` the pages told when something changed; `makeHome(id)` starts the move to a server
+ * VietDuo Cloud sign-in; `targets()` the pages told when something changed; `makeHome(id)` starts the move to a server
  * of the person's own (own-home-main.mjs `start`). `switchAccount(id)`: that account becomes the one in use (cloud-accounts.mjs).
  * `rename(id, name)`: a server saved by hand takes that name on this computer: true when saved, false for a name that is blank; a throw is a failed save.
  * `openProfile(id)`: the window shows that workspace of this computer's own (local-profiles.mjs `open`). `local`: those

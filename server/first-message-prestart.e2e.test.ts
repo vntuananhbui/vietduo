@@ -4,7 +4,7 @@ import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-vietduo.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -25,7 +25,7 @@ it("after a restart, typing in a blank chat starts its engine from the bot's kep
     .filter((launch: { argv: string[] }) => launch.argv.includes("--input-format")) as Array<{ pid: number; argv: string[] }>;
   const start = async () => {
     const log = openSync(logPath, "a", 0o600);
-    const env = { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), OMB_ENGINE_PRESTART: "unmetered", FAKE_CLAUDE_LAUNCHES: launchesFile,
+    const env = { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), VIETDUO_ENGINE_PRESTART: "unmetered", FAKE_CLAUDE_LAUNCHES: launchesFile,
       FAKE_CLAUDE_MCP_RECONNECT: join(dataDir, "relists.jsonl"), FAKE_CLAUDE_STARTUP_MS: "800" };
     server = spawn(process.execPath, verificationServerArgs(env), { cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log] });
     closeSync(log);

@@ -61,7 +61,7 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: "accepted" }] } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const unsafe = [
       '{"id":9007199254740993}',
       '{"id":-9007199254740993}',
@@ -102,13 +102,13 @@ describe("connector MCP bridge", () => {
       });
     });
     const lines = start({
-      OMB_HARNESS_URL: harness,
-      OMB_CONNECTOR_TOKEN: "bridge-secret",
+      VIETDUO_HARNESS_URL: harness,
+      VIETDUO_CONNECTOR_TOKEN: "bridge-secret",
       // A simultaneously mounted agents proxy may define this different
       // value in Codex's flattened child environment.
-      OMB_COMMS_TOKEN: "agents-secret",
-      OMB_BOT_ID: "bot-1",
-      OMB_THREAD_ID: "thread-1",
+      VIETDUO_COMMS_TOKEN: "agents-secret",
+      VIETDUO_BOT_ID: "bot-1",
+      VIETDUO_THREAD_ID: "thread-1",
     });
     child!.stdin.write(`${JSON.stringify({
       jsonrpc: "2.0",
@@ -136,10 +136,10 @@ describe("connector MCP bridge", () => {
       });
     });
     const lines = start({
-      OMB_HARNESS_URL: harness,
-      OMB_CONNECTOR_TOKEN: "bridge-secret",
-      OMB_BOT_ID: "bot-1",
-      OMB_THREAD_ID: "thread-1",
+      VIETDUO_HARNESS_URL: harness,
+      VIETDUO_CONNECTOR_TOKEN: "bridge-secret",
+      VIETDUO_BOT_ID: "bot-1",
+      VIETDUO_THREAD_ID: "thread-1",
     });
     child!.stdin.write(`${JSON.stringify({
       jsonrpc: "2.0",
@@ -183,7 +183,7 @@ describe("connector MCP bridge", () => {
         response.end("{}");
       });
     });
-    const lines = start({ OMB_HARNESS_URL: harness, OMB_CONNECTOR_TOKEN: "bridge-secret", OMB_BOT_ID: "bot-1", OMB_THREAD_ID: "thread-1" });
+    const lines = start({ VIETDUO_HARNESS_URL: harness, VIETDUO_CONNECTOR_TOKEN: "bridge-secret", VIETDUO_BOT_ID: "bot-1", VIETDUO_THREAD_ID: "thread-1" });
     const manage = async (id: number, args: Record<string, unknown>) => {
       child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "COMPOSIO_MANAGE_CONNECTIONS", arguments: args } })}\n`);
       return nextJson(lines);
@@ -221,10 +221,10 @@ describe("connector MCP bridge", () => {
         }));
       });
     });
-    const lines = start({ OMB_HARNESS_URL: harness, OMB_CONNECTOR_TOKEN: "bridge-secret", OMB_BOT_ID: "bot-1", OMB_THREAD_ID: "thread-1" });
+    const lines = start({ VIETDUO_HARNESS_URL: harness, VIETDUO_CONNECTOR_TOKEN: "bridge-secret", VIETDUO_BOT_ID: "bot-1", VIETDUO_THREAD_ID: "thread-1" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "COMPOSIO_MANAGE_CONNECTIONS", arguments: { toolkits: ["xero"] } } })}\n`);
     expect((await nextJson(lines)).result.content[0].text).toBe(
-      "OpenMausBot showed the user a secure connection card for xero. xero connects with the person's own Composio auth config "
+      "VietDuo showed the user a secure connection card for xero. xero connects with the person's own Composio auth config "
       + "ac_xero1234, the most recently created of their 2 enabled ones. End this turn now. The app will continue the task "
       + "automatically after the connection finishes.",
     );
@@ -240,10 +240,10 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ messageIds: ["m1"], connectedNote: note, nothingToSignIn: true }));
       });
     });
-    const lines = start({ OMB_HARNESS_URL: harness, OMB_CONNECTOR_TOKEN: "bridge-secret", OMB_BOT_ID: "bot-1", OMB_THREAD_ID: "thread-1" });
+    const lines = start({ VIETDUO_HARNESS_URL: harness, VIETDUO_CONNECTOR_TOKEN: "bridge-secret", VIETDUO_BOT_ID: "bot-1", VIETDUO_THREAD_ID: "thread-1" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "COMPOSIO_MANAGE_CONNECTIONS", arguments: { toolkits: ["gmail"] } } })}\n`);
     expect((await nextJson(lines)).result.content[0].text).toBe(
-      `OpenMausBot showed the user a card that gmail is already connected; no sign-in started. ${note} Do not end this turn: carry on now.`,
+      `VietDuo showed the user a card that gmail is already connected; no sign-in started. ${note} Do not end this turn: carry on now.`,
     );
   });
 
@@ -257,7 +257,7 @@ describe("connector MCP bridge", () => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify({ jsonrpc: "2.0", id: 5, result: { tools: [manage, { name: "COMPOSIO_SEARCH_TOOLS" }] } }));
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 5, method: "tools/list", params: {} })}\n`);
     const [listed, search] = (await nextJson(lines)).result.tools;
     expect(listed.inputSchema.required).toBeUndefined();
@@ -280,7 +280,7 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ text: "- googlesheets: Google Sheets (not connected)." }));
       });
     });
-    const lines = start({ OMB_HARNESS_URL: harness, OMB_CONNECTOR_TOKEN: "token", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1" });
+    const lines = start({ VIETDUO_HARNESS_URL: harness, VIETDUO_CONNECTOR_TOKEN: "token", VIETDUO_BOT_ID: "b1", VIETDUO_THREAD_ID: "t1" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "COMPOSIO_MANAGE_CONNECTIONS", arguments: { find: "something for spreadsheets" } } })}\n`);
     expect((await nextJson(lines)).result.content[0].text).toContain("googlesheets");
     expect(paths).toEqual(["/api/internal/connectors/find"]);
@@ -297,7 +297,7 @@ describe("connector MCP bridge", () => {
         response.end("{}");
       });
     });
-    const lines = start({ OMB_HARNESS_URL: harness, OMB_CONNECTOR_TOKEN: "token", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1" });
+    const lines = start({ VIETDUO_HARNESS_URL: harness, VIETDUO_CONNECTOR_TOKEN: "token", VIETDUO_BOT_ID: "b1", VIETDUO_THREAD_ID: "t1" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "COMPOSIO_MANAGE_CONNECTIONS", arguments: { toolkits: ["gmail"], find: "mail" } } })}\n`);
     expect((await nextJson(lines)).result.content[0].text).toContain("secure connection card for gmail");
     expect(paths).toEqual(["/api/internal/connectors/request"]);
@@ -318,7 +318,7 @@ describe("connector MCP bridge", () => {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "openmausbot-connectors", version: "1" },
+        serverInfo: { name: "vietduo-connectors", version: "1" },
       },
     });
     expect(reply.result).not.toHaveProperty("isError");
@@ -332,7 +332,7 @@ describe("connector MCP bridge", () => {
       request.on("data", (chunk) => { body += chunk; });
       request.on("end", () => { asked.push(String(JSON.parse(body).method)); });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     // The probe the Antigravity CLI 1.5.16 sends first, verbatim.
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "server/discover", params: { _meta: {
       "io.modelcontextprotocol/clientCapabilities": { elicitation: { form: {}, url: {} }, roots: { listChanged: true } },
@@ -352,7 +352,7 @@ describe("connector MCP bridge", () => {
       // Deliberately never respond. The proxy must abort this request and
       // return its local capability result instead of hanging OpenCode.
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     child!.stdin.write(`${JSON.stringify({
       jsonrpc: "2.0",
       id: 11,
@@ -394,13 +394,13 @@ describe("connector MCP bridge", () => {
       });
     });
     const lines = start({
-      OMB_CONNECTOR_UPSTREAM_URL: upstream,
-      OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer upstream-secret" }),
+      VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+      VIETDUO_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer upstream-secret" }),
     });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "initialize", params: { protocolVersion: "2024-11-05" } })}\n`);
     const reply = await nextJson(lines);
     expect(reply.result.protocolVersion).toBe("2024-11-05");
-    expect(reply.result.serverInfo).toEqual({ name: "openmausbot-connectors", version: "1" });
+    expect(reply.result.serverInfo).toEqual({ name: "vietduo-connectors", version: "1" });
     expect(upstreamAuthorization).toBe("Bearer upstream-secret");
     expect(upstreamBody).toMatchObject({ method: "initialize" });
     expect(JSON.stringify(reply)).not.toContain("upstream-secret");
@@ -434,7 +434,7 @@ describe("connector MCP bridge", () => {
         }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const call = (id: number) => `${JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "COMPOSIO_GET_TOOL_SCHEMAS", arguments: { tool_slugs: ["GMAIL_FETCH_EMAILS"] } } })}\n`;
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05" } })}\n`);
     await nextJson(lines);
@@ -472,8 +472,8 @@ describe("connector MCP bridge", () => {
       }));
     });
     const lines = start({
-      OMB_CONNECTOR_UPSTREAM_URL: upstream,
-      OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer upstream-secret" }),
+      VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+      VIETDUO_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer upstream-secret" }),
     });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/list", params: {} })}\n`);
     const reply = await nextJson(lines);
@@ -493,12 +493,12 @@ describe("connector MCP bridge", () => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify({ jsonrpc: "2.0", id: 4, result: { tools } }));
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, [TOOL_SCHEMA_PROFILE_ENV]: "moonshot" });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, [TOOL_SCHEMA_PROFILE_ENV]: "moonshot" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/list", params: {} })}\n`);
     const [search, page] = (await nextJson(lines)).result.tools;
     expect(search).toEqual(tools[0]);
     expect(schemaBytes(page.inputSchema)).toBeLessThanOrEqual(12_000);
-    expect(page.description).toContain("OpenMausBot shortened this tool's parameters to fit Kimi's size limit");
+    expect(page.description).toContain("VietDuo shortened this tool's parameters to fit Kimi's size limit");
   });
 
   it("lists no more connected-app tools than its share of the model's tool limit", async () => {
@@ -507,7 +507,7 @@ describe("connector MCP bridge", () => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify({ jsonrpc: "2.0", id: 4, result: { tools } }));
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, [TOOL_LIMIT_ENV]: "2" });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, [TOOL_LIMIT_ENV]: "2" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/list", params: {} })}\n`);
     expect((await nextJson(lines)).result.tools).toEqual(tools.slice(0, 2));
   });
@@ -532,7 +532,7 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id, result: answers.shift() }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const call = (id: number) => child!.stdin.write(`${JSON.stringify({
       jsonrpc: "2.0",
       id,
@@ -563,7 +563,7 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id: 41, result: { tools: [{ name: "COMPOSIO_MANAGE_CONNECTIONS" }] } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_ALLOWED_TOOLS: "{}" });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_ALLOWED_TOOLS: "{}" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 41, method: "tools/list", params: {} })}\n`);
     const reply = await nextJson(lines);
     expect(listings).toBe(2);
@@ -573,7 +573,7 @@ describe("connector MCP bridge", () => {
   it("lists its own tools within 3 s while connected apps stall, inside the strictest client's start-up wait", async () => {
     // Antigravity's CLI 1.5.16 drops a stdio server for the whole session when its tool list is not back ~5 s after start.
     const upstream = await listen((request) => { request.resume(); });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const started = Date.now();
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 42, method: "tools/list", params: {} })}\n`);
     const reply = await nextJson(lines);
@@ -623,12 +623,12 @@ describe("connector MCP bridge", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { tools: [{ name: "GMAIL_FETCH_EMAILS" }] } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const ask = async (id: number, method: string, params = {}) => {
       child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
       return nextJson(lines);
     };
-    expect((await ask(1, "initialize")).result.serverInfo.name).toBe("openmausbot-connectors");
+    expect((await ask(1, "initialize")).result.serverInfo.name).toBe("vietduo-connectors");
     expect((await ask(2, "tools/list")).result.tools.map((tool: { name: string }) => tool.name)).toEqual(SERVICE_TOOLS);
     expect(listings).toBe(2);
     const failedCall = await ask(3, "tools/call", { name: "GMAIL_FETCH_EMAILS", arguments: {} });
@@ -644,7 +644,7 @@ describe("connector MCP bridge", () => {
       listings += 1;
       request.resume();
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 5, method: "tools/list" })}\n`);
     const reply = await nextJson(lines);
     expect(reply.id).toBe(5);
@@ -671,8 +671,8 @@ describe("connector MCP bridge", () => {
       });
     });
     const lines = start({
-      OMB_CONNECTOR_UPSTREAM_URL: upstream,
-      OMB_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails", "googlecalendar.list_events"]),
+      VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+      VIETDUO_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails", "googlecalendar.list_events"]),
     });
     const ask = async (id: number, method: string, params = {}) => {
       child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
@@ -697,7 +697,7 @@ describe("connector MCP bridge", () => {
       response.writeHead(status, { "content-type": "application/json" });
       response.end(JSON.stringify(body));
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 8, method: "tools/list" })}\n`);
     expect(await nextJson(lines)).toEqual({ jsonrpc: "2.0", id: 8, result: { tools: [] } });
     expect(listings).toBe(1);
@@ -709,13 +709,13 @@ describe("connector MCP bridge", () => {
       response.writeHead(500);
       response.end();
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_ALLOWED_TOOLS: "{}" });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_ALLOWED_TOOLS: "{}" });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 7, method: "tools/list" })}\n`);
     expect((await nextJson(lines)).result.tools.map((tool: { name: string }) => tool.name)).toEqual(["COMPOSIO_MANAGE_CONNECTIONS"]);
   });
 
   it("keeps locally defined app tools available during a discovery outage", async () => {
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: "", OMB_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails"]) });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: "", VIETDUO_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails"]) });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 6, method: "tools/list" })}\n`);
     const reply = await nextJson(lines);
     expect(reply.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["gmail_search_emails"]);
@@ -743,8 +743,8 @@ describe("connector MCP bridge", () => {
       }));
     });
     const lines = start({
-      OMB_CONNECTOR_UPSTREAM_URL: upstream,
-      OMB_CONNECTOR_ALLOWED_TOOLS: JSON.stringify({ gmail: { tools: ["GMAIL_SEND_EMAIL"] } }),
+      VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+      VIETDUO_CONNECTOR_ALLOWED_TOOLS: JSON.stringify({ gmail: { tools: ["GMAIL_SEND_EMAIL"] } }),
     });
     child!.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 21, method: "tools/list", params: {} }) + "\n");
     const reply = await nextJson(lines);
@@ -776,8 +776,8 @@ describe("connector MCP bridge", () => {
       response.end("data: " + JSON.stringify(frame) + "\n\n");
     });
     const lines = start({
-      OMB_CONNECTOR_UPSTREAM_URL: upstream,
-      OMB_CONNECTOR_ALLOWED_TOOLS: JSON.stringify({ notion: { tools: ["NOTION_CREATE_PAGE"] } }),
+      VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+      VIETDUO_CONNECTOR_ALLOWED_TOOLS: JSON.stringify({ notion: { tools: ["NOTION_CREATE_PAGE"] } }),
     });
     child!.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 22, method: "tools/list", params: {} }) + "\n");
     const reply = await nextJson(lines);
@@ -800,8 +800,8 @@ describe("connector MCP bridge", () => {
         }));
       });
       const lines = start({
-        OMB_CONNECTOR_UPSTREAM_URL: upstream,
-        ...(allowlist === undefined ? {} : { OMB_CONNECTOR_ALLOWED_TOOLS: allowlist }),
+        VIETDUO_CONNECTOR_UPSTREAM_URL: upstream,
+        ...(allowlist === undefined ? {} : { VIETDUO_CONNECTOR_ALLOWED_TOOLS: allowlist }),
       });
       child!.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 23, method: "tools/list", params: {} }) + "\n");
       const reply = await nextJson(lines);
@@ -834,7 +834,7 @@ describe("connected-app tools by name", () => {
   it("lists the app tools after the upstream's, under the spelling the engine asked for", async () => {
     for (const [style, names] of [["dotted", ["gmail.search_emails", "gmail.read_email_thread"]], ["", ["gmail_search_emails", "gmail_read_email_thread"]]] as const) {
       const upstream = await upstreamFor([]);
-      const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails", "gmail.read_email_thread", "not.a_tool"]), ...(style ? { OMB_CONNECTOR_APP_TOOL_NAMES: style } : {}) });
+      const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails", "gmail.read_email_thread", "not.a_tool"]), ...(style ? { VIETDUO_CONNECTOR_APP_TOOL_NAMES: style } : {}) });
       child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}\n`);
       const listed = await nextJson(lines);
       expect(listed.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["COMPOSIO_MULTI_EXECUTE_TOOL", ...names]);
@@ -848,7 +848,7 @@ describe("connected-app tools by name", () => {
   it("runs a call by either name as its Composio tool through the multi-execute tool, and answers with that tool's data", async () => {
     const calls: any[] = [];
     const upstream = await upstreamFor(calls);
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails"]) });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.search_emails"]) });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "gmail_search_emails", arguments: { query: "from:ada" } } })}\n`);
     const reply = await nextJson(lines);
     expect(calls.at(-1).params).toEqual({ name: "COMPOSIO_MULTI_EXECUTE_TOOL", arguments: { tools: [{ tool_slug: "GMAIL_FETCH_EMAILS", arguments: { user_id: "me", query: "from:ada", max_results: 10, include_payload: false, verbose: false } }] } });
@@ -857,7 +857,7 @@ describe("connected-app tools by name", () => {
   it("refuses a Gmail send from anything but one bare address without sending it", async () => {
     const calls: any[] = [];
     const upstream = await upstreamFor(calls);
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.send_email"]) });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_APP_TOOLS: JSON.stringify(["gmail.send_email"]) });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "gmail_send_email", arguments: { to: "ada@example.test", subject: "Hi", body: "Hello", from: "Team <team@example.test>\r\nBcc: eve@example.test" } } })}\n`);
     const reply = await nextJson(lines);
     expect(reply).toMatchObject({ jsonrpc: "2.0", id: 5, result: { isError: true } });
@@ -887,7 +887,7 @@ describe("connected-app tools by name", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: JSON.stringify(refusal, null, 2) }], isError: true } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream, OMB_CONNECTOR_SERVICE_SLUGS: JSON.stringify(["gemini", "gmail"]) });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream, VIETDUO_CONNECTOR_SERVICE_SLUGS: JSON.stringify(["gemini", "gmail"]) });
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })}\n`);
     await nextJson(lines);
 
@@ -895,7 +895,7 @@ describe("connected-app tools by name", () => {
     const searched = await nextJson(lines);
     expect(calls.at(-1).params.arguments).toEqual({ queries: [{ use_case: "generate an image" }] });
     expect(searched.result.content[0].text).toContain("GEMINI_GENERATE_IMAGE");
-    expect(searched.result.content[1].text).toBe('OpenMausBot note: COMPOSIO_SEARCH_TOOLS\'s arguments were read with job as queries, queries as [{"use_case": …}]. Send them in that shape next time.');
+    expect(searched.result.content[1].text).toBe('VietDuo note: COMPOSIO_SEARCH_TOOLS\'s arguments were read with job as queries, queries as [{"use_case": …}]. Send them in that shape next time.');
 
     child!.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "COMPOSIO_REMOTE_WORKBENCH", arguments: { script: "print(1)", note: "x" } } })}\n`);
     const refused = await nextJson(lines);
@@ -929,7 +929,7 @@ describe("connected-app tools by name", () => {
         } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const listReply = nextJson(lines);
     child!.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) + "\n");
     await listReply;
@@ -964,7 +964,7 @@ describe("connected-app tools by name", () => {
         response.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result: { content: [{ type: "text", text: "fixture reply" }] } }));
       });
     });
-    const lines = start({ OMB_CONNECTOR_UPSTREAM_URL: upstream });
+    const lines = start({ VIETDUO_CONNECTOR_UPSTREAM_URL: upstream });
     const listReply = nextJson(lines);
     child!.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) + "\n");
     await listReply;

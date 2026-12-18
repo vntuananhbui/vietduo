@@ -12,7 +12,7 @@ import { readStdioLines } from "../../stdio-lines.ts";
 import { removeTempDir, waitForExit } from "../../testing/cleanup.ts";
 import { makeTestTls, TEST_TLS_HOST } from "../../testing/test-tls.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "omb-grok-build-proxy-"));
+const scratch = mkdtempSync(join(tmpdir(), "vd-grok-build-proxy-"));
 const tls = makeTestTls(scratch);
 
 afterAll(() => removeTempDir(scratch));
@@ -120,7 +120,7 @@ describe("Grok Build behind the bot-box egress proxy", () => {
       });
 
       await request("initialize", { protocolVersion: 1, clientCapabilities: {} });
-      await request("authenticate", { methodId: "openmausbot-key", _meta: { apiKey: "fake-fixture-key" } });
+      await request("authenticate", { methodId: "vietduo-key", _meta: { apiKey: "fake-fixture-key" } });
       const session = await request("session/new", { cwd: scratch, mcpServers: [] });
       expect(session.sessionId).toEqual(expect.any(String));
       child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: ++id, method: "session/prompt",

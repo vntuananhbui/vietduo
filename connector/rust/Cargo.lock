@@ -528,7 +528,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omb-connector"
+name = "vd-connector"
 version = "0.1.0"
 dependencies = [
  "bytes",

@@ -1,6 +1,6 @@
-// The packaged smoke test's check of the first page a window loads (OMB_SMOKE_TEST=1): the preload bridge, the local
-// server's health and owner calls, and with OMB_SMOKE_CUA / OMB_SMOKE_BUNDLED_CUA the computer-use helper. It prints one
-// `[smoke] renderer-ready` or `[smoke] renderer-failed` line and closes the window unless OMB_SMOKE_KEEP_OPEN=1.
+// The packaged smoke test's check of the first page a window loads (VIETDUO_SMOKE_TEST=1): the preload bridge, the local
+// server's health and owner calls, and with VIETDUO_SMOKE_CUA / VIETDUO_SMOKE_BUNDLED_CUA the computer-use helper. It prints one
+// `[smoke] renderer-ready` or `[smoke] renderer-failed` line and closes the window unless VIETDUO_SMOKE_KEEP_OPEN=1.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -14,14 +14,14 @@ const { STAGE_PREFIX: APPIMAGE_CUA_STAGE_PREFIX } = require("./cua-linux-bundle.
  * `displayMediaRequests()` read main's state when the page has loaded.
  */
 export function watchRendererSmoke(win, page, { app, serverPort, cuaReady, displayMediaRequests }) {
-  if (process.env.OMB_SMOKE_TEST !== "1") return;
+  if (process.env.VIETDUO_SMOKE_TEST !== "1") return;
   page.once("did-finish-load", async () => {
     try {
       const result = await page.executeJavaScript(`
         (async () => {
           if (!window.ogb?.getCapabilities) throw new Error("desktop preload bridge is unavailable");
           let crashPromise = null;
-          if (${JSON.stringify(process.env.OMB_SMOKE_CUA === "1")}) {
+          if (${JSON.stringify(process.env.VIETDUO_SMOKE_CUA === "1")}) {
             crashPromise = new Promise((resolve, reject) => {
               const timeout = setTimeout(() => {
                 unsubscribe?.();
@@ -77,7 +77,7 @@ export function watchRendererSmoke(win, page, { app, serverPort, cuaReady, displ
           `unexpected packaged renderer URL: ${result.location} (expected ${expectedLocation})`,
         );
       }
-      if (process.env.OMB_SMOKE_BUNDLED_CUA === "1") {
+      if (process.env.VIETDUO_SMOKE_BUNDLED_CUA === "1") {
         const connection = await cuaReady();
         const expectedDriver = path.join(
           process.resourcesPath,
@@ -111,13 +111,13 @@ export function watchRendererSmoke(win, page, { app, serverPort, cuaReady, displ
       }
       result.hardwareAccelerationEnabled = app.isHardwareAccelerationEnabled();
       result.displayMediaRequests = displayMediaRequests();
-      // Whether the page is in a view of its own (the internal --omb-place-page-view switch), as the smoke asked or not.
+      // Whether the page is in a view of its own (the internal --vd-place-page-view switch), as the smoke asked or not.
       result.pageInView = pageInView(win);
       console.log(`[smoke] renderer-ready ${JSON.stringify(result)}`);
     } catch (error) {
       console.error(`[smoke] renderer-failed ${error?.stack ?? error}`);
     } finally {
-      if (process.env.OMB_SMOKE_KEEP_OPEN !== "1") win.close();
+      if (process.env.VIETDUO_SMOKE_KEEP_OPEN !== "1") win.close();
     }
   });
 }

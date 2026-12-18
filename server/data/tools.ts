@@ -82,7 +82,7 @@ export const DATA_TOOLS = [
   ),
   tool(
     "data_sql",
-    "Run one DuckDB statement. SELECT-like statements are kept as a result table (omb_results.q_<n>) you can show or export, and return columns, the exact row count and the first rows. CREATE [OR REPLACE] TABLE|VIEW … AS … is allowed; other writes are refused (load data with data_load instead).",
+    "Run one DuckDB statement. SELECT-like statements are kept as a result table (vd_results.q_<n>) you can show or export, and return columns, the exact row count and the first rows. CREATE [OR REPLACE] TABLE|VIEW … AS … is allowed; other writes are refused (load data with data_load instead).",
     {
       sql: { type: "string", minLength: 1, maxLength: 100000 },
       limit: { type: "integer", minimum: 1, maximum: DATA_LIMITS.sqlRowsMax, description: `Rows to return. Default ${DATA_LIMITS.sqlRowsDefault}.` },
@@ -509,7 +509,7 @@ export async function loadData(ctx: DataContext, input: LoadInput): Promise<Load
     }
     const attach = plan.attach!;
     // Attached read-only and always detached: the connection string never persists.
-    const alias = `omb_src_${randomUUID().replaceAll("-", "")}`;
+    const alias = `vd_src_${randomUUID().replaceAll("-", "")}`;
     await ctx.database.run(`ATTACH ${quoteLiteral(attach.connection)} AS ${quoteIdent(alias)} (TYPE ${attach.type}, READ_ONLY)`, runOptions(ctx, { extensions: [attach.type] }));
     try {
       let chosen: Array<{ schema: string; table: string }>;
@@ -724,10 +724,10 @@ export async function showCard(context: DataContext, input: ShowInput, onCardRea
       const truncated = materialised.rowCount > limit;
       if (truncated) {
         // DuckDB's rowid preserves the selected prefix; aliases keep a source column named rowid from shadowing it.
-        const aliases = materialised.columns.map((_, index) => `omb_col_${index}`);
+        const aliases = materialised.columns.map((_, index) => `vd_col_${index}`);
         const columns = materialised.columns.map((column, index) => `${aliases[index]} AS ${quoteIdent(column.name)}`);
         materialised = await ctx.database.materialise(
-          `SELECT ${columns.join(", ")} FROM ${materialised.table} AS omb_limited(${aliases.join(", ")}) ORDER BY omb_limited.rowid LIMIT ${limit}`,
+          `SELECT ${columns.join(", ")} FROM ${materialised.table} AS vd_limited(${aliases.join(", ")}) ORDER BY vd_limited.rowid LIMIT ${limit}`,
           resultName, runOptions(ctx),
         );
         warnings.push(`The card keeps the first ${limit.toLocaleString("en-US")} rows.`);

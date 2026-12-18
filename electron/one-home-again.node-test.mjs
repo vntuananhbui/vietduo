@@ -6,7 +6,7 @@ import test from "node:test";
 
 import { CLOUD_BUSY_MS, createHomeAgain, EXPORT_MAX_MS, KEPT_COPY_MS, newer, POLL_MS, rangeOf, RESUME_WAIT_MS, STAGED_MS, UNANSWERED_MS, UPLOAD_BUSY_MAX_MS, UPLOAD_BUSY_MS } from "./one-home-again.mjs";
 
-const CLOUD = "https://omb-t-1.fly.dev";
+const CLOUD = "https://vd-t-1.fly.dev";
 const reply = (status, body = {}) => ({ ok: status < 400, status, body });
 const BUSY = "Wait for bot turns, approvals, sign-ins, and computer actions to finish before backing up or restoring.";
 
@@ -16,7 +16,7 @@ const BUSY = "Wait for bot turns, approvals, sign-ins, and computer actions to f
  * null, as a Cloud from before export jobs; `manifest` is what its manifest answers; `version` is this computer's server's. */
 function world(restores, { jobs = [], starts = [], manifest = reply(200, { appVersion: "0.1.201", automations: [{ key: "routine:r1", on: true }, { key: "webhook:w1", on: false }] }),
   download = () => new Response("the backup"), stalledMs, version = "0.1.201", uploads = [], previews = [] } = {}) {
-  const tempRoot = mkdtempSync(join(tmpdir(), "omb-home-again-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "vd-home-again-"));
   const w = { asked: 0, exports: 0, polls: 0, posts: [], waited: [], calls: [], fetches: [], downloads: 0, uploads: 0, previews: 0, restored: [], cancelled: [], tempRoot, clock: 0 };
   let polls = [], job = null;
   const pending = [...starts];
@@ -39,7 +39,7 @@ function world(restores, { jobs = [], starts = [], manifest = reply(200, { appVe
               return reply(202, { state: "running" });
             }
             w.polls++;
-            const next = polls.shift() ?? reply(200, { state: "ready", id: `export-${w.exports}`, filename: "OpenMausBot.ombbackup", expiresInMs: 3_600_000 });
+            const next = polls.shift() ?? reply(200, { state: "ready", id: `export-${w.exports}`, filename: "VietDuo.ombbackup", expiresInMs: 3_600_000 });
             if (next instanceof Error) throw next;
             return next;
           }
@@ -55,7 +55,7 @@ function world(restores, { jobs = [], starts = [], manifest = reply(200, { appVe
     local: {
       async upload() { w.uploads++; return uploads.shift() ?? reply(200, { id: `upload-${w.uploads}` }); },
       async json(method, route, body) {
-        if (route === "/.well-known/openmausbot/environment") return reply(200, { environmentId: "env-1", version });
+        if (route === "/.well-known/vietduo/environment") return reply(200, { environmentId: "env-1", version });
         if (route === "/api/workspace-backup/preview") { w.previews++; return previews.shift() ?? reply(200, { id: `staged-${w.previews}` }); }
         if (method === "DELETE" && route.startsWith("/api/workspace-backup/uploads/")) { w.cancelled.push(route); return reply(200, {}); }
         if (route === "/api/workspace-backup/restore") { w.restored.push(body.id); return restores.shift() ?? reply(200, { restoreId: body.id }); }
@@ -151,7 +151,7 @@ test("a start whose answer is lost is asked again with the same job, which finds
 test("a My Cloud on a newer version than this computer's server is not asked for a backup this computer could not restore", async (t) => {
   const w = world([], { version: "0.1.201", manifest: reply(200, { appVersion: "0.1.202", automations: [] }) });
   t.after(() => rmSync(w.tempRoot, { recursive: true, force: true }));
-  await assert.rejects(w.again.bring(), /newer OpenMausBot \(0\.1\.202\)/u);
+  await assert.rejects(w.again.bring(), /newer VietDuo \(0\.1\.202\)/u);
   assert.deepEqual([w.exports, w.downloads], [0, 0]);
   assert.deepEqual([newer("0.2.0", "0.1.999"), newer("0.1.201", "0.1.201"), newer("0.1.200", "0.1.201"), newer("dev", "0.1.201"), newer("0.1.202", undefined)], [true, false, false, false, false]);
 });
@@ -323,7 +323,7 @@ test("a copy of My Cloud is kept as a backup file with its password beside it, n
   t.after(() => rmSync(w.tempRoot, { recursive: true, force: true }));
   const kept = await w.again.keep(CLOUD);
   assert.ok("kept" in kept, JSON.stringify(kept));
-  assert.ok(kept.kept.startsWith(join(w.tempRoot, "My Cloud omb-t-1.fly.dev ")) && kept.kept.endsWith(".ombbackup"), kept.kept);
+  assert.ok(kept.kept.startsWith(join(w.tempRoot, "My Cloud vd-t-1.fly.dev ")) && kept.kept.endsWith(".ombbackup"), kept.kept);
   assert.equal(readFileSync(kept.kept, "utf8"), "the backup");
   const names = readdirSync(w.tempRoot).sort();
   assert.equal(names.length, 2, `the backup and its password, nothing half-written: ${names}`);
@@ -338,13 +338,13 @@ test("a copy of the same Cloud kept within the day is the copy: keep off and on 
   const w = world([]);
   t.after(() => rmSync(w.tempRoot, { recursive: true, force: true }));
   w.clock = Date.now();
-  writeFileSync(join(w.tempRoot, "My Cloud omb-t-1.fly.dev 2026-01-01-00-00-00 abcdef.ombbackup.part"), "cut short");
+  writeFileSync(join(w.tempRoot, "My Cloud vd-t-1.fly.dev 2026-01-01-00-00-00 abcdef.ombbackup.part"), "cut short");
   const first = await w.again.keep(CLOUD);
   assert.deepEqual(readdirSync(w.tempRoot).filter((name) => name.endsWith(".part")), [], "the part of a download cut short is gone");
   assert.deepEqual(await w.again.keep(CLOUD), first);
   assert.equal(w.downloads, 1, "one download");
   assert.equal(w.asked, 1, "My Cloud asked once");
-  assert.ok("kept" in await w.again.keep("https://omb-t-2.fly.dev"), "another Cloud has a copy of its own");
+  assert.ok("kept" in await w.again.keep("https://vd-t-2.fly.dev"), "another Cloud has a copy of its own");
   assert.equal(w.downloads, 2);
   w.clock += KEPT_COPY_MS;
   assert.notDeepEqual(await w.again.keep(CLOUD), first, "a day on, a new copy");

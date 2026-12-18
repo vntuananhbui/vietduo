@@ -51,7 +51,7 @@ export interface TeamBoardDeps {
   candidates?(groupId: string): Array<{ email: string; key: string; name: string }>;
   notifyWork?(threadId: string, key: string, title: string): void;
   teammate?(raw: string, groupId: string): { key: string; name: string } | { error: string };
-  /** Multiplies the dispatcher's waits and a later's minute; only tests set it (OMB_BOARD_TIME_SCALE, up to 1,000). */
+  /** Multiplies the dispatcher's waits and a later's minute; only tests set it (VIETDUO_BOARD_TIME_SCALE, up to 1,000). */
   timeScale?: number;
 }
 

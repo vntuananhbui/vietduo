@@ -45,8 +45,8 @@ async function until(done: () => Promise<boolean>, what: string) {
 
 beforeAll(async () => {
   chmodSync(fake, 0o755);
-  home = mkdtempSync(join(tmpdir(), "omb-codex-room-history-"));
-  const dataDir = join(home, ".openmausbot");
+  home = mkdtempSync(join(tmpdir(), "vd-codex-room-history-"));
+  const dataDir = join(home, ".vietduo");
   mkdirSync(dataDir);
   callLog = join(home, "codex-calls.jsonl");
   compactOnFile = join(home, "compact-on-next-turn");
@@ -55,7 +55,7 @@ beforeAll(async () => {
   } }));
   child = spawn(process.execPath, [join(root, "server", "index.ts")], {
     cwd: root,
-    env: { ...process.env, HOME: home, USERPROFILE: home, OMB_DATA_DIR: dataDir, CODEX_HOME: join(home, ".codex"), OMB_PORT: String(port), OMB_ROOM_SESSIONS: "" },
+    env: { ...process.env, HOME: home, USERPROFILE: home, VIETDUO_DATA_DIR: dataDir, CODEX_HOME: join(home, ".codex"), VIETDUO_PORT: String(port), VIETDUO_ROOM_SESSIONS: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   child.stderr!.on("data", (data) => { stderr += data; });

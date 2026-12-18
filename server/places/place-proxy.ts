@@ -34,16 +34,16 @@ import { botOfPath, OWN_ID, placedRequest, placeRoute, type PlaceAnswer } from "
 
 export { placedPath, placedRequest } from "./place-routes.ts";
 
-const OWNER_HEADER = "x-openmausbot-desktop-owner";
-const CLOUD_POWER_HEADER = "x-omb-cloud-power";
-const BACKGROUND_HEADER = "x-omb-background";
-const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;
+const OWNER_HEADER = "x-vietduo-desktop-owner";
+const CLOUD_POWER_HEADER = "x-vd-cloud-power";
+const BACKGROUND_HEADER = "x-vd-background";
+const SESSION_TOKEN = /^vd_sess_[\w-]{8,256}$/;
 /** How long one forwarded request may take: a send on a Cloud that has to start first takes about 20 s. */
 const REQUEST_MS = 90_000;
 /** How long a file's bytes may stall once they started coming: a big download runs as long as it keeps moving. */
 const IDLE_MS = 60_000;
 /** Headers of My Cloud's file answers that the page reads: a folder's list, a link a player can play, a kept original. */
-const PAGE_FILE_HEADERS = ["x-openmausbot-folder", "x-openmausbot-media", "x-openmausbot-kept-original"];
+const PAGE_FILE_HEADERS = ["x-vietduo-folder", "x-vietduo-media", "x-vietduo-kept-original"];
 const BODY_MAX = 4_000_000;
 const REFUSED_BODY = Symbol("refused");
 /** The most file names kept to send back a message that names one. */
@@ -89,7 +89,7 @@ function sameToken(given: unknown, expected: string): boolean {
 /** A message main sends this server over its private port: a place's address and the owner session for it, or none.
  * The place it is for is the message's `place`. */
 export function parsePlaceSession(message: unknown): PlaceSession | null | undefined {
-  if (!record(message) || message.type !== "openmausbot:place-session" || !isPlaceKey(message.place)) return undefined;
+  if (!record(message) || message.type !== "vietduo:place-session" || !isPlaceKey(message.place)) return undefined;
   if (message.token === null) return null;
   if (typeof message.origin !== "string" || typeof message.token !== "string" || !SESSION_TOKEN.test(message.token)) return undefined;
   let origin: URL;
@@ -337,7 +337,7 @@ export function createPlaceProxy({ fetch: fetchImpl = globalThis.fetch as Fetch,
   async function answerBytes(ctx: RouteContext, place: PlaceKey, upstream: Response, idle: () => void): Promise<void> {
     const { res } = ctx;
     const headers = servedFileHeaders(upstream);
-    if (upstream.headers.get("x-openmausbot-media") === "1" && upstream.ok) {
+    if (upstream.headers.get("x-vietduo-media") === "1" && upstream.ok) {
       const said = await upstream.json().catch(() => null) as { url?: unknown; mime?: unknown } | null;
       const placed = record(said) ? intoPlace({ url: said.url, mime: said.mime }, undefined, place) : {};
       const body = Buffer.from(JSON.stringify(placed));
@@ -631,8 +631,8 @@ export function listenPlacePort(port: Port | undefined, proxy: PlaceProxy = plac
     const message = event.data;
     const session = parsePlaceSession(message);
     if (session !== undefined) { proxy.setSession(session, (message as { place: unknown }).place); return; }
-    if (record(message) && message.type === "openmausbot:place-bot") { proxy.openBot(message.place, message.bot); return; }
-    if (record(message) && message.type === "openmausbot:desktop-mutation-token" && typeof message.token === "string") proxy.setOwnerToken(message.token);
+    if (record(message) && message.type === "vietduo:place-bot") { proxy.openBot(message.place, message.bot); return; }
+    if (record(message) && message.type === "vietduo:desktop-mutation-token" && typeof message.token === "string") proxy.setOwnerToken(message.token);
   });
 }
 listenPlacePort(desktopParent);

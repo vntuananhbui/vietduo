@@ -78,7 +78,7 @@ describe("a starred model", () => {
 
   it("carries a star saved on a thinking level over to its model, and leaves the level key", () => {
     const level = JSON.stringify(["gemini-4-neon", "high"]);
-    stored.set("omb-favorite-models", JSON.stringify([favoriteKey("antigravity", level)]));
+    stored.set("vd-favorite-models", JSON.stringify([favoriteKey("antigravity", level)]));
     forgetFavoriteModelsForTest();
     const built = menu([antigravity]);
     expect(built.favorites.map((entry) => entry.row.label)).toEqual(["Gemini 4 Neon"]);
@@ -146,10 +146,10 @@ describe("a starred model", () => {
     toggleFavoriteModel("claude", "haiku-5");
     forgetFavoriteModelsForTest();
     expect(favoriteModels().has(favoriteKey("claude", "haiku-5"))).toBe(true);
-    stored.set("omb-favorite-models", "{not json");
+    stored.set("vd-favorite-models", "{not json");
     forgetFavoriteModelsForTest();
     expect(favoriteModels().size).toBe(0);
-    stored.set("omb-favorite-models", JSON.stringify({ a: 1 }));
+    stored.set("vd-favorite-models", JSON.stringify({ a: 1 }));
     forgetFavoriteModelsForTest();
     expect(favoriteModels().size).toBe(0);
   });

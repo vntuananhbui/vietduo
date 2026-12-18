@@ -1,5 +1,5 @@
 // Grok Build: the official `@cursor/sdk` agent, run in an engine process of its own (bridge.ts) that speaks ACP, so
-// OpenMausBot's ACP runtime drives it like its other engines. The sign-in is the SDK's own login, kept per instance.
+// VietDuo's ACP runtime drives it like its other engines. The sign-in is the SDK's own login, kept per instance.
 import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -42,7 +42,7 @@ function credentials(instanceId: string): GrokBuildCredentials | undefined {
 
 /** Tests run the bridge on a fake SDK module; nothing outside the test runner can name one. */
 function testSdkModule(): string | undefined {
-  return process.env.VITEST ? process.env.OMB_GROK_BUILD_TEST_SDK : undefined;
+  return process.env.VITEST ? process.env.VIETDUO_GROK_BUILD_TEST_SDK : undefined;
 }
 
 /** Where the SDK is: the native module folder outside the app archive when there is one, else this server's own modules. */
@@ -58,7 +58,7 @@ export function grokBuildSdkVersion(): string | null {
   if (testSdkModule()) return "test";
   try {
     const directory = duckdbDirectory();
-    const from = createRequire(directory ? join(directory, "node_modules", "openmausbot-grok-build-anchor.js") : import.meta.url);
+    const from = createRequire(directory ? join(directory, "node_modules", "vietduo-grok-build-anchor.js") : import.meta.url);
     const entry = from.resolve("@cursor/sdk");
     for (let folder = dirname(entry); folder !== dirname(folder); folder = dirname(folder)) {
       const manifest = join(folder, "package.json");
@@ -118,10 +118,10 @@ export function grokBuildToolOptions(scope: unknown, hasMcp: boolean): { tools?:
 
 function loginFailure(output: string): string {
   if (/creating an SDK API key failed/i.test(output)) {
-    return "Grok Build signed you in but could not create a key for OpenMausBot. Your team's settings may not allow API keys: ask a team admin, or set CURSOR_API_KEY for this engine.";
+    return "Grok Build signed you in but could not create a key for VietDuo. Your team's settings may not allow API keys: ask a team admin, or set CURSOR_API_KEY for this engine.";
   }
   if (/timed out|Login failed/i.test(output)) return "Grok Build sign-in did not finish in time. Start sign-in again.";
-  if (/Cannot find (module|package)/i.test(output)) return "Grok Build's engine files are missing from this install. Reinstall OpenMausBot, then try again.";
+  if (/Cannot find (module|package)/i.test(output)) return "Grok Build's engine files are missing from this install. Reinstall VietDuo, then try again.";
   return "Grok Build sign-in did not finish. Check this server's connection, then try again.";
 }
 
@@ -132,14 +132,14 @@ function deviceSignIn(): DeviceSignIn {
     provider: "grokBuild",
     product: DISPLAY_NAME,
     account: DISPLAY_NAME,
-    homeEnv: "OMB_GROK_BUILD_DIR",
+    homeEnv: "VIETDUO_GROK_BUILD_DIR",
     homeDir: ".grok-build",
     loginArgs: [BRIDGE, "login", ...sdkArgs()],
     env: { ELECTRON_RUN_AS_NODE: "1" },
-    install: "Reinstall OpenMausBot, then try again.",
+    install: "Reinstall VietDuo, then try again.",
     failure: loginFailure,
     signedIn: (env) => {
-      const directory = env.OMB_GROK_BUILD_DIR;
+      const directory = env.VIETDUO_GROK_BUILD_DIR;
       if (!directory) return false;
       const pending = pendingCredentialPath(directory);
       const read = readCredentialFile(pending);
@@ -147,9 +147,9 @@ function deviceSignIn(): DeviceSignIn {
       renameSync(pending, credentialPath(directory));
       return true;
     },
-    signInState: (env) => env.OMB_GROK_BUILD_DIR ? new GrokBuildCredentials(env.OMB_GROK_BUILD_DIR, () => ({})).signInState() : "unknown",
+    signInState: (env) => env.VIETDUO_GROK_BUILD_DIR ? new GrokBuildCredentials(env.VIETDUO_GROK_BUILD_DIR, () => ({})).signInState() : "unknown",
     removeCredentials: (env) => {
-      if (env.OMB_GROK_BUILD_DIR) new GrokBuildCredentials(env.OMB_GROK_BUILD_DIR, () => ({})).clear();
+      if (env.VIETDUO_GROK_BUILD_DIR) new GrokBuildCredentials(env.VIETDUO_GROK_BUILD_DIR, () => ({})).clear();
     },
   };
 }
@@ -217,7 +217,7 @@ export const GROK_BUILD_SUPPORT: AcpSupport = {
       { acpSessionBroken: true, acpSessionFailure: true },
     );
   },
-  pickAuthMethod: (methods) => methods.some((method) => method.id === "openmausbot-key") ? "openmausbot-key" : null,
+  pickAuthMethod: (methods) => methods.some((method) => method.id === "vietduo-key") ? "vietduo-key" : null,
   authMeta: (_env, instanceId) => {
     const apiKey = instanceId ? credentials(instanceId)?.current()?.apiKey : undefined;
     return apiKey ? { apiKey } : undefined;
@@ -229,7 +229,7 @@ export const GROK_BUILD_SUPPORT: AcpSupport = {
   isAuthenticated: (_env, _config, instanceId) => Boolean(credentials(instanceId)?.current()),
   snapshot: async (_env, _config, instanceId): Promise<ProviderSnapshot> => {
     const version = grokBuildSdkVersion();
-    if (!version) return { state: "unavailable", reason: "Grok Build's engine files are missing from this install. Reinstall OpenMausBot." };
+    if (!version) return { state: "unavailable", reason: "Grok Build's engine files are missing from this install. Reinstall VietDuo." };
     const current = credentials(instanceId)?.current();
     if (!current) return { state: "available", version, billing: "subscription", authenticated: false };
     const { verdict, email } = await plans.check(instanceId, current.apiKey);
@@ -271,7 +271,7 @@ export const GrokBuildDriver: ProviderDriver<AcpConfig> = {
       cli: process.execPath,
       environment: () => {
         ensurePrivateDirectory(directory);
-        const env: Record<string, string | undefined> = { ...process.env, ...input.environment, OMB_GROK_BUILD_DIR: directory };
+        const env: Record<string, string | undefined> = { ...process.env, ...input.environment, VIETDUO_GROK_BUILD_DIR: directory };
         for (const name of ["GROK_BUILD_API_KEY", "CURSOR_API_KEY", "CURSOR_AUTH_TOKEN"]) delete env[name];
         return env;
       },
@@ -288,7 +288,7 @@ export const GrokBuildDriver: ProviderDriver<AcpConfig> = {
         dropPending();
         return signIn.start();
       },
-      // Signed in to an account whose plan cannot run MausBot: the sign-in ends saying so, not "connected".
+      // Signed in to an account whose plan cannot run VietDuo: the sign-in ends saying so, not "connected".
       getAuthentication: async (flowId) => {
         const status = await signIn.get(flowId);
         if (status.phase !== "succeeded") return status;

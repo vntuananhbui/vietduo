@@ -1,13 +1,13 @@
 import { DEFER_TOOLS_ENV, claudeUpFrontBytes } from "../../server/drivers/agents-claude-defer.ts";
 import { agentsToolList } from "../../server/drivers/agents-mcp.ts";
 
-const BASE = { OMB_BOT_ID: "bot-context", OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" };
+const BASE = { VIETDUO_BOT_ID: "bot-context", VIETDUO_CHIEF_OF_STAFF: "1", VIETDUO_COMPUTER_SELECTION: "1" };
 /** A Chief's direct chat with nothing extra, and with every switch the catalog has. */
 export const CONTEXT_PROFILES: Record<string, Record<string, string>> = {
   default: BASE,
   fullest: {
-    ...BASE, OMB_SKILL_AUTHORING_ENABLED: "1", OMB_SHARED_COMPUTERS_ENABLED: "1", OMB_VOICE_NOTES: "1", OMB_X_RESEARCH: "1", OMB_RESEARCH: "1",
-    OMB_TEAM_PEOPLE: "1", OMB_IMAGE_GENERATION: "1", OMB_APP_HOSTING: "1",
+    ...BASE, VIETDUO_SKILL_AUTHORING_ENABLED: "1", VIETDUO_SHARED_COMPUTERS_ENABLED: "1", VIETDUO_VOICE_NOTES: "1", VIETDUO_X_RESEARCH: "1", VIETDUO_RESEARCH: "1",
+    VIETDUO_TEAM_PEOPLE: "1", VIETDUO_IMAGE_GENERATION: "1", VIETDUO_APP_HOSTING: "1",
   },
 };
 

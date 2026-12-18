@@ -32,7 +32,7 @@ let clockFile = "";
 const down = new Set<Place>();
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const described = async (base: string) => (await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
+const described = async (base: string) => (await (await fetch(`${base}/.well-known/vietduo/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
 const botOn = async (side: Side, id: string) => ((await side("GET", "/api/bots")).body.bots as Bot[]).find((bot) => bot.id === id);
 const live = (bot: Bot | undefined) => Boolean(bot && !bot.movedTo && !bot.hidden);
 const make = async (side: Side, name: string) => (await side("POST", "/api/bots", { name, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot as Bot;
@@ -83,7 +83,7 @@ function wire(): Main {
     if (at) sent.push({ at, method: init.method ?? "GET", path: String(url).replace(/^http:\/\/127\.0\.0\.1:\d+/u, "") });
     return base(String(url), init);
   };
-  const localRequest = (route: string, init: RequestInit = {}) => through((url, more) => fetch(url, { ...more, headers: { ...more.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } }))(`${fx.desktopBase}${route}`, init);
+  const localRequest = (route: string, init: RequestInit = {}) => through((url, more) => fetch(url, { ...more, headers: { ...more.headers as Record<string, string>, "x-vietduo-desktop-owner": fx.ownerCapability } }))(`${fx.desktopBase}${route}`, init);
   const servers = [garage, studio];
   const windowFetch = through((url, init) => {
     const server = servers.find((candidate) => url.startsWith(`${candidate.base}/`));
@@ -157,10 +157,10 @@ async function onGarage(name: string) {
 }
 const lineHere = async (botId: string) => (await botOn(fx.local, botId))?.movedTo;
 const SECRET_ROUTES = /^\/api\/(?:logins|vault|cloud-connections\/|config|mcp|connectors|secrets|keys|composio|settings|onepassword|profile)/u;
-const MOVE_ROUTES = /^\/(?:\.well-known\/openmausbot\/environment|api\/bot-moves\/[\w-]+(?:\/size)?|api\/cloud-send\/scope)$/u;
+const MOVE_ROUTES = /^\/(?:\.well-known\/vietduo\/environment|api\/bot-moves\/[\w-]+(?:\/size)?|api\/cloud-send\/scope)$/u;
 
 beforeAll(async () => {
-  fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-relay-${Date.now()}`, env: { OMB_ENVIRONMENT_LABEL: "Work laptop" } });
+  fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-relay-${Date.now()}`, env: { VIETDUO_ENVIRONMENT_LABEL: "Work laptop" } });
   clockFile = join(fx.root, "garage-clock-ahead");
   garage = await fx.addServer("Garage server", { clock: clockFile });
   studio = await fx.addServer("Studio");

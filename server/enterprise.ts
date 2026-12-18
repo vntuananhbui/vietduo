@@ -33,7 +33,7 @@ export interface WorkspaceAccessOptions {
   cookieName: string;
   closeSessionStreams(sessionId: string): void;
   entitled(): boolean;
-  /** The `chrome-extension://` origins whose copy of MausBot may redeem an app grant here. */
+  /** The `chrome-extension://` origins whose copy of VietDuo may redeem an app grant here. */
   extensionOrigins?(): ReadonlySet<string>;
   /** This workspace's description, returned with an app session. */
   environment?(): unknown;
@@ -64,9 +64,9 @@ export function hostedWorkspaceConfiguration(env: NodeJS.ProcessEnv = process.en
       if (url.protocol !== "https:" || (raw !== url.origin && raw !== `${url.origin}/`)) throw new Error("invalid origin");
       return url;
     };
-    if (!/^[a-z][a-z0-9-]{1,30}$/.test(env.OMB_ADMIN_WORKSPACE ?? "")) return null;
-    if (env.OMB_ADMIN_MEMBERSHIP !== undefined && !["local", "portal"].includes(env.OMB_ADMIN_MEMBERSHIP)) return null;
-    return { admin: origin(env.OMB_ADMIN_URL), tenant: origin(env.OMB_PUBLIC_URL), workspace: env.OMB_ADMIN_WORKSPACE!, portalMembership: env.OMB_ADMIN_MEMBERSHIP === "portal" };
+    if (!/^[a-z][a-z0-9-]{1,30}$/.test(env.VIETDUO_ADMIN_WORKSPACE ?? "")) return null;
+    if (env.VIETDUO_ADMIN_MEMBERSHIP !== undefined && !["local", "portal"].includes(env.VIETDUO_ADMIN_MEMBERSHIP)) return null;
+    return { admin: origin(env.VIETDUO_ADMIN_URL), tenant: origin(env.VIETDUO_PUBLIC_URL), workspace: env.VIETDUO_ADMIN_WORKSPACE!, portalMembership: env.VIETDUO_ADMIN_MEMBERSHIP === "portal" };
   } catch { return null; }
 }
 
@@ -84,7 +84,7 @@ export function workspaceMembership(env: NodeJS.ProcessEnv = process.env):
 
 /** Only on a dedicated, portal-managed server; never an HTTP setting or a desktop grant. */
 export function sharedWorkspaceFullAccessConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.OMB_SHARED_WORKSPACE_FULL_ACCESS === "1" && env.OMB_DESKTOP_PARENT !== "1" &&
+  return env.VIETDUO_SHARED_WORKSPACE_FULL_ACCESS === "1" && env.VIETDUO_DESKTOP_PARENT !== "1" &&
     hostedWorkspaceConfiguration(env)?.portalMembership === true;
 }
 
@@ -165,7 +165,7 @@ export function licenseWarning(_status: EditionStatus): string | null {
 }
 
 export function describeEdition(_status: EditionStatus): string {
-  return "openmausbot open-source edition";
+  return "vietduo open-source edition";
 }
 
 /** The edition as Settings shows it: this build never has a licence block to show. */

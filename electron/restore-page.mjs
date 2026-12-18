@@ -10,7 +10,7 @@ import { randomBytes } from "node:crypto";
 
 import { escapeHtml } from "./error-pages.mjs";
 
-export const RESTORE_LINK_HOST = "restore.openmausbot.invalid";
+export const RESTORE_LINK_HOST = "restore.vietduo.invalid";
 const PREFIX = "data:text/html;charset=utf-8,";
 
 /** The page: its title, the line saying what happens and for how long, and the other places as links. */

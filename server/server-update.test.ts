@@ -21,18 +21,18 @@ afterEach(() => {
 
 const NOW = 1_800_000_000_000;
 const available: UpdateCheck = { current: "0.1.150", install: "docker", latest: "0.1.151", available: true, command: "git pull && ./update.sh" };
-const runner: HostFacts = { runner: { layout: "installer", dir: "/opt/openmausbot", held: false, release: true }, writable: true, last: { run: 3, state: "done", result: "updated", at: NOW - 86_400_000 } };
+const runner: HostFacts = { runner: { layout: "installer", dir: "/opt/vietduo", held: false, release: true }, writable: true, last: { run: 3, state: "done", result: "updated", at: NOW - 86_400_000 } };
 
 /** The two folders the installer's compose.yaml gives the server, as the runner leaves them, and a data folder. */
 function host(options: { runnerFile?: string | null; last?: string; writable?: boolean } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "omb-server-update-"));
+  const root = mkdtempSync(join(tmpdir(), "vd-server-update-"));
   dirs.push(root);
-  const dir = join(root, "omb-update");
+  const dir = join(root, "vd-update");
   const data = join(root, "data");
   mkdirSync(join(dir, "request"), { recursive: true });
   mkdirSync(join(dir, "status"), { recursive: true });
   mkdirSync(data);
-  if (options.runnerFile !== null) writeFileSync(join(dir, "status", "runner"), options.runnerFile ?? "layout=installer\ndir=/opt/openmausbot\nheld=no\n");
+  if (options.runnerFile !== null) writeFileSync(join(dir, "status", "runner"), options.runnerFile ?? "layout=installer\ndir=/opt/vietduo\nheld=no\n");
   writeFileSync(join(dir, "status", "last"), options.last ?? "run=3\nstate=done\nresult=updated\nat=1700000000\nran=1700000000\n");
   if (options.writable === false) chmodSync(join(dir, "request"), 0o500);
   const request = join(dir, "request", "request");
@@ -50,8 +50,8 @@ const admin = { kind: "session", sessionId: "s1", label: "Laptop", email: "owner
 
 describe("what the host's runner wrote", () => {
   it("reads only the fields it knows, in the shapes it expects", () => {
-    expect(parseRunner("layout=installer\ndir=/opt/openmausbot\nheld=no\nrelease=yes\n")).toEqual({ layout: "installer", dir: "/opt/openmausbot", held: false, release: true });
-    expect(parseRunner("layout=compose\ndir=/srv/OpenMausBot/deploy\nheld=yes\nrelease=no\n")).toEqual({ layout: "compose", dir: "/srv/OpenMausBot/deploy", held: true, release: false });
+    expect(parseRunner("layout=installer\ndir=/opt/vietduo\nheld=no\nrelease=yes\n")).toEqual({ layout: "installer", dir: "/opt/vietduo", held: false, release: true });
+    expect(parseRunner("layout=compose\ndir=/srv/VietDuo/deploy\nheld=yes\nrelease=no\n")).toEqual({ layout: "compose", dir: "/srv/VietDuo/deploy", held: true, release: false });
     for (const bad of [null, "", "layout=podman\ndir=/opt/x", "layout=installer\ndir=relative", "layout=installer\ndir=/opt/x; rm -rf /"]) expect(parseRunner(bad), String(bad)).toBeNull();
     expect(parseRun("run=4\nstate=running\nat=1700000000\nran=1700000000\n")).toEqual({ run: 4, state: "running", at: 1_700_000_000_000 });
     expect(parseRun("run=4\nstate=done\nresult=rolled-back\nat=1700000000\n")).toEqual({ run: 4, state: "done", result: "rolled-back", at: 1_700_000_000_000 });
@@ -80,15 +80,15 @@ describe("the button's state", () => {
   it("offers the button only on a Docker install whose host has the runner, and says the commands it stands for", () => {
     expect(status({})).toEqual({
       mode: "button", current: "0.1.150", latest: "0.1.151", available: true, activeTurns: 2,
-      command: "cd /opt/openmausbot && sudo ./update.sh", rollback: "cd /opt/openmausbot && sudo ./update.sh --rollback",
-      logs: "cd /opt/openmausbot && sudo docker compose logs --tail 50 omb", setup: "cd /opt/openmausbot && sudo ./update-runner.sh --install",
+      command: "cd /opt/vietduo && sudo ./update.sh", rollback: "cd /opt/vietduo && sudo ./update.sh --rollback",
+      logs: "cd /opt/vietduo && sudo docker compose logs --tail 50 vietduo", setup: "cd /opt/vietduo && sudo ./update-runner.sh --install",
     });
     expect(status({ facts: { ...runner, runner: { ...runner.runner!, held: true } } }).mode).toBe("held");
   });
 
   it("never offers the button for a build of main: it says so, with the command that moves it to stable", () => {
     expect(status({ facts: { ...runner, runner: { ...runner.runner!, release: false } } })).toMatchObject({
-      mode: "command", why: "unreleased", command: "cd /opt/openmausbot && sudo ./update.sh",
+      mode: "command", why: "unreleased", command: "cd /opt/vietduo && sudo ./update.sh",
     });
   });
 
@@ -102,8 +102,8 @@ describe("the button's state", () => {
   it("shows the command to run instead wherever the button could not work", () => {
     expect(status({ facts: { runner: null, writable: false, last: null } })).toMatchObject({ mode: "command", command: "git pull && ./update.sh" });
     expect(status({ facts: { ...runner, writable: false } }).mode).toBe("command");
-    const npm: UpdateCheck = { ...available, install: "npm", command: "npm install -g openmausbot@0.1.151", restart: true };
-    expect(status({ install: "npm", check: npm })).toMatchObject({ mode: "command", command: "npm install -g openmausbot@0.1.151" });
+    const npm: UpdateCheck = { ...available, install: "npm", command: "npm install -g vietduo@0.1.151", restart: true };
+    expect(status({ install: "npm", check: npm })).toMatchObject({ mode: "command", command: "npm install -g vietduo@0.1.151" });
     // A runner's files somewhere else than a container are never the button: npm and Podman get their commands.
     expect(status({ install: "podman", check: { ...available, install: "podman", command: undefined } })).toMatchObject({ mode: "command" });
   });
@@ -133,32 +133,32 @@ describe("the button's state", () => {
 
 describe("a request", () => {
   it.runIf(process.platform === "linux" || process.platform === "darwin").each([
-    { version: undefined, folder: ".openmausbot" },
-    { version: "0.1.199", folder: "Maus owner's data" },
+    { version: undefined, folder: ".vietduo" },
+    { version: "0.1.199", folder: "Duo owner's data" },
   ])("updates the service's installed copy in $folder, including when its release check fails", async ({ version, folder }) => {
-    const root = mkdtempSync(join(tmpdir(), "omb-service-update-"));
+    const root = mkdtempSync(join(tmpdir(), "vd-service-update-"));
     dirs.push(root);
     const dataDir = join(root, folder);
-    const cachedPackage = join(root, ".npm", "_npx", "fixture", "node_modules", "openmausbot");
+    const cachedPackage = join(root, ".npm", "_npx", "fixture", "node_modules", "vietduo");
     mkdirSync(join(cachedPackage, "dist-server"), { recursive: true });
     if (version) writeFileSync(join(cachedPackage, "package.json"), JSON.stringify({ version }));
     const prefix = join(dataDir, "app", version ?? "latest");
     const errors: string[] = [];
     expect(runServiceCommand({
-      action: "install", dataDir, port: 8799, script: join(cachedPackage, "dist-server", "openmausbot.js"),
-      node: "/usr/bin/node", platform: "linux", home: root, user: "maus",
+      action: "install", dataDir, port: 8799, script: join(cachedPackage, "dist-server", "vietduo.js"),
+      node: "/usr/bin/node", platform: "linux", home: root, user: "duo",
       installCopy: (destination, requested) => {
         expect(destination).toBe(prefix);
         expect(requested).toBe(version ?? "latest");
-        const script = join(destination, "node_modules", "openmausbot", "dist-server", "openmausbot.js");
+        const script = join(destination, "node_modules", "vietduo", "dist-server", "vietduo.js");
         mkdirSync(dirname(script), { recursive: true });
         writeFileSync(script, "");
-        writeFileSync(join(destination, "package.json"), JSON.stringify({ dependencies: { openmausbot: "^0.1.199" } }));
+        writeFileSync(join(destination, "package.json"), JSON.stringify({ dependencies: { vietduo: "^0.1.199" } }));
         return true;
       },
     }, { log: () => {}, error: (line) => errors.push(line) })).toBe(0);
     expect(errors).toEqual([]);
-    const unit = readFileSync(join(dataDir, "openmausbot.service"), "utf8");
+    const unit = readFileSync(join(dataDir, "vietduo.service"), "utf8");
     const scriptArg = /^ExecStart=\/usr\/bin\/node ("(?:\\.|[^"])*"|\S+) serve /m.exec(unit)![1]!;
     const serverRoot = dirname(scriptArg.startsWith('"') ? JSON.parse(scriptArg) as string : scriptArg);
     const install = installKind({ desktopManaged: false, managed: false, serverRoot, exists: () => false, env: {} });
@@ -170,7 +170,7 @@ describe("a request", () => {
         fetch: async (url) => new Response(JSON.stringify(String(url) === STABLE_CHANNEL_URL ? { version: "0.1.200" } : { tag_name: "v0.1.201" })),
       });
       const target = channel === "stable" ? "0.1.200" : "0.1.201";
-      const command = `npm install --prefix ${quoted} openmausbot@${target}`;
+      const command = `npm install --prefix ${quoted} vietduo@${target}`;
       expect(await check()).toMatchObject({ available: true, channel, latest: target, command, restart: true });
       const updater = createServerUpdater({ dir: undefined, dataDir, install, serverRoot, version: "0.1.199", check, activeTurns: () => 0 });
       expect(await updater.status()).toMatchObject({ mode: "command", command });
@@ -179,7 +179,7 @@ describe("a request", () => {
       dir: undefined, dataDir, install, serverRoot, version: "0.1.199", activeTurns: () => 0,
       check: async () => { throw new Error("release lookup unavailable"); },
     });
-    expect(await offline.status()).toMatchObject({ mode: "command", command: `npm install --prefix ${quoted} openmausbot@latest` });
+    expect(await offline.status()).toMatchObject({ mode: "command", command: `npm install --prefix ${quoted} vietduo@latest` });
   });
 
   it("leaves a file the host only needs to see, records it for after the restart, and logs who asked", async () => {
@@ -231,7 +231,7 @@ describe("a request", () => {
   it("is refused, with nothing written, where the button cannot work", async () => {
     const none = host({ runnerFile: null });
     expect(await updater(none).request(admin)).toMatchObject({ status: 409, body: { code: "unavailable", status: { mode: "command" } } });
-    const held = host({ runnerFile: "layout=installer\ndir=/opt/openmausbot\nheld=yes\n" });
+    const held = host({ runnerFile: "layout=installer\ndir=/opt/vietduo\nheld=yes\n" });
     expect(await updater(held).request(admin)).toMatchObject({ status: 409, body: { code: "unavailable", status: { mode: "held" } } });
     for (const box of [none, held]) {
       expect(existsSync(box.request)).toBe(false);

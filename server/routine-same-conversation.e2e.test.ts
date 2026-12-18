@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import type { Routine, RoutineInput, RoutineRun } from "./routines.ts";
 
 it("keeps a routine conversation across real HTTP runs until the setting is turned off", async () => {

@@ -14,7 +14,7 @@ import type { OpOutcome } from "./ops.ts";
 
 /** fillLogin's own budget, inside the place's call budget: the page's answers and an emailed code's wait. */
 export const FILL_IN_CHROME_MS = 110_000;
-const NO_MAILBOX = "No email account is connected for OpenMausBot to read it.";
+const NO_MAILBOX = "No email account is connected for VietDuo to read it.";
 const NO_TAB = "No tab is open for you in the person's Chrome. Open the site's login page with agent_browser_open, then call fill_login.";
 
 export interface ChromeFillDeps {

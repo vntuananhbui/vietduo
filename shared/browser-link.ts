@@ -1,7 +1,7 @@
 /**
- * The browser link: a place's browser tools drive tabs in the person's Chrome through operations MausBot checks, never
+ * The browser link: a place's browser tools drive tabs in the person's Chrome through operations VietDuo checks, never
  * through raw DevTools commands. One JSON text frame per message, `{ v: 1, t, … }`. Public contract:
- * docs/specs/2026-12-04-mausbot-contracts.md, section 2.
+ * docs/specs/2026-12-04-vietduo-contracts.md, section 2.
  */
 import { isInstallation, type SessionEndCode } from "./session-end.ts";
 
@@ -51,13 +51,13 @@ export const LINK_CLOSE = {
 export type BrowserLinkHttpCode =
   /** This place never lends the person's Chrome (a team Cloud, a hosted workspace), or not to this session. */
   | "browser_link_not_here"
-  /** The socket came from an origin that isn't MausBot's. */
+  /** The socket came from an origin that isn't VietDuo's. */
   | "browser_link_origin"
-  /** The session, or the ticket, belongs to another copy of MausBot. */
+  /** The session, or the ticket, belongs to another copy of VietDuo. */
   | "browser_link_wrong_installation"
   /** The ticket is unknown, spent or expired while its session may still be live: get a new one. */
   | "browser_link_ticket"
-  /** Tickets go only to MausBot's own bearer session. */
+  /** Tickets go only to VietDuo's own bearer session. */
   | "browser_link_bearer"
   | "browser_link_bad_request";
 
@@ -141,7 +141,7 @@ export const REFUSAL_TEXT: Record<RefusalCode, string> = {
   "upload-too-large": "That file is too big to upload in the person's Chrome. The limit is {limit}.",
   "site-mismatch-for-fillLogin": "This tab isn't on {site}'s sign-in page, so the login wasn't filled. Open the site's sign-in page and call fill_login again.",
   "debugger-cancelled": "The person stopped bots from using their Chrome. Ask them in chat before you try again.",
-  "version-too-old": "MausBot in the person's Chrome needs an update before bots can use it. Ask them to update it.",
+  "version-too-old": "VietDuo in the person's Chrome needs an update before bots can use it. Ask them to update it.",
   "tab-limit": "The person's Chrome already has 8 tabs open for bots. Close one first.",
   busy: "The person's Chrome is still working on earlier steps in this tab. Wait for them to finish.",
   "tab-gone": "That tab is no longer available in the person's Chrome. Take a fresh look at your tabs.",

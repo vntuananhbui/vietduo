@@ -7,9 +7,9 @@ mod support;
 use std::time::Duration;
 
 use bytes::{BufMut, Bytes, BytesMut};
-use omb_connector::mux::{LinkMux, MuxConfig, STREAM_WINDOW};
-use omb_connector::outgoing::{Outgoing, OutgoingRx};
-use omb_connector::sites::parse_network_site;
+use vd_connector::mux::{LinkMux, MuxConfig, STREAM_WINDOW};
+use vd_connector::outgoing::{Outgoing, OutgoingRx};
+use vd_connector::sites::parse_network_site;
 use tokio::net::TcpSocket;
 use tokio_tungstenite::tungstenite::Message;
 

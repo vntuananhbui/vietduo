@@ -9,7 +9,7 @@ export type EdgeFlags = Readonly<Record<Edge, boolean>>;
 export interface EdgePull { open: EdgeFlags; pinned: EdgeFlags; arming: Edge | null }
 
 export const EDGES: readonly Edge[] = ["top", "left", "right"];
-export const EDGE_PINS_KEY = "openmausbot.edgePins.v1";
+export const EDGE_PINS_KEY = "vietduo.edgePins.v1";
 /** A push, not a pass: how long the cursor rests on an edge before its panel comes in. */
 export const ARM_MS = 150;
 /** How long a pulled panel stays once the cursor has left it. */

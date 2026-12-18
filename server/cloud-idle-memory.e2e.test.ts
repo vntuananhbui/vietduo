@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 it("keeps concurrent chats, searches and paged document comparisons usable", async () => {
   const key = randomUUID();
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
+  const fixture = await launchVerificationServer({ ...process.env, VIETDUO_TEST_INTERNAL_CAPABILITY_KEY: key });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const control = async (...args: string[]) => {
     const command = [...args, "--url", fixture.info.url];
@@ -33,7 +33,7 @@ it("keeps concurrent chats, searches and paged document comparisons usable", asy
     const documents = (await control("new-bot", "--name", "Documents")).bot;
     const { token } = await api("/api/testing/internal-capability", {
       botId: documents.id, threadId: documents.activeTaskId, kind: "agents",
-    }, { "x-openmausbot-test-capability": key });
+    }, { "x-vietduo-test-capability": key });
     const original = Array.from({ length: 120 }, (_, i) => `Item ${i} costs ten dollars.`).join("\n\n");
     const edited = Array.from({ length: 120 }, (_, i) => `Item ${i} costs twenty dollars.`).join("\n\n");
     const compare = (start = 1) => api("/api/internal/what-changed", {

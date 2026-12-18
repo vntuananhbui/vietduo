@@ -62,7 +62,7 @@ afterEach(() => {
 
 describe("readClaudeModelCatalog", () => {
   it("returns the official models when settings are missing", () => {
-    expect(readClaudeModelCatalog({ HOME: join(tmpdir(), "omb-claude-missing-home") })).toEqual(STATIC_CLAUDE_MODELS);
+    expect(readClaudeModelCatalog({ HOME: join(tmpdir(), "vd-claude-missing-home") })).toEqual(STATIC_CLAUDE_MODELS);
     expect(STATIC_CLAUDE_MODELS.options).toEqual(expect.arrayContaining([
       { id: "claude-fable-5-2", label: "Claude Fable 5.2", contextWindow: 1_000_000 },
       { id: "claude-fable-5-1", label: "Claude Fable 5.1", older: true },
@@ -105,14 +105,14 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it("lists ANTHROPIC_MODEL from the instance environment when settings are missing", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-missing-home-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-missing-home-"));
     scratchDirs.push(home);
     const catalog = readClaudeModelCatalog({ HOME: join(home, "missing"), ANTHROPIC_MODEL: "MiniMax-M3" });
     expect(catalog.options).toEqual([...STATIC_CLAUDE_MODELS.options, { id: "MiniMax-M3", label: "MiniMax-M3", custom: true }]);
   });
 
   it("tags extra settings models as custom and leaves official rows untagged", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-catalog-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-catalog-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -136,7 +136,7 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it("lists Claude Code's custom model option and non-Claude tier models as custom", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-catalog-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-catalog-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -163,7 +163,7 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it("lists a newer Anthropic model from extraModels with the official rows, not as custom", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-catalog-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-catalog-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -183,7 +183,7 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it.each(["settings", "instance"])("keeps an official-looking model override custom for a compatible endpoint in %s", (source) => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-compatible-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-compatible-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -204,7 +204,7 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it("keeps official-looking availableModels and customModels custom", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-custom-catalog-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-custom-catalog-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -218,7 +218,7 @@ describe("readClaudeModelCatalog", () => {
   });
 
   it("does not list settings.model as a Custom leftover", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-leftover-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-leftover-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -233,7 +233,7 @@ describe("readClaudeModelCatalog", () => {
 
 describe("ClaudeDriver catalog", () => {
   it.each([false, true])("offers Haiku 5.5 after discovery (existing installation: %s)", async (existing) => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-haiku-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-haiku-"));
     scratchDirs.push(home);
     const instanceId = "claude-haiku-catalog";
     if (existing) {
@@ -268,7 +268,7 @@ describe("ClaudeDriver catalog", () => {
   it.skipIf(process.platform === "win32")("marks a model the installed CLI is too old for, and only then", async () => {
     const fable = "claude-fable-5-2";
     for (const [installed, marked] of [["2.1.320", true], ["2.1.321", false]] as const) {
-      const home = mkdtempSync(join(tmpdir(), "omb-claude-cli-"));
+      const home = mkdtempSync(join(tmpdir(), "vd-claude-cli-"));
       scratchDirs.push(home);
       const cli = join(home, "fake-claude");
       writeFileSync(cli, `#!/bin/sh\necho "${installed} (Claude Code)"\n`, { mode: 0o755 });
@@ -291,7 +291,7 @@ describe("ClaudeDriver catalog", () => {
   });
 
   it("loads extras when the instance is created", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-instance-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-instance-"));
     scratchDirs.push(home);
     const dir = join(home, ".claude");
     mkdirSync(dir, { recursive: true });
@@ -358,7 +358,7 @@ describe("mergeClaudeAccountModels", () => {
 describe("withClaudeAccountModels", () => {
   it("starts no engine where server reads are hardened or the box is small", async () => {
     const catalog = { default: "a", options: [{ id: "a", label: "a" }] };
-    const missing = { cli: join(tmpdir(), "omb-no-such-claude"), env: { ...process.env } };
+    const missing = { cli: join(tmpdir(), "vd-no-such-claude"), env: { ...process.env } };
     await expect(withClaudeAccountModels(Promise.resolve(catalog), { ...missing, hardened: true })).resolves.toEqual({ catalog, rows: [] });
     await expect(withClaudeAccountModels(Promise.resolve(catalog), { ...missing, small: true })).resolves.toEqual({ catalog, rows: [] });
   });
@@ -366,7 +366,7 @@ describe("withClaudeAccountModels", () => {
   it("answers null rows when the account read cannot finish, separate from an empty answer", async () => {
     const catalog = { default: "a", options: [{ id: "a", label: "a" }] };
     await expect(
-      withClaudeAccountModels(Promise.resolve(catalog), { cli: join(tmpdir(), "omb-no-such-claude"), env: { ...process.env, OPENMAUSBOT_READ_ACCOUNT_MODELS: "1" }, timeoutMs: 1_000 }),
+      withClaudeAccountModels(Promise.resolve(catalog), { cli: join(tmpdir(), "vd-no-such-claude"), env: { ...process.env, VIETDUO_READ_ACCOUNT_MODELS: "1" }, timeoutMs: 1_000 }),
     ).resolves.toEqual({ catalog, rows: null });
   });
 
@@ -374,7 +374,7 @@ describe("withClaudeAccountModels", () => {
     const local = { default: "a", options: [{ id: "a", label: "a" }, { id: "local-1", label: "Local 1" }] };
     const known = { default: "a", options: [{ id: "a", label: "a" }, { id: "claude-account-fable", label: "Claude Account Fable", custom: true }] };
     await expect(
-      withClaudeAccountModels(Promise.resolve(local), { cli: join(tmpdir(), "omb-no-such-claude"), env: { ...process.env, OPENMAUSBOT_READ_ACCOUNT_MODELS: "1" }, timeoutMs: 1_000, fallback: () => known }),
+      withClaudeAccountModels(Promise.resolve(local), { cli: join(tmpdir(), "vd-no-such-claude"), env: { ...process.env, VIETDUO_READ_ACCOUNT_MODELS: "1" }, timeoutMs: 1_000, fallback: () => known }),
     ).resolves.toEqual({ catalog: { default: "a", options: [{ id: "a", label: "a" }, { id: "local-1", label: "Local 1" }, { id: "claude-account-fable", label: "Claude Account Fable", custom: true }] }, rows: null });
   });
 });
@@ -388,7 +388,7 @@ describe("the unconfirmed mark", () => {
   });
 
   it("stays off a list a successful refresh confirmed while a failed one waited in the filter", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-overlap-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-overlap-"));
     scratchDirs.push(home);
     const plan = join(home, "plan");
     const release = join(home, "release");
@@ -405,7 +405,7 @@ describe("the unconfirmed mark", () => {
       `process.exit(result.status ?? 1);`,
       "",
     ].join("\n"), { mode: 0o755 });
-    vi.stubEnv("OPENMAUSBOT_READ_ACCOUNT_MODELS", "1");
+    vi.stubEnv("VIETDUO_READ_ACCOUNT_MODELS", "1");
     vi.stubEnv("FAKE_CLAUDE_MODELS", JSON.stringify([
       { value: "claude-account-fable", resolvedModel: "claude-account-fable", displayName: "Claude Account Fable", description: "fixture" },
     ]));
@@ -439,9 +439,9 @@ describe("the unconfirmed mark", () => {
 
 describe("ClaudeDriver account model catalog", () => {
   it("lists models the signed-in account can run, skipping aliases of listed models", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-account-models-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-account-models-"));
     scratchDirs.push(home);
-    vi.stubEnv("OPENMAUSBOT_READ_ACCOUNT_MODELS", "1");
+    vi.stubEnv("VIETDUO_READ_ACCOUNT_MODELS", "1");
     vi.stubEnv("FAKE_CLAUDE_MODELS", JSON.stringify([
       { value: "claude-account-fable", resolvedModel: "claude-account-fable", displayName: "Claude Account Fable", description: "fixture" },
       { value: "sonnet", resolvedModel: "claude-sonnet-5-5", displayName: "Sonnet", description: "alias of a listed model" },
@@ -466,15 +466,15 @@ describe("ClaudeDriver account model catalog", () => {
   });
 
   it("keeps the list it had when the account read fails, and saves it unconfirmed", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-models-failed-read-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-models-failed-read-"));
     scratchDirs.push(home);
-    vi.stubEnv("OPENMAUSBOT_READ_ACCOUNT_MODELS", "1");
+    vi.stubEnv("VIETDUO_READ_ACCOUNT_MODELS", "1");
     const instance = await ClaudeDriver.create({
       instanceId: "claude-models-failed-read",
       displayName: "Claude",
       environment: { HOME: home },
       enabled: true,
-      config: { ...ClaudeDriver.defaultConfig(), cli: join(tmpdir(), "omb-no-such-claude") },
+      config: { ...ClaudeDriver.defaultConfig(), cli: join(tmpdir(), "vd-no-such-claude") },
     });
     try {
       await instance.startupModelRefresh;
@@ -488,9 +488,9 @@ describe("ClaudeDriver account model catalog", () => {
   });
 
   it("keeps the rows the saved list had when the first read after a restart fails", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-models-restart-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-models-restart-"));
     scratchDirs.push(home);
-    vi.stubEnv("OPENMAUSBOT_READ_ACCOUNT_MODELS", "1");
+    vi.stubEnv("VIETDUO_READ_ACCOUNT_MODELS", "1");
     vi.stubEnv("FAKE_CLAUDE_MODELS", JSON.stringify([
       { value: "claude-account-fable", resolvedModel: "claude-account-fable", displayName: "Claude Account Fable", description: "fixture" },
     ]));
@@ -512,7 +512,7 @@ describe("ClaudeDriver account model catalog", () => {
       displayName: "Claude",
       environment: { HOME: home },
       enabled: true,
-      config: { ...ClaudeDriver.defaultConfig(), cli: join(tmpdir(), "omb-no-such-claude") },
+      config: { ...ClaudeDriver.defaultConfig(), cli: join(tmpdir(), "vd-no-such-claude") },
     });
     try {
       await restarted.startupModelRefresh;
@@ -523,7 +523,7 @@ describe("ClaudeDriver account model catalog", () => {
   });
 
   it.skipIf(process.platform === "win32")("follows the account's later answers: an empty one removes its models, a failed read keeps them", async () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-claude-models-flip-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-claude-models-flip-"));
     scratchDirs.push(home);
     const answers = join(home, "models.json");
     const shim = join(home, "fake-claude.sh");
@@ -536,7 +536,7 @@ describe("ClaudeDriver account model catalog", () => {
     ].join("\n"), { mode: 0o755 });
     const fable = { value: "claude-account-fable", resolvedModel: "claude-account-fable", displayName: "Claude Account Fable", description: "fixture" };
     writeFileSync(answers, JSON.stringify([fable]));
-    vi.stubEnv("OPENMAUSBOT_READ_ACCOUNT_MODELS", "1");
+    vi.stubEnv("VIETDUO_READ_ACCOUNT_MODELS", "1");
     const instance = await ClaudeDriver.create({
       instanceId: "claude-models-flip",
       displayName: "Claude",

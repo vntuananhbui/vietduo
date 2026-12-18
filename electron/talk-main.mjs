@@ -80,7 +80,7 @@ export function installTalk({ ipcMain, localOnly, localOrHome, BrowserWindow, ap
       const request = (route, init) => (packaged ? localRequest(route, init) : fetch(new URL(route, devUrl), init));
       const helperPath = pointerHelper ?? pointerHelperPath({ packaged, resourcesPath, build: developmentPointerHelper });
       // Development only, with holds simulated: recordings are copies of an audio file and the mic is never opened.
-      const mic = !packaged && process.env.OMB_POINT_SIMULATED === "1" && process.env.OMB_POINT_VOICE_FILE ? fileRecorder(process.env.OMB_POINT_VOICE_FILE, speech) : speech;
+      const mic = !packaged && process.env.VIETDUO_POINT_SIMULATED === "1" && process.env.VIETDUO_POINT_VOICE_FILE ? fileRecorder(process.env.VIETDUO_POINT_VOICE_FILE, speech) : speech;
       if (platform === "darwin" && pointerSupported(systemVersion()) && userData) {
         const voiceHelper = createPointerHelper({ spawn, binary: helperPath, args: ["--voice-only"], log,
           onEvent: (event) => voice?.event(event), onStart: () => voice?.helperStarted(), onStop: () => voice?.helperStopped() });
@@ -111,7 +111,7 @@ export function installTalk({ ipcMain, localOnly, localOrHome, BrowserWindow, ap
           panel,
           voiceInUse: () => speech.busy() || callPresence.active(),
           release: () => shortcut.releaseModifiers(),
-          openChat: chat => (chat ? openLink(`openmausbot://thread/${encodeURIComponent(chat.threadId)}?bot=${encodeURIComponent(chat.botId)}`) : reveal()),
+          openChat: chat => (chat ? openLink(`vietduo://thread/${encodeURIComponent(chat.threadId)}?bot=${encodeURIComponent(chat.botId)}`) : reveal()),
         });
         shortcut = createTalkShortcut({ globalShortcut, prefs, available: () => appleSpeech && !remote() && !away(), onPress: logged("press", () => { point?.cancel(); session.press(); }) });
       } catch (error) {

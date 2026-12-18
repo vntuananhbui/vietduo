@@ -36,7 +36,7 @@ export function ShareBotDialog({ bot, teamName, onClose, onChanged, headerMenu }
   const access = accessOfBot(bot);
   const owner = team ? ownerOf(bot, team) : null;
   const editable = canShare(bot);
-  // A person's own MausBot on a team is theirs alone: the server hides it from everyone else, admins included.
+  // A person's own VietDuo on a team is theirs alone: the server hides it from everyone else, admins included.
   const own = Boolean(defaultBotPerson(bot));
   const handsOver = mayChangeOwner(bot, team);
   // Security: a department's people see every bot filed there that is not open to everyone, so for such a bot the

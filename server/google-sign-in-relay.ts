@@ -1,5 +1,5 @@
-// MausBot's own Google app, through the sign-in relay on the Cloud Admin (the Admin's docs/google-sign-in.md). Only a personal
-// MausBot Cloud uses it: the app is a Google "Web application" client whose secret lives only on the Admin, and the relay
+// VietDuo's own Google app, through the sign-in relay on the Cloud Admin (the Admin's docs/google-sign-in.md). Only a personal
+// VietDuo Cloud uses it: the app is a Google "Web application" client whose secret lives only on the Admin, and the relay
 // answers only a personal Cloud's own server, proven by a request signed with the bootstrap secret it already shares with the
 // Admin. The desktop app, self-hosted servers and Team Clouds never call it: they use the person's own Google app, straight
 // to Google (mcp-oauth-google.ts).
@@ -33,14 +33,14 @@ export const GOOGLE_SIGN_IN_CONFIG_PATH = "/api/google-sign-in";
 export const GOOGLE_SIGN_IN_TOKEN_PATH = "/api/google-sign-in/token";
 export const MCP_CALLBACK_PATH = "/mcp-oauth/callback";
 /** Each route's signing label: a request signed for one route, or any other Admin route, is refused by the others. */
-export const GOOGLE_SIGN_IN_LABELS = { config: "omb-google-sign-in-config-v1", start: "omb-google-sign-in-start-v1", token: "omb-google-sign-in-token-v1" } as const;
+export const GOOGLE_SIGN_IN_LABELS = { config: "vd-google-sign-in-config-v1", start: "vd-google-sign-in-start-v1", token: "vd-google-sign-in-token-v1" } as const;
 /** As long as the relay says its config may be cached (`max-age=300`). */
 export const RELAY_CONFIG_FRESH_MS = 5 * 60_000;
 const CONFIG_TIMEOUT_MS = 5_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_ANSWER_BYTES = 64 * 1024;
 
-/** Google's own addresses for MausBot's app, fixed here (a test's fake Google names its own). */
+/** Google's own addresses for VietDuo's app, fixed here (a test's fake Google names its own). */
 export interface GoogleAddresses { issuer: string; authorizeOrigin: string; revoke: string }
 export const GOOGLE_ADDRESSES: GoogleAddresses = { issuer: "https://accounts.google.com", authorizeOrigin: "https://accounts.google.com", revoke: "https://oauth2.googleapis.com/revoke" };
 
@@ -48,7 +48,7 @@ export const GOOGLE_ADDRESSES: GoogleAddresses = { issuer: "https://accounts.goo
  * launcher's pipe (cloud-secrets.ts): it is never in this process's environment, so no child, and no bot's box, can read it. */
 export interface RelayAccess { admin: string; publicOrigin: string; machineId: string; secret: string }
 
-/** This server's access to the relay: only on a personal MausBot Cloud, null everywhere else. */
+/** This server's access to the relay: only on a personal VietDuo Cloud, null everywhere else. */
 export function cloudRelayAccess(env: NodeJS.ProcessEnv = process.env, secrets: Readonly<Record<string, string>> = BOOT_CLOUD_SECRETS): RelayAccess | null {
   try {
     const home = cloudHomeConfiguration({ ...env, ...secrets });
@@ -60,7 +60,7 @@ export function cloudRelayAccess(env: NodeJS.ProcessEnv = process.env, secrets: 
   }
 }
 
-/** MausBot's own Google app as the relay describes it. `services`: by the app's own service ids, full scope URLs. */
+/** VietDuo's own Google app as the relay describes it. `services`: by the app's own service ids, full scope URLs. */
 export interface BuiltInGoogleApp {
   clientId: string;
   issuer: string;
@@ -114,8 +114,8 @@ async function signedFetch(access: RelayAccess, path: string, label: string, ini
     method: init.method,
     headers: {
       accept: "application/json", ...(init.type ? { "content-type": init.type } : {}),
-      "x-omb-cloud-machine": access.machineId, "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce,
-      "x-omb-cloud-signature": `v1=${labelledCloudSignature(label, access.secret, access.machineId, timestamp, nonce, body)}`,
+      "x-vd-cloud-machine": access.machineId, "x-vd-cloud-timestamp": timestamp, "x-vd-cloud-nonce": nonce,
+      "x-vd-cloud-signature": `v1=${labelledCloudSignature(label, access.secret, access.machineId, timestamp, nonce, body)}`,
     },
     ...(init.method === "POST" ? { body } : {}),
     redirect: "error", cache: "no-store", signal: AbortSignal.timeout(init.timeoutMs),
@@ -146,7 +146,7 @@ export interface BuiltInGoogleSource {
   current(): BuiltInGoogleApp | null;
   /** The app, asked for again first when the copy is stale. A relay that can't be reached leaves the last good copy. */
   fresh(): Promise<BuiltInGoogleApp | null>;
-  /** On a personal Cloud, the relay said it can't serve this Cloud now: the card says MausBot's Google app isn't available. */
+  /** On a personal Cloud, the relay said it can't serve this Cloud now: the card says VietDuo's Google app isn't available. */
   refused(): boolean;
   /** Google's authorize address for these services, from the relay's start: checked to be Google's own, returning to this
    * Cloud's own callback. */
@@ -302,7 +302,7 @@ export function relayRefusal(status: number, error: unknown, stage: "start" | "t
 }
 
 /** Refreshes through the relay wait as long as it asked (Retry-After on any refusal), without signing anyone out. Only for
- * MausBot's own Google app: every other server is retried as before. */
+ * VietDuo's own Google app: every other server is retried as before. */
 export class RelayBackoff {
   private readonly until = new Map<string, number>();
   private readonly now: () => number;

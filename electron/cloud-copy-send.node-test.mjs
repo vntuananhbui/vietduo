@@ -139,7 +139,7 @@ test("a routine changed on both sides keeps My Cloud's definition in a copy, eve
       if (method === "PUT" && route === "/api/cloud-send/kind") { sentRecords.push(body.record); return reply(200, { v: 1, ok: true }); }
       return null;
     } });
-  const withRecord = (s) => { const local = s.deps.local; s.deps.local = async (route, init) => (route.startsWith("/api/cloud-send/kind?key=") ? json({ v: 1, dataDir: "/desk/.openmausbot", record: { id: "r1", name: "This computer's", enabled: true }, runs: [], changedAt: 200 }) : local(route, init)); return s; };
+  const withRecord = (s) => { const local = s.deps.local; s.deps.local = async (route, init) => (route.startsWith("/api/cloud-send/kind?key=") ? json({ v: 1, dataDir: "/desk/.vietduo", record: { id: "r1", name: "This computer's", enabled: true }, runs: [], changedAt: 200 }) : local(route, init)); return s; };
   const copy = withRecord(make());
   copy.deps.store = stored({ v: 1, clouds: { [CLOUD]: { sent: { "routine:r1": { def: ["old", "old"], runs: ["-", "-"] } } } } });
   const outcome = await createCloudSend(copy.deps).send({ reason: "copy" });
@@ -173,7 +173,7 @@ test("a routine whose definition a move left as My Cloud's is not this computer'
   let def = "here-new";
   const local = s.deps.local;
   s.deps.local = async (route, init) => {
-    if (route.startsWith("/api/cloud-send/kind?key=")) return json({ v: 1, dataDir: "/desk/.openmausbot", record: { id: "r1", name: "This computer's", enabled: true }, runs: [], changedAt: 200 });
+    if (route.startsWith("/api/cloud-send/kind?key=")) return json({ v: 1, dataDir: "/desk/.vietduo", record: { id: "r1", name: "This computer's", enabled: true }, runs: [], changedAt: 200 });
     if (route === "/api/cloud-send?move=1") return json(summary([bot("ember", { soul: "s" }), { ...routine, parts: { def, runs: "x" } }]));
     return local(route, init);
   };
@@ -260,8 +260,8 @@ test("the send keeps when a move last planned, which a copy and a look never set
   assert.equal(send.forCopy().moved, 7_000);
   assert.equal(createCloudSend({ ...s.deps, store: stored(s.deps.store.value) }).forCopy().moved, 7_000, "kept across a restart");
   assert.equal(send.forCopy(CLOUD).moved, 7_000);
-  assert.deepEqual(send.forCopy("https://omb-u-2.fly.dev"), { off: {}, sent: [], chats: {}, moved: 0 }, "another Cloud's is its own");
-  assert.equal(s.deps.store.value.clouds["https://omb-u-2.fly.dev"], undefined, "and asking keeps nothing");
+  assert.deepEqual(send.forCopy("https://vd-u-2.fly.dev"), { off: {}, sent: [], chats: {}, moved: 0 }, "another Cloud's is its own");
+  assert.equal(s.deps.store.value.clouds["https://vd-u-2.fly.dev"], undefined, "and asking keeps nothing");
 });
 
 test("a copy never writes over what was changed on My Cloud, however often this computer's is changed after, and names it every time", async () => {
@@ -452,13 +452,13 @@ test("a copy never sends which bot is Chief or what it manages, when a bot first
   assert.ok(fields.find(([key]) => key === "bot:ember")[1].includes("chiefOfStaff"), "a move still carries the Chief");
 });
 
-test("a copy offers the Chief's role only with this computer's own MausBot arriving for the first time, and only to a Cloud that knows the rule", async () => {
-  const here = [bot("maus", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
+test("a copy offers the Chief's role only with this computer's own VietDuo arriving for the first time, and only to a Cloud that knows the rule", async () => {
+  const here = [bot("duo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
   const run = async ({ knows = true, there = [], reason = "copy", kept = null, apps = {} } = {}) => {
     const sentFields = [];
-    const s = sides({ here, bots: { maus: { soul: "s" }, ember: { soul: "s" } }, there,
+    const s = sides({ here, bots: { duo: { soul: "s" }, ember: { soul: "s" } }, there,
       onCall: (method, route, body) => {
-        if (route === "/.well-known/openmausbot/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, ...(knows ? { copyChief: 1 } : {}) } });
+        if (route === "/.well-known/vietduo/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, ...(knows ? { copyChief: 1 } : {}) } });
         if (route === "/api/cloud-connections") return reply(200, { computer: { environmentId: "env-cloud", label: "My Cloud" }, connections: [{ id: "composio", kind: "composio", label: "Connected apps" }], heldKeys: [], engines: [], commands: [] });
         if (route === "/api/connectors/connected") return reply(200, { configured: true, services: apps });
         if (method === "PUT" && route === "/api/cloud-send/kind" && body.key.startsWith("bot:")) { sentFields.push({ key: body.key, chief: Object.hasOwn(body.record, "chiefOfStaff"), manages: Object.hasOwn(body.record, "managedSections"), copy: body.copy, first: body.first, ...(body.bringing ? { bringing: [...body.bringing].sort() } : {}), ...(body.owned ? { owned: true } : {}) }); return reply(200, { v: 1, ok: true }); }
@@ -466,62 +466,62 @@ test("a copy offers the Chief's role only with this computer's own MausBot arriv
       } });
     if (kept) s.deps.store = stored({ v: 1, clouds: { [CLOUD]: kept } });
     const local = s.deps.local;
-    s.deps.local = async (route, init) => (route === "/api/cloud-send/kind?key=bot%3Amaus" ? json({ v: 1, dataDir: "/desk/.openmausbot", record: { defaultBot: {}, chiefOfStaff: true, managedSections: ["a"] } }) : local(route, init));
+    s.deps.local = async (route, init) => (route === "/api/cloud-send/kind?key=bot%3Aduo" ? json({ v: 1, dataDir: "/desk/.vietduo", record: { defaultBot: {}, chiefOfStaff: true, managedSections: ["a"] } }) : local(route, init));
     const outcome = await createCloudSend(s.deps).send({ reason });
     assert.deepEqual(outcome.result.failed, []);
     return Object.fromEntries(sentFields.map(({ key, ...rest }) => [key, rest]));
   };
   assert.deepEqual(await run(), {
-    "bot:maus": { chief: true, manages: true, copy: true, first: true, bringing: ["maus"] },
+    "bot:duo": { chief: true, manages: true, copy: true, first: true, bringing: ["duo"] },
     "bot:ember": { chief: false, manages: false, copy: true, first: undefined },
-  }, "the MausBot's first arrival carries the Chief's fields and the bots this copy made, for My Cloud to decide; another bot's never does");
+  }, "the VietDuo's first arrival carries the Chief's fields and the bots this copy made, for My Cloud to decide; another bot's never does");
   await assert.rejects(run({ knows: false }), (error) => error.code === "outdated" && error.message === OUTDATED,
-    "a Cloud that would take the copy for a move is sent nothing: its own MausBot would stay Chief beside this computer's");
-  assert.deepEqual(await run({ there: [bot("maus", { soul: "s", chief: "c0", pinned: "p0" })] }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } },
-    "already on My Cloud, the MausBot is not arriving: nothing of the Chief's goes, whatever differs");
+    "a Cloud that would take the copy for a move is sent nothing: its own VietDuo would stay Chief beside this computer's");
+  assert.deepEqual(await run({ there: [bot("duo", { soul: "s", chief: "c0", pinned: "p0" })] }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } },
+    "already on My Cloud, the VietDuo is not arriving: nothing of the Chief's goes, whatever differs");
   const made = { soul: "starter", chief: "c0", pinned: "p0" }; // read back right after it was made (cloud-send.mjs madeAs): proof
-  assert.deepEqual((await run({ there: [bot("maus", made)], kept: { sent: { "bot:maus": {} }, created: { "bot:maus": true }, brought: { "bot:maus": true }, proof: { "bot:maus": made } } }))["bot:maus"],
-    { chief: true, manages: true, copy: true, first: true, bringing: ["maus"] }, "made by a copy that was cut short before its fields went, it is still arriving");
-  assert.deepEqual(await run({ there: [bot("maus", made)], kept: { sent: { "bot:maus": {} }, created: { "bot:maus": true }, brought: { "bot:maus": true } } }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } }, "cut short before it was read back: none of its fields goes");
-  assert.deepEqual((await run({ apps: { gmail: { connected: true } } }))["bot:maus"], { chief: true, manages: true, copy: true, first: true, bringing: ["maus"], owned: true },
+  assert.deepEqual((await run({ there: [bot("duo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true }, proof: { "bot:duo": made } } }))["bot:duo"],
+    { chief: true, manages: true, copy: true, first: true, bringing: ["duo"] }, "made by a copy that was cut short before its fields went, it is still arriving");
+  assert.deepEqual(await run({ there: [bot("duo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true } } }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } }, "cut short before it was read back: none of its fields goes");
+  assert.deepEqual((await run({ apps: { gmail: { connected: true } } }))["bot:duo"], { chief: true, manages: true, copy: true, first: true, bringing: ["duo"], owned: true },
     "an app the person connected on My Cloud is something done there: My Cloud keeps its Chief");
-  assert.deepEqual((await run({ there: [{ key: "setting:profile", kind: "setting", label: "profile", parts: { name: "-", email: "-", about: "habout" } }] }))["bot:maus"]?.owned, true, "so is a profile filled in there");
-  assert.deepEqual((await run({ reason: "move" }))["bot:maus"], { chief: true, manages: true, copy: undefined, first: undefined }, "a move is not marked a copy");
+  assert.deepEqual((await run({ there: [{ key: "setting:profile", kind: "setting", label: "profile", parts: { name: "-", email: "-", about: "habout" } }] }))["bot:duo"]?.owned, true, "so is a profile filled in there");
+  assert.deepEqual((await run({ reason: "move" }))["bot:duo"], { chief: true, manages: true, copy: undefined, first: undefined }, "a move is not marked a copy");
 });
 
 test("a copy to a Cloud that takes a move but does not say it knows a copy (every release before copies) writes and records nothing, and says My Cloud needs an update; once it updates, the copy goes as to any Cloud that knows it", async () => {
-  const here = [bot("maus", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
+  const here = [bot("duo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
   let knows = false;
   const sentFields = [];
-  const s = sides({ here, bots: { maus: { soul: "s" }, ember: { soul: "s" } },
+  const s = sides({ here, bots: { duo: { soul: "s" }, ember: { soul: "s" } },
     onCall: (method, route, body) => {
-      if (route === "/.well-known/openmausbot/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, ...(knows ? { copyChief: 1 } : {}) } });
+      if (route === "/.well-known/vietduo/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, ...(knows ? { copyChief: 1 } : {}) } });
       if (route === "/api/cloud-connections") return reply(200, { computer: { environmentId: "env-cloud", label: "My Cloud" }, connections: [{ id: "composio", kind: "composio", label: "Connected apps" }], heldKeys: [], engines: [], commands: [] });
       if (route === "/api/connectors/connected") return reply(200, { configured: true, services: {} });
       if (method === "PUT" && route === "/api/cloud-send/kind" && body.key.startsWith("bot:")) { sentFields.push({ key: body.key, chief: Object.hasOwn(body.record, "chiefOfStaff"), first: body.first }); return reply(200, { v: 1, ok: true }); }
       return null;
     } });
   const local = s.deps.local;
-  s.deps.local = async (route, init) => (route === "/api/cloud-send/kind?key=bot%3Amaus" ? json({ v: 1, dataDir: "/desk/.openmausbot", record: { defaultBot: {}, chiefOfStaff: true, managedSections: ["a"] } }) : local(route, init));
+  s.deps.local = async (route, init) => (route === "/api/cloud-send/kind?key=bot%3Aduo" ? json({ v: 1, dataDir: "/desk/.vietduo", record: { defaultBot: {}, chiefOfStaff: true, managedSections: ["a"] } }) : local(route, init));
   const send = createCloudSend(s.deps);
 
   await assert.rejects(send.send({ reason: "copy" }), (error) => error.code === "outdated" && error.message === OUTDATED && error.began === false,
     "said as a copy that never began, so it is not the person's answer to the offer (cloud-copy.mjs)");
-  assert.deepEqual(s.calls.filter((call) => !call.startsWith("HERE ")), ["GET /.well-known/openmausbot/environment", "logout"],
+  assert.deepEqual(s.calls.filter((call) => !call.startsWith("HERE ")), ["GET /.well-known/vietduo/environment", "logout"],
     "nothing is written to My Cloud, nor anything of its read, before it says it knows a copy; the session is signed out");
   assert.deepEqual(s.calls.filter((call) => call.startsWith("HERE ") && !call.startsWith("HERE GET ")), [], "nor anything here");
   const kept = s.deps.store.value?.clouds?.[CLOUD] ?? {};
   for (const field of ["sent", "created", "brought", "proof", "creating", "theirs"]) assert.deepEqual(Object.keys(kept[field] ?? {}), [], `nothing recorded as ${field}`);
   await assert.rejects(send.check({ copy: true }), (error) => error.code === "outdated" && error.message === OUTDATED, "a check of a copy says the same");
 
-  // My Cloud updates by itself: the copy that follows is a copy's first, this computer's MausBot arriving for the first time.
+  // My Cloud updates by itself: the copy that follows is a copy's first, this computer's VietDuo arriving for the first time.
   knows = true;
   s.calls.length = 0;
   const outcome = await send.send({ reason: "copy" });
   assert.deepEqual(outcome.result.failed, []);
   assert.deepEqual(s.calls.filter((call) => call === "POST /api/bots").length, 2, "both bots are made");
-  assert.deepEqual(Object.fromEntries(sentFields.map(({ key, ...rest }) => [key, rest])), { "bot:maus": { chief: true, first: true }, "bot:ember": { chief: false, first: undefined } },
-    "the MausBot is offered the Chief's role, as to a Cloud that always knew the rule");
+  assert.deepEqual(Object.fromEntries(sentFields.map(({ key, ...rest }) => [key, rest])), { "bot:duo": { chief: true, first: true }, "bot:ember": { chief: false, first: undefined } },
+    "the VietDuo is offered the Chief's role, as to a Cloud that always knew the rule");
 });
 
 test("a copy that stops once it began writing to My Cloud says so (`began`), and one that stops before does not", async () => {

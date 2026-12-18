@@ -58,7 +58,7 @@ describe("a login kept to some bots, and bots that share a browser", () => {
   ];
   const onePassword = { id: "1password", label: "1Password", fresh: async () => {}, items: () => [], read: async () => ({}), markUsed: () => {} } as unknown as OnePasswordLogins;
   const world = () => {
-    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "omb-bot-logins-")) });
+    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "vd-bot-logins-")) });
     const logins = new BotLogins(store, onePassword, () => bots);
     const place = { site: "capacity.example", hosts: ["capacity.example"], exactHost: false };
     return { store, logins, place };
@@ -95,7 +95,7 @@ describe("a login kept to some bots, and bots that share a browser", () => {
       items: () => items,
       refreshOnMiss: async () => { items.push({ kind: "login", id: "fake:9", site: "example.com", hosts: ["example.com"], exactHost: false, username: "late", hasTotp: false, source: "1password", bots: "all", createdAt: 0 }); },
     };
-    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "omb-bot-logins-")) });
+    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "vd-bot-logins-")) });
     const logins = new BotLogins(store, provider as unknown as OnePasswordLogins);
     expect((await logins.candidates("pepper", "example.com")).map((login) => login.username)).toEqual(["late"]);
     // A manager without one more read never breaks the fill.
@@ -139,7 +139,7 @@ describe("the secrets a bot may use", () => {
       ],
       read: async (id: string, field?: string) => { reads.push(`${id}/${field ?? ""}`); return { value: `value-of-${id}-${field ?? "main"}` }; },
     };
-    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "omb-bot-logins-")) });
+    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "vd-bot-logins-")) });
     store.saveSecret({ name: "Stripe key", value: "sk_fake-saved", source: "card", bots: ["notes"], refOnly: true });
     const logins = new BotLogins(store, provider as unknown as OnePasswordLogins, () => [], (value) => held.push(value));
     store.saveSecret({ name: "Ada's key", value: "sk_fake-ada-own", source: "card", bots: ["notes"], person: "p_ada0000000000000000000" });

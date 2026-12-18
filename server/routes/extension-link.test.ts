@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 
 import { EXTENSION_LINK_PATH, EXTENSION_LINK_TICKET_PATH, LINK_CLOSE, LINK_LIMITS, LINK_PROTOCOL } from "../../shared/browser-link.ts";
-import { extensionOrigins, MIN_EXTENSION_VERSION } from "../../shared/mausbot-protocol.ts";
+import { extensionOrigins, MIN_EXTENSION_VERSION } from "../../shared/vietduo-protocol.ts";
 import { ExtensionLinks } from "../browser/extension/links.ts";
 import { json, readBody } from "../harness/http.ts";
 import { resolveRequestAuth } from "../request-auth.ts";
@@ -18,10 +18,10 @@ import { createUpgrades } from "./upgrades.ts";
 
 // Main's own choice of the IDs it hands this server (electron/extension-grants.mjs has no typings).
 const GRANTS_MODULE: string = "../../electron/extension-grants.mjs";
-const { extensionIds, MAUSBOT_DEVELOPMENT_ID } = await import(GRANTS_MODULE) as { extensionIds(env: Record<string, string>, packaged: boolean): string; MAUSBOT_DEVELOPMENT_ID: string };
+const { extensionIds, VIETDUO_DEVELOPMENT_ID } = await import(GRANTS_MODULE) as { extensionIds(env: Record<string, string>, packaged: boolean): string; VIETDUO_DEVELOPMENT_ID: string };
 const PRODUCTION_ID = "abcdefghijklmnopabcdefghijklmnop";
 const PRODUCTION = `chrome-extension://${PRODUCTION_ID}`;
-const DEVELOPMENT = `chrome-extension://${MAUSBOT_DEVELOPMENT_ID}`;
+const DEVELOPMENT = `chrome-extension://${VIETDUO_DEVELOPMENT_ID}`;
 const INSTALLATION = "mbx_AAAAAAAAAAAAAAAAAAAAAA";
 const OTHER_INSTALLATION = "mbx_BBBBBBBBBBBBBBBBBBBBBB";
 const GRANT = "tg_AAAAAAAAAAAAAAAA";
@@ -40,7 +40,7 @@ const sockets: WebSocket[] = [];
 const downloads: Array<{ botId: string | null; threadId: string | null; url: string }> = [];
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), "omb-extension-link-"));
+  dir = mkdtempSync(join(tmpdir(), "vd-extension-link-"));
   sessions = new SessionRegistry({ file: join(dir, "sessions.json") });
   allows = true;
   mayLink = true;
@@ -57,7 +57,7 @@ beforeEach(async () => {
   const handle = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://fixture.invalid");
     if (await routes.before(req, res, url.pathname)) return;
-    const gate = resolveRequestAuth(req, { sessions, cookieName: "omb_session", streamPath: "/api/events", linkPath: EXTENSION_LINK_PATH, url, features: { sharedComputers: true } });
+    const gate = resolveRequestAuth(req, { sessions, cookieName: "vd_session", streamPath: "/api/events", linkPath: EXTENSION_LINK_PATH, url, features: { sharedComputers: true } });
     if (!gate.auth) return void json(res, gate.status, { error: gate.error, ...(gate.code ? { code: gate.code } : {}) });
     const answered = await routes.routes({ req, res, url, path: url.pathname, method: req.method ?? "GET", auth: gate.auth, json, readBody });
     if (answered === PASS && !res.headersSent) json(res, 404, { error: "not found" });
@@ -77,8 +77,8 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function mausbot(installation = INSTALLATION) {
-  return sessions.issue({ label: "MausBot (Chrome)", scopes: ["client"], installation });
+function vietduo(installation = INSTALLATION) {
+  return sessions.issue({ label: "VietDuo (Chrome)", scopes: ["client"], installation });
 }
 
 async function ticketFor(token: string, body: unknown = { installation: INSTALLATION }, contentType = "application/json") {
@@ -136,11 +136,11 @@ async function welcomed(token: string, extra: Record<string, unknown> = {}): Pro
 }
 
 describe("the link ticket", () => {
-  it("goes to MausBot's own bearer session for its own installation, for 60 seconds", async () => {
-    const { token } = mausbot();
+  it("goes to VietDuo's own bearer session for its own installation, for 60 seconds", async () => {
+    const { token } = vietduo();
     const issued = await ticketFor(token);
     expect(issued.status).toBe(201);
-    expect(issued.body.ticket).toMatch(/^omb_link_/);
+    expect(issued.body.ticket).toMatch(/^vd_link_/);
     expect(issued.body.expiresAt! - Date.now()).toBeLessThanOrEqual(LINK_LIMITS.ticketMs);
     expect((await ticketFor(token, { installation: OTHER_INSTALLATION })).body.code).toBe("browser_link_wrong_installation");
     expect((await ticketFor(token, { installation: "nope" })).status).toBe(400);
@@ -154,14 +154,14 @@ describe("the link ticket", () => {
   });
 
   it("opens one link and never a second time", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const { body } = await ticketFor(token);
     opened(await connect(body.ticket!));
     expect(await connect(body.ticket!)).toEqual({ status: 401, code: "browser_link_ticket" });
   });
 
   it("keeps at most two open per session", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const first = (await ticketFor(token)).body.ticket!;
     await ticketFor(token);
     await ticketFor(token);
@@ -169,7 +169,7 @@ describe("the link ticket", () => {
   });
 
   it("is no stream ticket, and a stream ticket opens no link", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const stream = sessions.issueStreamTicket(session.id).ticket;
     expect(await connect(stream)).toEqual({ status: 401, code: "browser_link_ticket" });
     const link = (await ticketFor(token)).body.ticket!;
@@ -180,14 +180,14 @@ describe("the link ticket", () => {
   });
 
   it("reports the session's end with its contract code once the session ended", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const { body } = await ticketFor(token);
     sessions.revoke(session.id);
     expect(await connect(body.ticket!)).toEqual({ status: 401, code: "session_revoked" });
   });
 
-  it("refuses a ticket bound to another copy of MausBot", async () => {
-    const { session } = mausbot();
+  it("refuses a ticket bound to another copy of VietDuo", async () => {
+    const { session } = vietduo();
     const { ticket } = sessions.issueTicket(session.id, "extension-link", { installation: OTHER_INSTALLATION });
     expect(await connect(ticket)).toEqual({ status: 401, code: "browser_link_wrong_installation" });
   });
@@ -195,7 +195,7 @@ describe("the link ticket", () => {
 
 describe("where a link may open", () => {
   it("a team Cloud or a hosted workspace refuses the ticket and the socket", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const { ticket } = sessions.issueTicket(session.id, "extension-link", { installation: INSTALLATION });
     allows = false;
     expect(await ticketFor(token)).toMatchObject({ status: 404, body: { code: "browser_link_not_here" } });
@@ -203,15 +203,15 @@ describe("where a link may open", () => {
   });
 
   it("a session whose person may not lend here gets no ticket and no link", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const { ticket } = sessions.issueTicket(session.id, "extension-link", { installation: INSTALLATION });
     mayLink = false;
     expect(await ticketFor(token)).toMatchObject({ status: 404, body: { code: "browser_link_not_here" } });
     expect(await connect(ticket)).toEqual({ status: 404, code: "browser_link_not_here" });
   });
 
-  it("only MausBot's origin opens it: production always, the development build only in a development app", async () => {
-    const { token } = mausbot();
+  it("only VietDuo's origin opens it: production always, the development build only in a development app", async () => {
+    const { token } = vietduo();
     const tickets = async () => (await ticketFor(token)).body.ticket!;
     expect(await connect(await tickets(), null)).toEqual({ status: 403, code: "browser_link_origin" });
     expect(await connect(await tickets(), "https://attacker.invalid")).toEqual({ status: 403, code: "browser_link_origin" });
@@ -233,8 +233,8 @@ describe("where a link may open", () => {
 });
 
 describe("the link", () => {
-  it("welcomes a current MausBot with this place's terms and answers its pings", async () => {
-    const { token } = mausbot();
+  it("welcomes a current VietDuo with this place's terms and answers its pings", async () => {
+    const { token } = vietduo();
     const link = await welcomed(token, { computerId: "cmp_1" });
     expect(await frameOf(link, "welcome")).toMatchObject({ protocol: 1, placeVersion: "9.9.9", environmentId: "env_fixture", minExtensionVersion: MIN_EXTENSION_VERSION, local: true });
     expect(links.links()).toEqual([expect.objectContaining({ installation: INSTALLATION, computerId: "cmp_1", extensionVersion: MIN_EXTENSION_VERSION })]);
@@ -243,13 +243,13 @@ describe("the link", () => {
   });
 
   it("closes 4408 when no hello comes", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const link = opened(await connect((await ticketFor(token)).body.ticket!));
     expect(await link.closed).toBe(LINK_CLOSE.helloTimeout);
   });
 
-  it("asks an old MausBot to update, and says when the place is the one behind", async () => {
-    const { token } = mausbot();
+  it("asks an old VietDuo to update, and says when the place is the one behind", async () => {
+    const { token } = vietduo();
     const old = opened(await connect((await ticketFor(token)).body.ticket!));
     old.ws.send(hello({ extensionVersion: "0.1.1" }));
     expect(await frameOf(old, "update-required")).toMatchObject({ who: "extension", minVersion: MIN_EXTENSION_VERSION });
@@ -262,7 +262,7 @@ describe("the link", () => {
   });
 
   it("closes on a bad frame, a frame before hello and another installation's hello", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const bad = opened(await connect((await ticketFor(token)).body.ticket!));
     bad.ws.send("{not json");
     expect(await bad.closed).toBe(LINK_CLOSE.badFrame);
@@ -275,7 +275,7 @@ describe("the link", () => {
   });
 
   it("a second link from the same session replaces the first", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const first = await welcomed(token);
     await welcomed(token);
     expect(await first.closed).toBe(LINK_CLOSE.replaced);
@@ -283,7 +283,7 @@ describe("the link", () => {
   });
 
   it("hears session-ended and closes 4410 when its session is revoked", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const link = await welcomed(token);
     sessions.revoke(session.id);
     expect(await frameOf(link, "session-ended")).toMatchObject({ code: "session_revoked" });
@@ -291,8 +291,8 @@ describe("the link", () => {
     expect(links.links()).toEqual([]);
   });
 
-  it("hears installation_removed when its copy of MausBot is removed from Devices", async () => {
-    const { token } = mausbot();
+  it("hears installation_removed when its copy of VietDuo is removed from Devices", async () => {
+    const { token } = vietduo();
     const link = await welcomed(token);
     sessions.revokeInstallation(INSTALLATION);
     expect(await frameOf(link, "session-ended")).toMatchObject({ code: "installation_removed" });
@@ -303,8 +303,8 @@ describe("the link", () => {
 describe("tabs and ops over the link", () => {
   const event = (body: Record<string, unknown>) => JSON.stringify({ v: 1, t: "event", ...body });
 
-  it("an op reaches MausBot with its budget, and its result comes back to the caller", async () => {
-    const { token, session } = mausbot();
+  it("an op reaches VietDuo with its budget, and its result comes back to the caller", async () => {
+    const { token, session } = vietduo();
     const link = await welcomed(token);
     const live = links.link(session.id)!;
     const pending = live.ops.request({ op: "status", args: {}, tab: { grant: GRANT }, botId: "b1", threadId: "t1", remainingMs: 12_000 });
@@ -315,7 +315,7 @@ describe("tabs and ops over the link", () => {
   });
 
   it("keeps each tab's grant, the person's hold on it, and stops the conversation that used the tab when its page downloads", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const link = await welcomed(token);
     const live = links.link(session.id)!;
     const OTHER_GRANT = "tg_BBBBBBBBBBBBBBBB";
@@ -334,21 +334,21 @@ describe("tabs and ops over the link", () => {
     await link.closed;
     const again = await welcomed(token);
     again.ws.send(event({ event: "tab.download", grant: OTHER_GRANT, url: "https://example.org/a.csv" }));
-    await expect.poll(() => downloads.at(-1), { message: "and still after MausBot reconnects" }).toEqual(expect.objectContaining({ threadId: "t2" }));
+    await expect.poll(() => downloads.at(-1), { message: "and still after VietDuo reconnects" }).toEqual(expect.objectContaining({ threadId: "t2" }));
     again.ws.send(event({ event: "tab.ended", grant: GRANT, reason: "debugger-cancelled" }));
     await expect.poll(() => links.link(session.id)?.grants()).toEqual([]);
   });
 
   it("drops an open link once its person may no longer link here (shared computers off, or the lending rule)", async () => {
-    const { token } = mausbot();
+    const { token } = vietduo();
     const link = await welcomed(token);
     holds = false;
     links.sweep();
-    expect(await link.closed, "not as a dead session: MausBot keeps its sign-in").toBe(LINK_CLOSE.notHere);
+    expect(await link.closed, "not as a dead session: VietDuo keeps its sign-in").toBe(LINK_CLOSE.notHere);
   });
 
   it("answers a waiting op as lost when the link closes", async () => {
-    const { token, session } = mausbot();
+    const { token, session } = vietduo();
     const link = await welcomed(token);
     const pending = links.link(session.id)!.ops.request({ op: "status", args: {}, tab: { grant: GRANT }, botId: "b1", threadId: "t1", remainingMs: 30_000 });
     await frameOf(link, "op");

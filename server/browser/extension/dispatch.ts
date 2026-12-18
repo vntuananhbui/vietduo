@@ -1,5 +1,5 @@
 // Runs one browser tool call in the person's Chrome: the same tools and answers as a bot's own browser, carried out as
-// operations over MausBot's browser link. The extension enforces its own rules; besides those, this place itself never
+// operations over VietDuo's browser link. The extension enforces its own rules; besides those, this place itself never
 // sends a page to open that isn't a website (http or https), nor, except on This computer, a local or private address.
 import { readFile, stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
@@ -21,7 +21,7 @@ const FOLLOW_UP_MS = 5_000;
 const MAX_TEXT = 40_000;
 const DEFAULT_TEXT = 20_000;
 
-export const LINK_LOST = "MausBot in the person's Chrome disconnected. Ask them to open MausBot in Chrome, then try again.";
+export const LINK_LOST = "VietDuo in the person's Chrome disconnected. Ask them to open VietDuo in Chrome, then try again.";
 export const LINK_TIMEOUT = "The person's Chrome didn't answer in time, so the step may or may not have run. Take a fresh snapshot before you try again.";
 export const LINK_CANCELLED = "The step in the person's Chrome was stopped.";
 const NO_TAB = "No tab is open for you in the person's Chrome. Call agent_browser_open, or ask the person to hand you a tab.";

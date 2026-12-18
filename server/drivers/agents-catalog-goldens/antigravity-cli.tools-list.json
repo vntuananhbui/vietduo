@@ -1489,7 +1489,7 @@
           "run_on": {
             "type": "string",
             "enum": [
-              "maus",
+              "duo",
               "box"
             ]
           },

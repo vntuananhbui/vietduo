@@ -33,7 +33,7 @@ describe("Qoder ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-qoder-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-qoder-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();

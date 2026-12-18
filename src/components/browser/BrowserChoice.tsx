@@ -8,8 +8,8 @@ import { Segmented } from "../bot-panel/rows";
 type Where = "builtIn" | "myChrome";
 
 /**
- * One click between the built-in browser and the person's own Chrome through MausBot, shown once MausBot is connected
- * (or the bot already uses it). My Chrome puts the bot on the first My Chrome (MausBot) profile, making one if there is
+ * One click between the built-in browser and the person's own Chrome through VietDuo, shown once VietDuo is connected
+ * (or the bot already uses it). My Chrome puts the bot on the first My Chrome (VietDuo) profile, making one if there is
  * none; Built-in puts it back on its own browser.
  */
 export function BrowserChoice({ bot }: { bot: Bot }) {
@@ -19,9 +19,9 @@ export function BrowserChoice({ bot }: { bot: Bot }) {
   const [error, setError] = useState("");
   const current = state.bots?.find((candidate) => candidate.id === bot.id) ?? bot;
   const profiles = state.config?.browserProfiles ?? [];
-  const mausbot = state.config?.browserEngine?.mausbot;
-  const onChrome = profiles.some((profile) => profile.id === current.browserProfile && profile.browser === "mausbot");
-  if (!mausbot || (!mausbot.connected && !onChrome)) return null;
+  const vietduo = state.config?.browserEngine?.vietduo;
+  const onChrome = profiles.some((profile) => profile.id === current.browserProfile && profile.browser === "vietduo");
+  if (!vietduo || (!vietduo.connected && !onChrome)) return null;
 
   const choose = async (where: Where) => {
     if (busy || (where === "myChrome") === onChrome) return;
@@ -30,9 +30,9 @@ export function BrowserChoice({ bot }: { bot: Bot }) {
     try {
       let profileId: string | null = null;
       if (where === "myChrome") {
-        let target: BrowserProfile | undefined = profiles.find((profile) => profile.browser === "mausbot");
+        let target: BrowserProfile | undefined = profiles.find((profile) => profile.browser === "vietduo");
         if (!target) {
-          target = { id: newBrowserProfileId(), name: t("settings.profiles.myChromeMausBot"), browser: "mausbot" };
+          target = { id: newBrowserProfileId(), name: t("settings.profiles.myChromeVietDuo"), browser: "vietduo" };
           const config: ConfigStatus = await api("/api/config", { method: "PATCH", body: JSON.stringify(browserProfilesMutation(profiles, [...profiles, target])) });
           dispatch({ type: "configStatus", config });
         }

@@ -2,11 +2,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { CHILD_REPORT, LATE_CHILD_REPORT, claudeSubagentReports } from "./testing/claude-subagent-fixture.ts";
 
 it("publishes only the parent reply when native workers return long and late reports", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-child-chat-")), path = join(scratch, "frames.json");
+  const scratch = mkdtempSync(join(tmpdir(), "vd-child-chat-")), path = join(scratch, "frames.json");
   writeFileSync(path, JSON.stringify(claudeSubagentReports()));
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_EXTRA_FRAMES: path });
   const { url, dataDir } = fixture.info;

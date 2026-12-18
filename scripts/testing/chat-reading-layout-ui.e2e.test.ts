@@ -6,13 +6,13 @@ import { expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { runControlOmb } from "../control-omb.ts";
-import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-omb-ui.ts";
+import { runControlOmb } from "../control-vietduo.ts";
+import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-vd-ui.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const forced = process.env.OMB_UI_E2E === "1";
+const forced = process.env.VIETDUO_UI_E2E === "1";
 const enabled = forced || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
-if (!enabled) console.log("skipping chat reading-layout UI e2e: set OMB_UI_E2E=1 to install the pinned browser");
+if (!enabled) console.log("skipping chat reading-layout UI e2e: set VIETDUO_UI_E2E=1 to install the pinned browser");
 
 const reply = [
   "# Reading fixture",
@@ -56,7 +56,7 @@ const measureExpression = `(() => {
   let info: { ui: string; url: string; botId: string; dataDir: string; logPath: string } | undefined;
   const receipts: Record<string, unknown> = { measurements: [], textSizes: [] };
   try {
-    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-omb.ts"), "ui", "launch"], {
+    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-vietduo.ts"), "ui", "launch"], {
       cwd: ROOT,
       env: { ...process.env, FAKE_CLAUDE_REPLIES: JSON.stringify([reply]) },
       stdio: ["ignore", "pipe", "pipe"],
@@ -69,10 +69,10 @@ const measureExpression = `(() => {
       try { info = JSON.parse(stdout.slice(stdout.indexOf("{"))); return Boolean(info?.ui); } catch { return false; }
     }, { timeout: forced ? 600_000 : 180_000, interval: 250 }).toBe(true);
 
-    evidence = process.env.OMB_CHAT_LAYOUT_EVIDENCE_DIR
-      ? resolve(ROOT, process.env.OMB_CHAT_LAYOUT_EVIDENCE_DIR)
-      : process.env.OMB_UI_EVIDENCE_DIR
-        ? resolve(ROOT, process.env.OMB_UI_EVIDENCE_DIR, "chat-reading-layout")
+    evidence = process.env.VIETDUO_CHAT_LAYOUT_EVIDENCE_DIR
+      ? resolve(ROOT, process.env.VIETDUO_CHAT_LAYOUT_EVIDENCE_DIR)
+      : process.env.VIETDUO_UI_EVIDENCE_DIR
+        ? resolve(ROOT, process.env.VIETDUO_UI_EVIDENCE_DIR, "chat-reading-layout")
         : join(dirname(info!.logPath), "chat-reading-layout");
     mkdirSync(evidence, { recursive: true });
     const save = () => writeFileSync(join(evidence!, "receipt.json"), JSON.stringify(receipts, null, 2));
@@ -86,7 +86,7 @@ const measureExpression = `(() => {
 
     for (const skin of ["midnight", "daylight"]) {
       for (const advanced of [false, true]) {
-        await evaluate(`localStorage.setItem('omb-skin', '${skin}'); localStorage.setItem('omb-advanced-mode', '${advanced ? "1" : "0"}'); location.reload(); true`);
+        await evaluate(`localStorage.setItem('vd-skin', '${skin}'); localStorage.setItem('vd-advanced-mode', '${advanced ? "1" : "0"}'); location.reload(); true`);
         await expect.poll(() => evaluate(`Boolean(${measureExpression})`), { timeout: 30_000 }).toBe(true);
         for (const width of [1440, 800]) {
           await agentBrowser(browser.binary, sessionEnv(browser), ["set", "viewport", String(width), "900"]);

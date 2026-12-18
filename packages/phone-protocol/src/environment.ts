@@ -4,7 +4,7 @@ export type ServerPlatform = "aix" | "android" | "cygwin" | "darwin" | "freebsd"
 /** How an operator's server was installed. */
 export type ServerInstall = "npx" | "global" | "docker" | "source" | "podman-service";
 
-/** GET /.well-known/openmausbot/environment, served without auth, and the `environment` of a POST /api/auth/pair answer:
+/** GET /.well-known/vietduo/environment, served without auth, and the `environment` of a POST /api/auth/pair answer:
  * a saved connection checks it still reaches the same server. To a caller not signed in, an unnamed server's `label` is
  * "" (never its host name) and `platform` is left out. */
 export interface EnvironmentDescriptor {
@@ -35,7 +35,7 @@ export interface EnvironmentDescriptor {
     parallelJobs?: true;
     /** A lent computer may say it runs the MCP servers saved here that run on it (mcp_tools, mcp_call). Never a team Cloud. */
     lentMcp?: true;
-    /** A person's own OMB Cloud home. */
+    /** A person's own VietDuo Cloud home. */
     cloudHome?: true;
     /** A team's Cloud home: `label` is the team's name. */
     cloudTeam?: true;
@@ -69,7 +69,7 @@ export interface EnvironmentDescriptor {
     emailSignIn?: boolean;
     /** GET /api/threads/:id/job answers, long-polled (the headless CLI needs it). */
     jobs: true;
-    /** What MausBot, the Chrome extension, may do here. Absent where it may do nothing. */
+    /** What VietDuo, the Chrome extension, may do here. Absent where it may do nothing. */
     extension?: ExtensionCapabilities;
   };
 }
@@ -87,7 +87,7 @@ export interface ExtensionCapabilities {
   emailApp: boolean;
   /** Signing in to a hosted workspace from the extension. */
   hostedApp: boolean;
-  /** This place trusts MausBot's extension ID, so a code MausBot redeems here is bound to its copy (its gate, its removal).
+  /** This place trusts VietDuo's extension ID, so a code VietDuo redeems here is bound to its copy (its gate, its removal).
    * The desktop asks for a Cloud's grant only where this is true. Absent from older places. */
   bind?: boolean;
 }

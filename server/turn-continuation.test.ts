@@ -8,13 +8,13 @@ import { classifyContinuable, writeTurnHandoff } from "./turn-continuation.ts";
 let temp: string | undefined;
 afterEach(() => {
   if (temp) { rmSync(temp, { recursive: true, force: true }); temp = undefined; }
-  delete process.env.OMB_DATA_DIR;
+  delete process.env.VIETDUO_DATA_DIR;
   vi.restoreAllMocks();
 });
 
 function withTempDataDir(): string {
-  temp = mkdtempSync(join(tmpdir(), "omb-handoff-"));
-  process.env.OMB_DATA_DIR = temp;
+  temp = mkdtempSync(join(tmpdir(), "vd-handoff-"));
+  process.env.VIETDUO_DATA_DIR = temp;
   return temp;
 }
 
@@ -128,9 +128,9 @@ describe("writeTurnHandoff", () => {
     expect(text).toContain("b".repeat(3000));
   });
 
-  it("returns an absolute handoff when OMB_DATA_DIR is relative", () => {
+  it("returns an absolute handoff when VIETDUO_DATA_DIR is relative", () => {
     const dir = withTempDataDir();
-    process.env.OMB_DATA_DIR = relative(process.cwd(), dir);
+    process.env.VIETDUO_DATA_DIR = relative(process.cwd(), dir);
     const path = writeTurnHandoff({ threadId: "relative", turnId: "turn", toolCalls: 0, task: "Continue", messages: [] });
     expect(path).not.toBeNull();
     expect(isAbsolute(path!)).toBe(true);
@@ -139,9 +139,9 @@ describe("writeTurnHandoff", () => {
   });
 
   it("returns null when the handoff cannot be written", () => {
-    process.env.OMB_DATA_DIR = join(tmpdir(), "omb-handoff-", "does-not-exist", "nested");
+    process.env.VIETDUO_DATA_DIR = join(tmpdir(), "vd-handoff-", "does-not-exist", "nested");
     expect(writeTurnHandoff({ threadId: "t", turnId: "u", toolCalls: 0, task: "Continue", messages: [] })).not.toBeNull();
-    rmSync(join(tmpdir(), "omb-handoff-"), { recursive: true, force: true });
+    rmSync(join(tmpdir(), "vd-handoff-"), { recursive: true, force: true });
   });
 });
 

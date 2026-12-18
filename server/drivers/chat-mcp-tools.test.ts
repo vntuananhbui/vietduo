@@ -49,7 +49,7 @@ const twoToolBody = `if (message.method === "tools/list") { reply(message, { too
 
 describe("configured MCP environment", () => {
   it("keeps an npm cache that works and preserves an explicit override", () => {
-    const cache = mkdtempSync(join(tmpdir(), "omb-npm-cache-"));
+    const cache = mkdtempSync(join(tmpdir(), "vd-npm-cache-"));
     try {
       const inherited = { npm_config_cache: cache, PATH: "/bin" };
       expect(chatMcpEnvironment({}, inherited).npm_config_cache).toBe(cache);
@@ -62,20 +62,20 @@ describe("configured MCP environment", () => {
   it("strips the workspace, provider and control-plane secrets, and lets the server set its own", () => {
     const inherited = {
       PATH: "/bin", ORDINARY_SETTING: "kept",
-      OPENAI_COMPAT_API_KEY: "workspace-key", omb_composio_broker_token: "broker-token",
-      openai_api_key: "provider-key", ANTHROPIC_API_KEY: "provider-key", OMB_CLOUD_AI_TOKEN: "cloud-token",
+      OPENAI_COMPAT_API_KEY: "workspace-key", vd_composio_broker_token: "broker-token",
+      openai_api_key: "provider-key", ANTHROPIC_API_KEY: "provider-key", VIETDUO_CLOUD_AI_TOKEN: "cloud-token",
     };
     const env = chatMcpEnvironment({ MCP_TOKEN: "its own", ANTHROPIC_API_KEY: "explicitly given" }, inherited);
     expect(env).toMatchObject({ ORDINARY_SETTING: "kept", MCP_TOKEN: "its own", ANTHROPIC_API_KEY: "explicitly given" });
     expect(env.OPENAI_COMPAT_API_KEY).toBeUndefined();
-    expect(env.omb_composio_broker_token).toBeUndefined();
+    expect(env.vd_composio_broker_token).toBeUndefined();
     expect(env.openai_api_key).toBeUndefined();
-    expect(env.OMB_CLOUD_AI_TOKEN).toBeUndefined();
+    expect(env.VIETDUO_CLOUD_AI_TOKEN).toBeUndefined();
   });
 });
 
 function fixture(body = "", toolSchema: Record<string, unknown> = schema, annotations?: Record<string, unknown>) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-chat-mcp-"));
   dirs.push(dir);
   const script = join(dir, "fake-mcp.mjs");
   const receipt = join(dir, "receipt.json");
@@ -97,7 +97,7 @@ function fixture(body = "", toolSchema: Record<string, unknown> = schema, annota
         const message = JSON.parse(line);
         calls.push(message);
         if (message.method !== "notifications/cancelled") {
-          writeFileSync(receipt, JSON.stringify({pid:process.pid,path:process.env.PATH,omb:Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith("OMB_"))),calls}));
+          writeFileSync(receipt, JSON.stringify({pid:process.pid,path:process.env.PATH,vietduo:Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith("VIETDUO_"))),calls}));
         }
         ${body}
         if (message.method === "initialize") reply(message, {protocolVersion:"2024-11-05",capabilities:{tools:{}}});
@@ -112,7 +112,7 @@ function fixture(body = "", toolSchema: Record<string, unknown> = schema, annota
   const server: { command: string; args: string[]; env: Record<string, string> } = { command: script, args: [], env: { RECEIPT: receipt } };
   return {
     dir, receipt, controller, server,
-    read: () => JSON.parse(readFileSync(receipt, "utf8")) as { pid: number; path: string; omb: Record<string, string>; calls: Array<{ method: string; params?: { name?: string; arguments?: unknown } }> },
+    read: () => JSON.parse(readFileSync(receipt, "utf8")) as { pid: number; path: string; vietduo: Record<string, string>; calls: Array<{ method: string; params?: { name?: string; arguments?: unknown } }> },
     async mount(computerUse = false, localComputer = false, toolScope?: ToolScope, resultFolder?: string, serverName = "audit", scrub?: (text: string) => string) {
       const session = await mountChatTools(localComputer ? { localComputer: server } : { custom: { [serverName]: server } }, controller.signal, computerUse, toolScope,
         undefined, undefined, resultFolder, scrub);
@@ -278,7 +278,7 @@ describe("Chat MCP session", () => {
       sessions.push(session);
       const [definition] = session.definitions;
       expect(schemaBytes(definition!.function.parameters)).toBeLessThanOrEqual(12_000);
-      expect(definition!.function.description).toContain("OpenMausBot shortened this tool's parameters to fit Kimi's size limit");
+      expect(definition!.function.description).toContain("VietDuo shortened this tool's parameters to fit Kimi's size limit");
       expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^chat-mcp: audit: kept only the top-level fields of tool "write"'s parameters/));
       expect(() => session.validate("audit_write", { field_000: { label: 5 } })).toThrow("input schema");
       expect(() => session.validate("audit_write", { field_000: { label: "five" } })).not.toThrow();
@@ -303,14 +303,14 @@ describe("Chat MCP session", () => {
   });
 
   it("keeps the operator's control-plane secrets from a chat bot's tool servers, but not what the descriptor grants", async () => {
-    const secrets = ["OMB_CLOUD_READY_TOKEN", "OMB_CLOUD_BOOTSTRAP", "OMB_LICENSE_KEY", "OMB_INSTALLATION_CREDENTIAL"];
+    const secrets = ["VIETDUO_CLOUD_READY_TOKEN", "VIETDUO_CLOUD_BOOTSTRAP", "VIETDUO_LICENSE_KEY", "VIETDUO_INSTALLATION_CREDENTIAL"];
     for (const name of secrets) vi.stubEnv(name, "should-not-leak");
-    vi.stubEnv("OMB_CLOUDFLARED_PATH", "/usr/local/bin/cloudflared");
+    vi.stubEnv("VIETDUO_CLOUDFLARED_PATH", "/usr/local/bin/cloudflared");
     const f = fixture();
-    f.server.env = { ...f.server.env, OMB_COMMS_TOKEN: "turn-capability" };
+    f.server.env = { ...f.server.env, VIETDUO_COMMS_TOKEN: "turn-capability" };
     await f.mount();
-    const seen = f.read().omb;
-    expect(seen).toMatchObject({ OMB_CLOUDFLARED_PATH: "/usr/local/bin/cloudflared", OMB_COMMS_TOKEN: "turn-capability" });
+    const seen = f.read().vietduo;
+    expect(seen).toMatchObject({ VIETDUO_CLOUDFLARED_PATH: "/usr/local/bin/cloudflared", VIETDUO_COMMS_TOKEN: "turn-capability" });
     for (const name of secrets) expect(seen).not.toHaveProperty(name);
   });
 
@@ -512,8 +512,8 @@ describe("Chat MCP session", () => {
 
   describe("how long a server gets to start", () => {
     it("is about half a minute on a Cloud home, twenty seconds for the app's own servers on Windows and eight seconds elsewhere", () => {
-      expect(mcpStartupMs({ OMB_CLOUD_ROLE: "home" }, "win32")).toBe(30_000);
-      expect(mcpStartupMs({ OMB_CLOUD_ROLE: "team" }, "linux", false)).toBe(30_000);
+      expect(mcpStartupMs({ VIETDUO_CLOUD_ROLE: "home" }, "win32")).toBe(30_000);
+      expect(mcpStartupMs({ VIETDUO_CLOUD_ROLE: "team" }, "linux", false)).toBe(30_000);
       expect(mcpStartupMs({}, "win32")).toBe(20_000);
       expect(mcpStartupMs({}, "win32", false)).toBe(8_000);
       expect(mcpStartupMs({}, "darwin")).toBe(8_000);
@@ -524,7 +524,7 @@ describe("Chat MCP session", () => {
       expect(agentsStartupMs({}, "darwin")).toBe(20_000);
       expect(agentsStartupMs({}, "linux")).toBe(20_000);
       expect(agentsStartupMs({}, "win32")).toBe(20_000);
-      expect(agentsStartupMs({ OMB_CLOUD_ROLE: "home" }, "linux")).toBe(30_000);
+      expect(agentsStartupMs({ VIETDUO_CLOUD_ROLE: "home" }, "linux")).toBe(30_000);
     });
 
     // tools/list needs a budget that outlasts the child's own start, or the overrun would land in initialize.
@@ -752,7 +752,7 @@ describe("Chat MCP session", () => {
   describe("a result over 50KB with a working folder", () => {
     const big = "line of a big kDrive file as base64 text ".repeat(5000);
     const bigFixture = () => fixture(`if (message.method === "tools/call") { reply(message,{content:[{type:"text",text:${JSON.stringify(big)}}]}); continue; }`);
-    const workFolder = () => { const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-work-")); dirs.push(dir); return dir; };
+    const workFolder = () => { const dir = mkdtempSync(join(tmpdir(), "vd-chat-mcp-work-")); dirs.push(dir); return dir; };
 
     it("is saved whole to a file there, and the model gets its start and the path", async () => {
       const f = bigFixture();
@@ -998,7 +998,7 @@ describe("Chat MCP shutdown verdict", () => {
 const grantFor = (server: string, tool: string) => expect.stringMatching(new RegExp(`^\\["${server}","[0-9a-f]{64}","${tool}"\\]$`));
 
 describe("Chat MCP approvals by server", () => {
-  it("asks nothing for OpenMausBot's agents server, and grants no session-wide allow on the person's computer", async () => {
+  it("asks nothing for VietDuo's agents server, and grants no session-wide allow on the person's computer", async () => {
     const agents = fixture(); const audit = fixture(); const computer = fixture();
     const session = await mountChatTools({
       agents: agents.server, custom: { audit: audit.server },
@@ -1766,7 +1766,7 @@ describe("Chat MCP servers starting in the background", () => {
   const names = (session: ChatToolSession) => session.definitions.map((definition) => definition.function.name);
   /** A file whose path a catalog server waits on: the test writes it once the server may start. */
   const gate = () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-mcp-gate-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-chat-mcp-gate-"));
     dirs.push(dir);
     return join(dir, "go");
   };

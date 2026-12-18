@@ -9,7 +9,7 @@ import type { ChromeRoute } from "../device-links.ts";
 import type { EngineBrowsers } from "../engine-memory.ts";
 import type { Store } from "../store.ts";
 import type { TurnOwner, TurnResources } from "../turn-resources.ts";
-import type { MausBotBrowser } from "./browser-mausbot.ts";
+import type { VietDuoBrowser } from "./browser-vietduo.ts";
 
 export interface BrowserHostDeps {
   cfg: AppConfig;
@@ -35,8 +35,8 @@ export interface BrowserHostDeps {
   lendRefusal?(turn: TurnOwner): CloudLendingRefusal | "memory-changed" | "memory-changed-here" | null;
   /** My Cloud's way to the person's own Chrome on the computer that lends it, and which computer that is. */
   lentChrome?: { route(turn?: TurnOwner): ChromeRoute | null; lender(turn?: TurnOwner): ChromeLender | null };
-  /** The person's own Chrome through MausBot, where this place lends it (browser-mausbot.ts). */
-  mausbot?: MausBotBrowser;
+  /** The person's own Chrome through VietDuo, where this place lends it (browser-vietduo.ts). */
+  vietduo?: VietDuoBrowser;
   /** The engine memory guard, told which browsers each thread's turn starts or holds. */
   /** `selfHosted`: turns wait for room on this server, under its pids limit, and so do its bots' browsers. */
   engineMemory?: { useBrowsers(browsers: EngineBrowsers): void; selfHosted?(): boolean; roomFactor?(): number; reclaimIdle?(): Promise<boolean>; memoryShort?(times?: number): boolean; stopForBrowser?(threadId: string): boolean };

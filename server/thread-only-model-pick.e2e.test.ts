@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-vietduo.ts";
 
 const sonnet = { instanceId: "claude", model: "claude-sonnet-5" };
 const opus = { instanceId: "claude", model: "claude-opus-5" };

@@ -14,37 +14,37 @@ afterEach(() => {
 
 describe("enterprise hook point", () => {
   it("requires an explicit operator policy on a complete portal-managed non-desktop workspace", () => {
-    const env = { OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_PUBLIC_URL: "https://acme.example.test",
-      OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" };
+    const env = { VIETDUO_ADMIN_URL: "https://admin.example.test", VIETDUO_ADMIN_WORKSPACE: "acme", VIETDUO_PUBLIC_URL: "https://acme.example.test",
+      VIETDUO_ADMIN_MEMBERSHIP: "portal", VIETDUO_SHARED_WORKSPACE_FULL_ACCESS: "1" };
     expect(sharedWorkspaceFullAccessConfigured(env)).toBe(true);
     for (const patch of [
-      { OMB_SHARED_WORKSPACE_FULL_ACCESS: undefined }, { OMB_SHARED_WORKSPACE_FULL_ACCESS: "true" },
-      { OMB_DESKTOP_PARENT: "1" }, { OMB_ADMIN_MEMBERSHIP: "local" }, { OMB_ADMIN_MEMBERSHIP: undefined },
-      { OMB_ADMIN_URL: "http://admin.example.test" }, { OMB_PUBLIC_URL: "" }, { OMB_ADMIN_WORKSPACE: "" },
+      { VIETDUO_SHARED_WORKSPACE_FULL_ACCESS: undefined }, { VIETDUO_SHARED_WORKSPACE_FULL_ACCESS: "true" },
+      { VIETDUO_DESKTOP_PARENT: "1" }, { VIETDUO_ADMIN_MEMBERSHIP: "local" }, { VIETDUO_ADMIN_MEMBERSHIP: undefined },
+      { VIETDUO_ADMIN_URL: "http://admin.example.test" }, { VIETDUO_PUBLIC_URL: "" }, { VIETDUO_ADMIN_WORKSPACE: "" },
     ]) expect(sharedWorkspaceFullAccessConfigured({ ...env, ...patch })).toBe(false);
-    expect(sharedWorkspaceFullAccessConfigured({ OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" })).toBe(false);
+    expect(sharedWorkspaceFullAccessConfigured({ VIETDUO_SHARED_WORKSPACE_FULL_ACCESS: "1" })).toBe(false);
   });
   it("is never a hosted workspace: this build has no licence layer to open one, whatever the environment says", () => {
-    for (const env of [{}, { OMB_PUBLIC_URL: "https://legacy.example.test" }, { OMB_ADMIN_URL: "" }, { OMB_ADMIN_WORKSPACE: "acme" }, { OMB_ADMIN_MEMBERSHIP: "portal" }]) {
+    for (const env of [{}, { VIETDUO_PUBLIC_URL: "https://legacy.example.test" }, { VIETDUO_ADMIN_URL: "" }, { VIETDUO_ADMIN_WORKSPACE: "acme" }, { VIETDUO_ADMIN_MEMBERSHIP: "portal" }]) {
       expect(hostedWorkspaceConfigured(env)).toBe(false);
     }
-    const dir = mkdtempSync(join(tmpdir(), "omb-workspace-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-workspace-"));
     dirs.push(dir);
     const sessions = new SessionRegistry({ file: join(dir, "sessions.json") });
     expect(createWorkspaceAccess({ sessions, cookieName: "session", closeSessionStreams() {}, env: {} })).toBeNull();
-    expect(createWorkspaceAccess({ sessions, cookieName: "session", closeSessionStreams() {}, env: { OMB_ADMIN_WORKSPACE: "acme" } })).toBeNull();
+    expect(createWorkspaceAccess({ sessions, cookieName: "session", closeSessionStreams() {}, env: { VIETDUO_ADMIN_WORKSPACE: "acme" } })).toBeNull();
   });
   it("requires complete valid hosted configuration before opting into portal membership", () => {
-    const env = { OMB_ADMIN_URL: "https://admin.example.test", OMB_ADMIN_WORKSPACE: "acme", OMB_PUBLIC_URL: "https://acme.example.test" };
+    const env = { VIETDUO_ADMIN_URL: "https://admin.example.test", VIETDUO_ADMIN_WORKSPACE: "acme", VIETDUO_PUBLIC_URL: "https://acme.example.test" };
     expect(hostedWorkspaceConfiguration(env)?.portalMembership).toBe(false);
-    expect(hostedWorkspaceConfiguration({ ...env, OMB_ADMIN_MEMBERSHIP: "portal" })?.portalMembership).toBe(true);
-    expect(hostedWorkspaceConfiguration({ ...env, OMB_ADMIN_MEMBERSHIP: "local" })?.portalMembership).toBe(false);
-    for (const patch of [{ OMB_ADMIN_URL: "" }, { OMB_PUBLIC_URL: "http://acme.example.test" }, { OMB_ADMIN_WORKSPACE: "" }, { OMB_ADMIN_MEMBERSHIP: "PORTAL" }]) {
-      expect(hostedWorkspaceConfiguration({ ...env, OMB_ADMIN_MEMBERSHIP: "portal", ...patch })).toBeNull();
+    expect(hostedWorkspaceConfiguration({ ...env, VIETDUO_ADMIN_MEMBERSHIP: "portal" })?.portalMembership).toBe(true);
+    expect(hostedWorkspaceConfiguration({ ...env, VIETDUO_ADMIN_MEMBERSHIP: "local" })?.portalMembership).toBe(false);
+    for (const patch of [{ VIETDUO_ADMIN_URL: "" }, { VIETDUO_PUBLIC_URL: "http://acme.example.test" }, { VIETDUO_ADMIN_WORKSPACE: "" }, { VIETDUO_ADMIN_MEMBERSHIP: "PORTAL" }]) {
+      expect(hostedWorkspaceConfiguration({ ...env, VIETDUO_ADMIN_MEMBERSHIP: "portal", ...patch })).toBeNull();
     }
-    const dir = mkdtempSync(join(tmpdir(), "omb-workspace-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-workspace-"));
     dirs.push(dir);
-    const invalid = { OMB_ADMIN_MEMBERSHIP: "portal" };
+    const invalid = { VIETDUO_ADMIN_MEMBERSHIP: "portal" };
     const sessions = new SessionRegistry({ file: join(dir, "sessions.json"), portalMembership: hostedWorkspaceConfiguration(invalid)?.portalMembership === true });
     const issued = sessions.issuePortal({ email: "member@example.test", grant: "g".repeat(43), scopes: ["client"] });
     expect(sessions.authenticate(issued.token)).toBeNull();
@@ -55,7 +55,7 @@ describe("enterprise hook point", () => {
     expect(editionStatus()).toEqual({ edition: "oss", features: [] });
     expect(entitled("whitelabel")).toBe(false);
     expect(entitled("admin")).toBe(false);
-    expect(describeEdition(editionStatus())).toBe("openmausbot open-source edition");
+    expect(describeEdition(editionStatus())).toBe("vietduo open-source edition");
     expect(licenseWarning(editionStatus())).toBeNull();
     expect(editionForMembers(editionStatus())).toEqual({ edition: "oss", features: [] });
   });

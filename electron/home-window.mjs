@@ -78,7 +78,7 @@ function followedCloud(kept, state) {
 
 /**
  * Who the window opens. `journal`: one-home.json read back; `frozenCloud`: this computer's freeze marker when there is no
- * journal (its Cloud's origin, or true when it names none); `state`: the MausBot Cloud sign-in's state. An ended My Cloud
+ * journal (its Cloud's origin, or true when it names none); `state`: the VietDuo Cloud sign-in's state. An ended My Cloud
  * sends home only a computer that moved to that Cloud; a freeze that names another Cloud of the signed-in person's own list
  * is theirs, and opens that Cloud.
  * @returns {{ kind: "computer" } | { kind: "cloud", origin: string } | { kind: "signin", other?: true }}
@@ -436,7 +436,7 @@ export function createHomeWindow(deps) {
     clearRetry();
   }
   const signInNeeded = () => ["reauth-required", "signed-out"].includes(state()?.status);
-  /** This device has no MausBot Cloud sign-in to pair a team with (homeOf's rule for My Cloud). */
+  /** This device has no VietDuo Cloud sign-in to pair a team with (homeOf's rule for My Cloud). */
   const signedOut = () => { const current = state(); return !current?.account?.id || ["signed-out", "connecting"].includes(current.status); };
   /** The session's list's word for My Cloud (the account's primary Cloud), else null: an older Admin, or one it doesn't list. */
   const myListed = () => { const current = state(); return current?.status === "connected" && Array.isArray(current.clouds) ? current.clouds.find((cloud) => cloud.primary) ?? null : null; };
@@ -475,7 +475,7 @@ export function createHomeWindow(deps) {
   async function redeem(origin, grant) {
     try {
       const response = await cookieFetch(`${origin}/api/auth/pair`, { method: "POST", credentials: "include", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15_000),
-        headers: { "content-type": "application/json", origin }, body: JSON.stringify({ code: grant.code, cookie: true, label: "OpenMausBot app" }) });
+        headers: { "content-type": "application/json", origin }, body: JSON.stringify({ code: grant.code, cookie: true, label: "VietDuo app" }) });
       await response.body?.cancel?.().catch(() => {});
       return response.ok;
     } catch { return false; }
@@ -703,7 +703,7 @@ export function createHomeWindow(deps) {
 
   async function version(origin) {
     try {
-      const response = await cookieFetch(`${origin}/.well-known/openmausbot/environment`, { cache: "no-store", redirect: "error",
+      const response = await cookieFetch(`${origin}/.well-known/vietduo/environment`, { cache: "no-store", redirect: "error",
         signal: AbortSignal.timeout(LOOK_MS), headers: { accept: "application/json", ...BACKGROUND_HEADERS } });
       const body = response.ok ? await response.json() : null;
       return typeof body?.version === "string" ? body.version : null;
@@ -810,18 +810,18 @@ export function createHomeWindow(deps) {
       if (pressed) { waits.pressed(); const reading = account()?.freshen?.(); if (reading) void Promise.resolve(reading).then(() => show(), () => {}).catch(() => {}); }
       return show();
     },
-    /** The screen's one button: this device's MausBot Cloud sign-in, again, and always something the person sees. A sign-in
+    /** The screen's one button: this device's VietDuo Cloud sign-in, again, and always something the person sees. A sign-in
      * open in the browser and still good opens again; one that expired or never got that far starts afresh. One with an
      * account My Cloud isn't (`other`) ends first, so the browser can sign in another; one that is still good reads the
      * session and looks again, and if that still says sign in, it ends and the browser signs in afresh. A sign-in that
      * can't start rejects, so the screen says so. */
     async signIn() {
       const client = account();
-      if (!client) throw new Error("MausBot Cloud sign-in isn't available in this app.");
+      if (!client) throw new Error("VietDuo Cloud sign-in isn't available in this app.");
       const started = () => {
         if (["connecting", "connected"].includes(client.state().status)) return;
         log(`home: Sign in did not start a sign-in (${client.state().status}${client.state().message ? `, ${client.state().message}` : ""})`);
-        throw new Error("MausBot Cloud sign-in could not start.");
+        throw new Error("VietDuo Cloud sign-in could not start.");
       };
       const before = client.state();
       if (before.status === "reauth-required") { await client.signInAgain(); return started(); }
@@ -839,7 +839,7 @@ export function createHomeWindow(deps) {
       started();
     },
     repair,
-    /** The MausBot Cloud sign-in changed: a window that waits on it, a home that changed, or a team shown that the
+    /** The VietDuo Cloud sign-in changed: a window that waits on it, a home that changed, or a team shown that the
      * session no longer lists (or lists at another address), shows again. */
     async changed() {
       const before = home;

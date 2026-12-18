@@ -61,7 +61,7 @@ const WORDS = Object.freeze({ moving: "place-moving", returning: "place-returnin
 const CLOUD_WORDS = Object.freeze({ moving: "moving", returning: "returning", moved: "moved", arrived: "arrived" });
 /** My Cloud keeps its older words with this computer; with a server at the other end only the newer ones name it. */
 const wordsAt = (key, other) => (key === "cloud" && other === COMPUTER ? CLOUD_WORDS : WORDS);
-const ENVIRONMENT = "/.well-known/openmausbot/environment";
+const ENVIRONMENT = "/.well-known/vietduo/environment";
 const CARRIED = new Set(["bot", "skill", "routine", "webhook", "imported-skill", "library-skill"]);
 const AUTOMATION = /^(?:routine|webhook):[\w-]{1,128}$/u;
 

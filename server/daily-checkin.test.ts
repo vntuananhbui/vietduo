@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function server(options: { enabled?: () => boolean; ok?: boolean } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-checkin-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "vd-checkin-"));
   dirs.push(dataDir);
   const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
   let clock = new Date(2026, 11, 4, 12).getTime();

@@ -58,7 +58,7 @@ describe("fill_login outside the bot's own browser", () => {
   ] as const)("says plainly why a saved login is not filled on a screen when the run %s", async (_case, over) => {
     const { fill } = harness(over);
     const answer = await fill(bot, turn, undefined, undefined);
-    expect(answer.text).toMatch(/^Saved logins are filled only in your own browser, the one your browser tools drive, where MausBot checks the page's site before it types a password\. On the screen of this computer it cannot prove which site a box belongs to, so it never types one there[,.]/);
+    expect(answer.text).toMatch(/^Saved logins are filled only in your own browser, the one your browser tools drive, where VietDuo checks the page's site before it types a password\. On the screen of this computer it cannot prove which site a box belongs to, so it never types one there[,.]/);
   });
 
   it("names the person's own Chrome when the bot's profile is My Chrome", async () => {
@@ -137,7 +137,7 @@ describe("fill_login in the bot's own browser", () => {
 describe("fill_login and a login kept to some bots on a shared browser", () => {
   const onePassword = { id: "1password", label: "1Password", fresh: async () => {}, items: () => [], read: async () => ({}), markUsed: () => {} } as unknown as OnePasswordLogins;
   const logins = (bots: ReadonlyArray<{ id: string; browserProfile?: string }>) => {
-    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "omb-fill-shared-")) });
+    const store = new VaultStore({ dataDir: mkdtempSync(join(tmpdir(), "vd-fill-shared-")) });
     store.create({ ...BANK, password: "never-shown", source: "settings", bots: ["b1"] });
     return new BotLogins(store, onePassword, () => bots);
   };
@@ -194,21 +194,21 @@ describe("fill_login and a missing mailbox", () => {
   });
 });
 
-describe("fill_login in a turn whose browser is the person's Chrome through MausBot", () => {
+describe("fill_login in a turn whose browser is the person's Chrome through VietDuo", () => {
   it("fills and holds that Chrome's session, never the bot's own browser elsewhere (a side-panel turn)", async () => {
     const claim = vi.fn(() => true);
     const chromeFill = vi.fn(async () => ({ ok: true, text: "Filled the login." }));
-    const { fill, target } = harness({ at: "browser", claim, inChrome: () => ({ session: "bot-b1-mausbot", fill: chromeFill }) });
+    const { fill, target } = harness({ at: "browser", claim, inChrome: () => ({ session: "bot-b1-vietduo", fill: chromeFill }) });
     const answer = await fill(bot, turn, undefined, undefined);
     expect(answer).toEqual({ ok: true, text: "Filled the login." });
     expect(target, "the bot's own browser isn't looked up").not.toHaveBeenCalled();
-    expect(claim).toHaveBeenCalledWith(turn, "browser:bot-b1-mausbot");
+    expect(claim).toHaveBeenCalledWith(turn, "browser:bot-b1-vietduo");
     expect(chromeFill).toHaveBeenCalledOnce();
   });
 
   it("waits when another conversation holds that Chrome's session", async () => {
     const chromeFill = vi.fn(async () => ({ ok: true, text: "Filled the login." }));
-    const { fill } = harness({ at: "browser", claim: () => false, inChrome: () => ({ session: "bot-b1-mausbot", fill: chromeFill }) });
+    const { fill } = harness({ at: "browser", claim: () => false, inChrome: () => ({ session: "bot-b1-vietduo", fill: chromeFill }) });
     expect((await fill(bot, turn, undefined, undefined)).text).toContain("Another conversation is using this browser");
     expect(chromeFill).not.toHaveBeenCalled();
   });

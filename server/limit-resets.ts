@@ -132,7 +132,7 @@ export function nearLimitNote(limit: EngineLimit | undefined, name: string, time
 export interface LimitClockOptions {
   /** The signed-in subscription engines whose usage can be read. */
   accounts: () => PlanAccount[];
-  /** Plan usage for those engines; the default asks each engine's own CLI, or reads OMB_TEST_PLAN_USAGE_FILE. A
+  /** Plan usage for those engines; the default asks each engine's own CLI, or reads VIETDUO_TEST_PLAN_USAGE_FILE. A
    * `background` read is the clock's own, which nobody waits on: it starts no CLI that a plain read would not. */
   loadUsage?: (accounts: PlanAccount[], refresh: boolean, background: boolean) => Promise<PlanUsageReport>;
   /** Claude's and Codex's readings through their own CLIs, for the default loadUsage. */
@@ -453,7 +453,7 @@ export class LimitResetClock {
 
   private load(accounts: PlanAccount[], force: boolean, background: boolean): Promise<PlanUsageReport> {
     if (this.options.loadUsage) return this.options.loadUsage(accounts, force, background);
-    const fixture = process.env.OMB_TEST_PLAN_USAGE_FILE;
+    const fixture = process.env.VIETDUO_TEST_PLAN_USAGE_FILE;
     if (fixture) return Promise.resolve(fixtureUsage(fixture, this.now()));
     return loadPlanUsage({ accounts, refresh: force, background, cli: this.options.cli });
   }

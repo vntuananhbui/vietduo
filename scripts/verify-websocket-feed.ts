@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { EventFeedMessage } from "../shared/wire.ts";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "./control-vietduo.ts";
 import { openHeadlessChrome, type HeadlessPage } from "./testing/headless-chrome.ts";
 import { fixtureApi } from "./testing/preview-fixture.ts";
 
-const site = mkdtempSync(join(tmpdir(), "omb-event-feed-"));
+const site = mkdtempSync(join(tmpdir(), "vd-event-feed-"));
 writeFileSync(join(site, "index.html"), "<!doctype html><title>Event feed fixture</title>");
 const reply = "Fixture socket reply 437";
 const fixture = await launchVerificationServer({ FAKE_CLAUDE_REPLIES: JSON.stringify([reply]) }, undefined, undefined, undefined, undefined, undefined, [], undefined, site);

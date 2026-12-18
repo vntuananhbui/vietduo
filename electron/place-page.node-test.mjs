@@ -35,7 +35,7 @@ const OWN_PAGES = {
   "point-main.mjs": { "win": 1 },
   // The talk shortcut's floating panel window.
   "talk-panel.mjs": { "target": 7 },
-  // A saved app opened in a window of its own (openmausbot://app/<id>?window=1).
+  // A saved app opened in a window of its own (vietduo://app/<id>?window=1).
   "local-app-windows.mjs": { "win": 6 },
   // The lending activity window.
   "lending-activity-window.mjs": { "opened": 2, "win": 1 },
@@ -274,7 +274,7 @@ test("main's window controls and skin act on the sender's own window, and on non
 });
 
 // Behind the internal switch the place's page is a child view's that fills the window; the window's own page is blank.
-const PAGE_PREFERENCES = Object.freeze({ contextIsolation: true, preload: "/app/electron/preload.cjs", additionalArguments: ["--omb-app-version=1.0.0"] });
+const PAGE_PREFERENCES = Object.freeze({ contextIsolation: true, preload: "/app/electron/preload.cjs", additionalArguments: ["--vd-app-version=1.0.0"] });
 const eventPage = (url = "http://127.0.0.1:9/") => {
   const page = Object.assign(new EventEmitter(), { mainFrame: { url }, getURL: () => url, destroyed: false, focuses: 0, closes: [] });
   page.isDestroyed = () => page.destroyed;
@@ -303,8 +303,8 @@ const viewMaker = () => {
 };
 
 test("the switch is read from the launch's command line only, and is off without it", () => {
-  assert.equal(PAGE_VIEW_SWITCH, "omb-place-page-view");
-  assert.equal(pageViewWanted({ hasSwitch: (name) => name === "omb-place-page-view" }), true);
+  assert.equal(PAGE_VIEW_SWITCH, "vd-place-page-view");
+  assert.equal(pageViewWanted({ hasSwitch: (name) => name === "vd-place-page-view" }), true);
   assert.equal(pageViewWanted({ hasSwitch: () => false }), false);
   assert.equal(pageViewWanted(undefined), false);
   assert.equal(pageViewWanted({}), false);
@@ -593,7 +593,7 @@ test("main's title handler gives the window a view page's title where the window
   const run = ({ pageInView, remote }) => {
     const page = new EventEmitter(), titles = [];
     const context = vm.createContext({ page, pageInView, desktopRemoteAccess: false, environmentsState: {}, activeEnvironment: () => (remote ? { id: "x" } : null),
-      win: { setTitle: (title) => titles.push(title) }, mainWindowTitle: () => "OpenMausBot - Server" });
+      win: { setTitle: (title) => titles.push(title) }, mainWindowTitle: () => "VietDuo - Server" });
     vm.runInContext(main.slice(start, end), context);
     const event = closeEvent();
     page.emit("page-title-updated", event, "Chats");
@@ -601,6 +601,6 @@ test("main's title handler gives the window a view page's title where the window
   };
   assert.deepEqual(run({ pageInView: null, remote: false }), { titles: [], prevented: false }, "switch off: Electron gives the window its own page's title");
   assert.deepEqual(run({ pageInView: {}, remote: false }), { titles: ["Chats"], prevented: false });
-  assert.deepEqual(run({ pageInView: null, remote: true }), { titles: ["OpenMausBot - Server"], prevented: true });
-  assert.deepEqual(run({ pageInView: {}, remote: true }), { titles: ["OpenMausBot - Server"], prevented: true });
+  assert.deepEqual(run({ pageInView: null, remote: true }), { titles: ["VietDuo - Server"], prevented: true });
+  assert.deepEqual(run({ pageInView: {}, remote: true }), { titles: ["VietDuo - Server"], prevented: true });
 });

@@ -44,7 +44,7 @@ const api = async (method: string, path: string, body?: unknown, as?: string): P
   return { status: res.status, body: await res.json().catch(() => ({})) };
 };
 
-const configFile = () => join(home, ".openmausbot", "config.json");
+const configFile = () => join(home, ".vietduo", "config.json");
 const serverProfile = () => (JSON.parse(readFileSync(configFile(), "utf8")) as { profile?: Record<string, string> }).profile ?? {};
 
 async function waitFor<T>(read: () => Promise<T | null | undefined> | T | null | undefined, ms = 30_000): Promise<T | null> {
@@ -125,8 +125,8 @@ async function upload(as: string): Promise<string> {
 posixOnly("each signed-in member of a self-hosted server keeps their own About me and photo", () => {
   beforeAll(async () => {
     chmodSync(FAKE_CLI, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-member-profile-"));
-    const data = join(home, ".openmausbot");
+    home = mkdtempSync(join(tmpdir(), "vd-member-profile-"));
+    const data = join(home, ".vietduo");
     mkdirSync(data, { recursive: true });
     writeFileSync(join(data, "config.json"), JSON.stringify({
       // RAY is an admin here, and an invited admin still keeps a profile of their own.
@@ -150,9 +150,9 @@ posixOnly("each signed-in member of a self-hosted server keeps their own About m
       env: {
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
         ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+        HOME: home, USERPROFILE: home, VIETDUO_PORT: String(port), VIETDUO_WEBHOOK_PORT: String(port + 1),
         // The admins this server starts with, so a patch that asks for a different list is refused by the environment.
-        OMB_SIGNIN_EMAILS: [BOSS, RAY].join(","),
+        VIETDUO_SIGNIN_EMAILS: [BOSS, RAY].join(","),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

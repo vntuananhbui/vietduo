@@ -14,7 +14,7 @@ describe("Codex login check", () => {
   const env = (mode: string) => ({ PATH: process.env.PATH, HOME: home, USERPROFILE: home, CODEX_HOME: home, FAKE_CODEX_MODE: mode });
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "omb-codex-login-"));
+    home = mkdtempSync(join(tmpdir(), "vd-codex-login-"));
     chmodSync(FAKE_CLI, 0o755);
   });
   afterEach(async () => { await removeTempDir(home); });
@@ -50,7 +50,7 @@ describe("Codex's account for its login file", () => {
   const signIn = (login: object) => writeFileSync(join(home, "auth.json"), JSON.stringify(login));
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "omb-codex-account-"));
+    home = mkdtempSync(join(tmpdir(), "vd-codex-account-"));
     log = join(home, "launches.ndjson");
     chmodSync(FAKE_CLI, 0o755);
     resetCodexAccounts();

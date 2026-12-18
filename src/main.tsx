@@ -27,7 +27,7 @@ import { startFirstSnapshot } from "./state/first-snapshot";
 import { startStaleChunkGuard } from "./lib/stale-chunk";
 import "./styles.css";
 
-// Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
+// Before first paint; settleInterfaceMode must run before applySkin writes vd-skin.
 settleInterfaceMode();
 applySkinChoice(readSkinChoice());
 applyFont(readFont());
@@ -50,7 +50,7 @@ const appPage = withTheApp ? loadApp() : null;
 if (appPage) startDesktopLaunchMarks();
 
 /** A team's name as its server describes itself to anyone (the descriptor's label), null when it can't say. */
-const teamName = () => serverFetch("/.well-known/openmausbot/environment").then((res) => res.json() as Promise<{ label?: unknown; capabilities?: { cloudTeam?: unknown } }>)
+const teamName = () => serverFetch("/.well-known/vietduo/environment").then((res) => res.json() as Promise<{ label?: unknown; capabilities?: { cloudTeam?: unknown } }>)
   .then((descriptor) => (descriptor.capabilities?.cloudTeam === true && typeof descriptor.label === "string" ? descriptor.label : null), () => null);
 
 /** A page that stands in for the app in the desktop window (waking, signing in, pairing): it keeps the window frame's top

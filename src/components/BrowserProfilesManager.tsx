@@ -13,9 +13,9 @@ import { SignedInSites } from "./SignedInSites";
 import { Select } from "./Select";
 import { browserScope } from "@/lib/team-browser";
 
-export function mausbotStatusText(mausbot: { connected: boolean } | undefined): string {
-  if (!mausbot) return t("settings.profiles.mausbotUnavailable");
-  return t(mausbot.connected ? "settings.profiles.mausbotConnected" : "settings.profiles.mausbotNotConnected");
+export function vietduoStatusText(vietduo: { connected: boolean } | undefined): string {
+  if (!vietduo) return t("settings.profiles.vietduoUnavailable");
+  return t(vietduo.connected ? "settings.profiles.vietduoConnected" : "settings.profiles.vietduoNotConnected");
 }
 
 /** Security: the server owns session routing and erasure; this UI never handles cookies or partitions. */
@@ -31,7 +31,7 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
   const myChrome = state.config?.browserEngine?.myChrome === true;
   const myChromeOn = state.config?.browserEngine?.myChromeOn;
   const myChromeLendable = state.config?.browserEngine?.myChromeLendable === true;
-  const mausbot = state.config?.browserEngine?.mausbot;
+  const vietduo = state.config?.browserEngine?.vietduo;
   const bots = state.bots ?? [];
   const currentBot = bot ? bots.find((candidate) => candidate.id === bot.id) ?? bot : undefined;
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -130,7 +130,7 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
     setBusy(true);
     setError("");
     try {
-      await save(profiles.map((candidate) => candidate.id === profile.id ? { ...candidate, browser: browser === "chrome" || browser === "mausbot" ? browser : undefined } : candidate));
+      await save(profiles.map((candidate) => candidate.id === profile.id ? { ...candidate, browser: browser === "chrome" || browser === "vietduo" ? browser : undefined } : candidate));
     } finally {
       setBusy(false);
     }
@@ -172,17 +172,17 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
       {myChromeOn && <p className="text-[11px] leading-relaxed text-ink-secondary">{t("settings.profiles.myChromeLent", { name: myChromeOn.name, device: computerDeviceText(myChromeOn.device) })}</p>}
       {myChromeOn?.online === false && <p className="text-[11px] leading-relaxed text-ink-secondary">{t("settings.profiles.myChromeLentOffline", { name: myChromeOn.name })}</p>}
     </>;
-  const mausbotNote = <>
-    <p className="text-[11px] leading-4 text-ink-secondary">{t("settings.profiles.mausbotHint")}</p>
-    <p className="text-[11px] leading-4 text-ink-secondary">{mausbotStatusText(mausbot)}</p>
+  const vietduoNote = <>
+    <p className="text-[11px] leading-4 text-ink-secondary">{t("settings.profiles.vietduoHint")}</p>
+    <p className="text-[11px] leading-4 text-ink-secondary">{vietduoStatusText(vietduo)}</p>
   </>;
   const browserOptions = (profile: BrowserProfile) => <>
     <option value="">{t("settings.profiles.builtIn")}</option>
     <option value="chrome" disabled={!myChrome && !profile.attachedChrome}>{t("settings.profiles.myChrome")}</option>
-    {(mausbot || profile.browser === "mausbot") && <option value="mausbot">{t("settings.profiles.myChromeMausBot")}</option>}
+    {(vietduo || profile.browser === "vietduo") && <option value="vietduo">{t("settings.profiles.myChromeVietDuo")}</option>}
   </>;
   const profileNote = (profile: BrowserProfile, users: string[]) => {
-    if (profile.browser === "mausbot") return mausbotNote;
+    if (profile.browser === "vietduo") return vietduoNote;
     if (usesMyChrome(profile)) return chromeNote(profile);
     return <SignedInSites target={{ profile: profile.id }} sharedBy={users} disabled={locked} />;
   };
@@ -258,7 +258,7 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
           <p className="text-[11px] leading-relaxed text-ink-secondary">
             {currentBot.busy ? t("settings.profiles.stopToSwitch") : selected === "guest" ? t("settings.profiles.temporaryHint") : t("settings.profiles.sharedHint")}
           </p>
-          {selectedProfile?.browser === "mausbot" ? mausbotNote : usesMyChrome(selectedProfile) ? <>
+          {selectedProfile?.browser === "vietduo" ? vietduoNote : usesMyChrome(selectedProfile) ? <>
             {chromeNote(selectedProfile)}
             {!myChrome && !selectedProfile?.attachedChrome && <p className="text-[11px] leading-relaxed text-ink-secondary">{t("settings.profiles.myChromeShare")}</p>}
           </>

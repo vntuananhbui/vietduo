@@ -517,7 +517,7 @@ describe("plan usage fetcher", () => {
       codex: { driver: "codex" },
       chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },
       "chatgpt-work": { driver: "codex", displayName: "Work", config: { authMode: "chatgpt-plan" } },
-    }, { OMB_CLOUD_ROLE: "home" });
+    }, { VIETDUO_CLOUD_ROLE: "home" });
     expect(accounts).toEqual([
       { id: "codex", name: "Codex", driver: "codex", environment: {} },
       { id: "chatgpt", name: "ChatGPT plan", driver: "codex", environment: { CODEX_HOME: chatgptAccountHome("chatgpt") } },

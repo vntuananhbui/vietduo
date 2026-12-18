@@ -1,7 +1,7 @@
 # Bot memory
 
 By default, bots keep notes between tasks. The notes are plain markdown files in a
-folder on the computer running OpenMausBot — nothing is stored anywhere else,
+folder on the computer running VietDuo — nothing is stored anywhere else,
 and you can open, edit, or delete any of it in any editor. **Bot Settings →
 Memory** shows the same files with a gauge of how much of them actually loads,
 an editor that never overwrites something the bot wrote while you were typing,
@@ -17,7 +17,7 @@ instructions to forbid that when memory must stay in another source of truth.
 ## Where it lives
 
 ```
-~/.openmausbot/workspaces/<botId>/
+~/.vietduo/workspaces/<botId>/
 ├── MEMORY.md            the notes that load into every conversation
 └── memory/
     ├── <topic>.md       longer notes the bot reads on demand
@@ -105,7 +105,7 @@ still reaches it: the new value goes into `MEMORY.md` and only then is the
 archived entry struck through, found again by its whole text wherever it now
 sits. When another program changed that entry in between, or held the archive
 locked, the new value stays saved once and the bot is told the old one is
-still live. Writes from OpenMausBot itself never interleave with this; an
+still live. Writes from VietDuo itself never interleave with this; an
 editor or a shell saving `memory/archive.md` in the same instant can still
 win, so the archive is read again just before the write. `replace` and
 `remove` change `MEMORY.md` only. Lines you wrote by hand (no date), health
@@ -311,9 +311,9 @@ file, so adding the helper or taking it out again applies without a restart:
 { "helper": { "instanceId": "claude", "model": "claude-haiku-4-5" } }
 ```
 
-or set `OMB_HELPER_INSTANCE` (and, if you want, `OMB_HELPER_MODEL`) in the
+or set `VIETDUO_HELPER_INSTANCE` (and, if you want, `VIETDUO_HELPER_MODEL`) in the
 server's environment before it starts. The environment wins over the file,
-and an empty `OMB_HELPER_INSTANCE` switches a saved helper off. `instanceId` is the id of
+and an empty `VIETDUO_HELPER_INSTANCE` switches a saved helper off. `instanceId` is the id of
 a connected instance as `config.json` and `GET /api/instances` name it, such
 as `claude`, `claudeApi`, `openai` or `openrouter`; it has to be Claude or an
 API model, the engines with a quick text call of their own. `model` is
@@ -425,7 +425,7 @@ guesses. Three things close that gap without attaching transcripts:
 
 - **The recent-work brief.** Every turn's system prompt, 1:1 or room, carries
   a short block: the newest thing the bot said in each of its *other*
-  conversations over the last two days — `today 09:05 · 1:1 with Milind ·
+  conversations over the last two days — `today 09:05 · 1:1 with An ·
   "Invoice reconciliation" · you said: "Sent the three flagged invoices…"`.
   At most ten lines and about 350 tokens; the current conversation is not
   listed. When a brief in a room names a private 1:1 chat, the room gets a
@@ -450,7 +450,7 @@ agreed shows up in each member's next 1:1 brief.
 
 Every change to a memory file that the app can see is recorded — yours from
 the panel, the bot's during a task, an import, an undo — in
-`~/.openmausbot/memory-journal/<botId>.ndjson`. It lives *outside* the
+`~/.vietduo/memory-journal/<botId>.ndjson`. It lives *outside* the
 workspace on purpose: the bot's file tools point at the workspace, and a
 record the bot could edit would not be a record.
 

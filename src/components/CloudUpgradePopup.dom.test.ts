@@ -8,7 +8,7 @@ import type { CloudUsage } from "../../electron/cloud-home.mjs";
 import type { UpgradePopupView } from "@/lib/cloud-popup";
 import { setLocale } from "@/lib/i18n";
 
-vi.mock("./Avatar", async original => ({ ...await original<typeof import("./Avatar")>(), MausAvatar: () => null }));
+vi.mock("./Avatar", async original => ({ ...await original<typeof import("./Avatar")>(), DuoAvatar: () => null }));
 import { CloudOfferPopup } from "./CloudOfferPopup";
 import { CloudUpgradePopup } from "./CloudUpgradePopup";
 import { otherDialogOpen } from "./notice-dialogs";
@@ -93,7 +93,7 @@ describe("the Cloud popup for someone with no plan", () => {
     await act(async () => { root.render(createElement(CloudOfferPopup, { view, onBuy: calls.clicked, onDismiss: calls.dismiss })); });
     expect([...popup()!.querySelectorAll("button")].map(item => item.textContent || item.getAttribute("aria-label"))).toEqual(["Compare plans", "Not now", "Close"]);
     await act(async () => { root.render(createElement(CloudOfferPopup, { view, onBuy: calls.clicked, onDismiss: calls.dismiss, onNever: calls.never })); });
-    expect(popup()?.textContent).toBe("Keep your bots working with MausBot CloudYour bots keep running when this computer is off or asleepReach them from your phone, wherever you areNothing to set up: we run it for youPlans from $15 a monthCompare plansNot nowDon't show again");
+    expect(popup()?.textContent).toBe("Keep your bots working with VietDuo CloudYour bots keep running when this computer is off or asleepReach them from your phone, wherever you areNothing to set up: we run it for youPlans from $15 a monthCompare plansNot nowDon't show again");
     await click(button("Don't show again"));
     expect(calls.never).toHaveBeenCalledOnce(); expect(calls.clicked).not.toHaveBeenCalled();
   });

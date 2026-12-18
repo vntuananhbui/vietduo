@@ -8,11 +8,11 @@ import { createDesktopComputer, DESKTOP_COMPUTER_GRANT, thisComputerNotReady, th
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const READY = { mode: "embedded", status: "ready", socketPath: "/fixture/cua.sock", mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {} };
-const saved = { userData: process.env.OMB_USER_DATA, parent: process.env.OMB_DESKTOP_PARENT, home: process.env.HOME };
+const saved = { userData: process.env.VIETDUO_USER_DATA, parent: process.env.VIETDUO_DESKTOP_PARENT, home: process.env.HOME };
 const folders: string[] = [];
 
 afterEach(() => {
-  for (const [key, value] of [["OMB_USER_DATA", saved.userData], ["OMB_DESKTOP_PARENT", saved.parent], ["HOME", saved.home]] as const) {
+  for (const [key, value] of [["VIETDUO_USER_DATA", saved.userData], ["VIETDUO_DESKTOP_PARENT", saved.parent], ["HOME", saved.home]] as const) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
   }
@@ -21,13 +21,13 @@ afterEach(() => {
 
 describe("this computer, only for the desktop app's own server", () => {
   it("finds nothing on a server the app did not launch, though the app's record, its folder and the desktop flag are all there", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-desktop-computer-"));
+    const home = mkdtempSync(join(tmpdir(), "vd-desktop-computer-"));
     folders.push(home);
-    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "OpenMausBot")]) {
+    for (const folder of [join(home, "user-data"), join(home, "Library", "Application Support", "VietDuo")]) {
       mkdirSync(folder, { recursive: true, mode: 0o700 });
       writeFileSync(join(folder, "cua-connection.json"), JSON.stringify(READY), { mode: 0o600 });
     }
-    Object.assign(process.env, { OMB_USER_DATA: join(home, "user-data"), OMB_DESKTOP_PARENT: "1", HOME: home });
+    Object.assign(process.env, { VIETDUO_USER_DATA: join(home, "user-data"), VIETDUO_DESKTOP_PARENT: "1", HOME: home });
     for (const platform of ["darwin", "win32", "linux"] as const) {
       const desktop = createDesktopComputer({ platform });
       expect(desktop.connection(), platform).toBeNull();
@@ -35,7 +35,7 @@ describe("this computer, only for the desktop app's own server", () => {
       expect(desktop.unavailableReason(), platform).toBeNull();
     }
     expect(thisComputerNotReady(createDesktopComputer())).toBe(
-      "Only the OpenMausBot app on this computer can let a bot use it. Open the app here, or let the bot work in its own browser or on a cloud desktop instead.",
+      "Only the VietDuo app on this computer can let a bot use it. Open the app here, or let the bot work in its own browser or on a cloud desktop instead.",
     );
   });
 
@@ -43,17 +43,17 @@ describe("this computer, only for the desktop app's own server", () => {
     const desktop = createDesktopComputer({ platform: "darwin" });
     expect(desktop.receive({ type: DESKTOP_COMPUTER_GRANT, connection: READY })).toBe(true);
     expect(desktop.connection()).toEqual({ command: "/fixture/cua-driver", args: ["mcp"], env: {}, platform: "darwin", scope: "local-computer" });
-    const reason = "embedded host failed: Screen Recording required; grant access in System Settings and restart OpenMausBot";
+    const reason = "embedded host failed: Screen Recording required; grant access in System Settings and restart VietDuo";
     expect(desktop.receive({ type: DESKTOP_COMPUTER_GRANT, connection: { mode: "unavailable", reason } })).toBe(true);
     expect(desktop.connection()).toBeNull();
     expect(desktop.unavailableReason()).toBe(reason);
     expect(thisComputerNotReady(desktop, "darwin")).toBe(
-      `OpenMausBot can't use this computer yet — ${reason}. Relaunch OpenMausBot after granting the missing macOS permission.`,
+      `VietDuo can't use this computer yet — ${reason}. Relaunch VietDuo after granting the missing macOS permission.`,
     );
     expect(desktop.receive({ type: DESKTOP_COMPUTER_GRANT, connection: null })).toBe(true);
     expect(desktop.connection()).toBeNull();
     expect(desktop.granted()).toBe(true);
-    expect(thisComputerNotReady(desktop)).toBe("OpenMausBot can't use this computer yet — make sure OpenMausBot has the permissions it asks for, then restart it");
+    expect(thisComputerNotReady(desktop)).toBe("VietDuo can't use this computer yet — make sure VietDuo has the permissions it asks for, then restart it");
   });
 
   it("tells select_computer why This computer is missing instead of sending the person to a choice the Screen panel does not show", () => {
@@ -62,7 +62,7 @@ describe("this computer, only for the desktop app's own server", () => {
     expect(thisComputerSelectRefusal("Digi", headless, "linux")).not.toContain("choose This computer");
     const notReady = createDesktopComputer({ platform: "darwin" });
     notReady.receive({ type: DESKTOP_COMPUTER_GRANT, connection: { mode: "unavailable", reason: "embedded host failed" } });
-    expect(thisComputerSelectRefusal("Digi", notReady, "darwin")).toBe("OpenMausBot can't use this computer yet — embedded host failed");
+    expect(thisComputerSelectRefusal("Digi", notReady, "darwin")).toBe("VietDuo can't use this computer yet — embedded host failed");
     const app = createDesktopComputer({ platform: "darwin" });
     app.receive({ type: DESKTOP_COMPUTER_GRANT, connection: READY });
     expect(thisComputerSelectRefusal("Digi", app, "darwin")).toBe(
@@ -81,7 +81,7 @@ describe("this computer, only for the desktop app's own server", () => {
 
   it("ignores every other parent message and refuses a malformed grant", () => {
     const desktop = createDesktopComputer({ platform: "darwin" });
-    for (const message of [null, "x", [], { type: "openmausbot:desktop-mutation-token", token: "t" }, { connection: READY }]) {
+    for (const message of [null, "x", [], { type: "vietduo:desktop-mutation-token", token: "t" }, { connection: READY }]) {
       expect(desktop.receive(message)).toBe(false);
     }
     expect(() => desktop.receive({ type: DESKTOP_COMPUTER_GRANT, connection: "/path/to/cua-connection.json" })).toThrow();

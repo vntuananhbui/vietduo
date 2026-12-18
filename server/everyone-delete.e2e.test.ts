@@ -29,11 +29,11 @@ describe("deleting Everyone e2e", () => {
   const meta = async () => (await api("GET", "/api/sidebar-sections/meta")).body;
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-everyone-delete-"));
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
+    home = mkdtempSync(join(tmpdir(), "vd-everyone-delete-"));
+    mkdirSync(join(home, ".vietduo"), { recursive: true });
     child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
       cwd: join(SERVER_DIR, ".."),
-      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), ...noHostContainerEnv(home), HOME: home, USERPROFILE: home, OMB_PORT: String(PORT) },
+      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), ...noHostContainerEnv(home), HOME: home, USERPROFILE: home, VIETDUO_PORT: String(PORT) },
       stdio: ["ignore", "pipe", "pipe"],
     });
     child.stderr!.on("data", (c) => (stderr += c));

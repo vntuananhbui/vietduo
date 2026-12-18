@@ -11,13 +11,13 @@ dist-server
 .DS_Store
 *.tsbuildinfo
 electron/resources/speech-helper
-electron/resources/OpenMausBot Speech.app
-electron/resources/OpenMausBot Pointer.app
+electron/resources/VietDuo Speech.app
+electron/resources/VietDuo Pointer.app
 native/pointer/.build
 # stale helper from the removed Teach a skill recorder
-electron/resources/OpenMausBot Recorder.app
+electron/resources/VietDuo Recorder.app
 release
-.omb-scratch
+.vd-scratch
 .tmpexp/
 /shots/
 .wrangler/

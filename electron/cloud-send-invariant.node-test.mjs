@@ -18,14 +18,14 @@
 // Nothing here holds a copy back after a move: "the move's journal gone" is what the keep switch leaves, and a copy
 // may follow a move at any point, so the rule is checked by itself, without the app's hold (one-home-main.mjs).
 //
-// A failure prints its seed and the steps so far. `OMB_INVARIANT_SEEDS=from-to` runs other seeds.
+// A failure prints its seed and the steps so far. `VIETDUO_INVARIANT_SEEDS=from-to` runs other seeds.
 import assert from "node:assert/strict";
 import test from "node:test";
 
 import { EMPTY, holdSameAccount, itemKey, planSend } from "./cloud-send-parts.mjs";
 import { createCloudSend } from "./cloud-send.mjs";
 
-const CLOUD = "https://omb-u-1.fly.dev";
+const CLOUD = "https://vd-u-1.fly.dev";
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status });
 const reply = (status, body) => ({ status, ok: status < 400, body });
 const stored = (value = null, saved = () => {}) => ({ read: () => value, write(next) { value = structuredClone(next); saved(); }, get value() { return value; } });
@@ -129,7 +129,7 @@ function world(seed, { preset = null, only = null, older = false } = {}) {
   };
   /** My Cloud acting on one request, as the real one does. */
   function serve(method, route, body) {
-    if (route === "/.well-known/openmausbot/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, copyChief: 1 } });
+    if (route === "/.well-known/vietduo/environment") return reply(200, { capabilities: { cloudHome: true, move: 1, copyChief: 1 } });
     const asked = /^\/api\/cloud-send(?:\?(.*))?$/u.exec(route);
     if (method === "GET" && asked) {
       const query = new URLSearchParams(asked[1] ?? "");
@@ -235,11 +235,11 @@ function world(seed, { preset = null, only = null, older = false } = {}) {
       if (route === "/api/cloud-send" || route === "/api/cloud-send?move=1") return json(summary(here, hashHere, { move: route.endsWith("move=1") }));
       if (route === "/api/bots?messages=0") return json({ bots: [...here.keys()].filter((key) => kindOf(key) === "bot").map((key) => ({ id: idOf(key), threadId: `t-${idOf(key)}`, name: idOf(key), ...here.get(key) })) });
       if (route === "/api/config") { const profile = here.get("setting:profile") ?? {}; return json({ profile: { name: profile.name ?? "", email: profile.email ?? "", aboutMe: profile.about ?? "" } }); }
-      if (route.startsWith("/api/cloud-send/kind?key=")) { const key = decodeURIComponent(route.slice("/api/cloud-send/kind?key=".length)); const { runs, ...record } = here.get(key) ?? {}; return json({ v: 1, dataDir: "/desk/.openmausbot", record: key.startsWith("bot:") ? {} : record, ...(kindOf(key) === "routine" ? { runs: [runs], changedAt: changed.here.get(key) ?? 0 } : {}) }); }
+      if (route.startsWith("/api/cloud-send/kind?key=")) { const key = decodeURIComponent(route.slice("/api/cloud-send/kind?key=".length)); const { runs, ...record } = here.get(key) ?? {}; return json({ v: 1, dataDir: "/desk/.vietduo", record: key.startsWith("bot:") ? {} : record, ...(kindOf(key) === "routine" ? { runs: [runs], changedAt: changed.here.get(key) ?? 0 } : {}) }); }
       if (route.startsWith("/api/cloud-send/memory?bot=")) return json({ v: 1, files: [], journal: [] });
       if (route === "/api/cloud-send/memory") return json({ v: 1, about: { learned: [], removed: [] }, teams: [] });
       if (route === "/api/cloud-send/files") return json({ v: 1, files: [] });
-      if (route.startsWith("/api/cloud-send/chats")) return json({ v: 1, dataDir: "/desk/.openmausbot", conversations: [], attachments: [] });
+      if (route.startsWith("/api/cloud-send/chats")) return json({ v: 1, dataDir: "/desk/.vietduo", conversations: [], attachments: [] });
       if (/^\/api\/bots\/[\w-]+\/skills$/u.test(route)) return json({ skills: [] });
       if (/^\/api\/bots\/[\w-]+\/memory$/u.test(route)) return json({ topics: [] });
       if (route.includes("/memory/file")) return json({ exists: false, text: "" });
@@ -411,7 +411,7 @@ function populate(w) {
   w.add(w.here, "routine:r1", { def: "h-def", runs: "r1" });
 }
 
-const [from, to] = (process.env.OMB_INVARIANT_SEEDS ?? "1-300").split("-").map(Number);
+const [from, to] = (process.env.VIETDUO_INVARIANT_SEEDS ?? "1-300").split("-").map(Number);
 
 test(`random edits, looks, sends, copies and moves on both sides, some failing or cut short, keep the copy rule and bring what nothing stands in the way of (seeds ${from} to ${to})`, async () => {
   for (let seed = from; seed <= to; seed++) {

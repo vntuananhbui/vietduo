@@ -38,7 +38,7 @@ export interface FillLoginTurnDeps {
   mailCodes?: Pick<LoginMailCodes, "find" | "offerConnect">;
   /** False once the turn that asked has ended. */
   turnActive?(turn: Turn): boolean;
-  /** This turn's browser is My Chrome (MausBot), the bot's own or a side-panel turn's: the fill runs there as one operation
+  /** This turn's browser is My Chrome (VietDuo), the bot's own or a side-panel turn's: the fill runs there as one operation
    * over the browser link, holding that browser session. Null otherwise. */
   inChrome?(bot: BotRecord, turn: Turn): { session: string; fill(input: FillLoginInput, fill: Pick<FillLoginDeps, "remember" | "emailCode" | "turnActive">): Promise<FillLoginOutcome> } | null;
 }

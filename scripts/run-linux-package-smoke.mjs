@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const prefixName = "omb-linux-smoke-runtime-";
+const prefixName = "vd-linux-smoke-runtime-";
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 async function cleanupRuntime(directory) {
@@ -29,11 +29,11 @@ if (appImages.length !== 1) {
 const [appImage] = appImages;
 
 const executables = [
-  path.join(root, "release", "linux-unpacked", "openmausbot"),
+  path.join(root, "release", "linux-unpacked", "vietduo"),
   path.join(root, "release", appImage),
 ];
-if (process.env.OMB_SMOKE_INSTALLED_DEB === "1") {
-  executables.push("/opt/OpenMausBot/openmausbot");
+if (process.env.VIETDUO_SMOKE_INSTALLED_DEB === "1") {
+  executables.push("/opt/VietDuo/vietduo");
 }
 
 for (const executable of executables) {
@@ -47,8 +47,8 @@ for (const executable of executables) {
       env: {
         ...process.env,
         XDG_RUNTIME_DIR: runtimeDirectory,
-        OMB_SMOKE_BUNDLED_CUA: "1",
-        OMB_SMOKE_EXECUTABLE: executable,
+        VIETDUO_SMOKE_BUNDLED_CUA: "1",
+        VIETDUO_SMOKE_EXECUTABLE: executable,
       },
       stdio: "inherit",
     },
@@ -76,9 +76,9 @@ if (process.exitCode === undefined) {
       env: {
         ...process.env,
         XDG_RUNTIME_DIR: runtimeDirectory,
-        OMB_SMOKE_BUNDLED_CUA: "1",
-        OMB_SMOKE_SIGNAL_SHUTDOWN: "1",
-        OMB_SMOKE_EXECUTABLE: path.join(root, "release", appImage),
+        VIETDUO_SMOKE_BUNDLED_CUA: "1",
+        VIETDUO_SMOKE_SIGNAL_SHUTDOWN: "1",
+        VIETDUO_SMOKE_EXECUTABLE: path.join(root, "release", appImage),
       },
       stdio: "inherit",
     },
@@ -105,8 +105,8 @@ if (process.exitCode === undefined) {
       env: {
         ...process.env,
         XDG_RUNTIME_DIR: runtimeDirectory,
-        OMB_SMOKE_HARD_DEATH: "1",
-        OMB_SMOKE_EXECUTABLE: path.join(root, "release", "linux-unpacked", "openmausbot"),
+        VIETDUO_SMOKE_HARD_DEATH: "1",
+        VIETDUO_SMOKE_EXECUTABLE: path.join(root, "release", "linux-unpacked", "vietduo"),
       },
       stdio: "inherit",
     },
@@ -120,7 +120,7 @@ if (process.exitCode === undefined) {
   }
 }
 
-// The same bundled run with the place's page in a view of its own (the internal --omb-place-page-view switch): the
+// The same bundled run with the place's page in a view of its own (the internal --vd-place-page-view switch): the
 // preload, the server's health and owner calls and the window's closing go through that view's page. CI asks for it
 // (--place-page-view-lane); the release workflow does not, so an internal-only mode never holds up a release.
 if (process.exitCode === undefined && process.argv.includes("--place-page-view-lane")) {
@@ -134,8 +134,8 @@ if (process.exitCode === undefined && process.argv.includes("--place-page-view-l
       env: {
         ...process.env,
         XDG_RUNTIME_DIR: runtimeDirectory,
-        OMB_SMOKE_BUNDLED_CUA: "1",
-        OMB_SMOKE_EXECUTABLE: path.join(root, "release", "linux-unpacked", "openmausbot"),
+        VIETDUO_SMOKE_BUNDLED_CUA: "1",
+        VIETDUO_SMOKE_EXECUTABLE: path.join(root, "release", "linux-unpacked", "vietduo"),
       },
       stdio: "inherit",
     },
@@ -170,8 +170,8 @@ if (process.exitCode === undefined) for (const lane of [
       env: {
         ...process.env,
         XDG_RUNTIME_DIR: runtimeDirectory,
-        OMB_SMOKE_WAYLAND: lane.wayland ? "1" : "0",
-        OMB_SMOKE_LINUX_CUA_BLOCKED: lane.blocked ? "1" : "0",
+        VIETDUO_SMOKE_WAYLAND: lane.wayland ? "1" : "0",
+        VIETDUO_SMOKE_LINUX_CUA_BLOCKED: lane.blocked ? "1" : "0",
       },
       stdio: "inherit",
     },

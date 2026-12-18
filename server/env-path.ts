@@ -19,9 +19,9 @@ function nvmBinDirs(home: string): string[] {
   }
 }
 
-/** A sealed test fixture sees only its own PATH, OMB_EXTRA_PATH, app-managed dirs and its temporary home, never this machine's CLIs or keychain. */
+/** A sealed test fixture sees only its own PATH, VIETDUO_EXTRA_PATH, app-managed dirs and its temporary home, never this machine's CLIs or keychain. */
 export function sealedFixture(): boolean {
-  return process.env.OMB_TEST_SEALED_PATH === "1";
+  return process.env.VIETDUO_TEST_SEALED_PATH === "1";
 }
 
 function knownDirs(home: string = homedir()): string[] {
@@ -128,7 +128,7 @@ function buildPath(): string {
   const fallback = fallbackDirs.filter((d) => existsSync(d));
   return mergePaths([
     ...registeredDirs.filter((d) => existsSync(d)),
-    ...(process.env.OMB_EXTRA_PATH ? process.env.OMB_EXTRA_PATH.split(delimiter) : []),
+    ...(process.env.VIETDUO_EXTRA_PATH ? process.env.VIETDUO_EXTRA_PATH.split(delimiter) : []),
     ...(process.env.PATH ? process.env.PATH.split(delimiter) : []),
     // Keep the last login-shell result while a rescan re-probes, or rc-only CLIs vanish for the response that triggered it.
     ...(loginShellPath ? loginShellPath.split(delimiter) : []),
@@ -146,7 +146,7 @@ const PROBE_MAX_OUTPUT_BYTES = 1024 * 1024;
 function probeLoginShellPath(): void {
   const shell = process.env.SHELL || "/bin/zsh";
   // -l -i: nvm and friends live in .zshrc/.bashrc, which only interactive shells read; a marker isolates $PATH from rc noise.
-  // detached: an interactive shell makes its job the terminal's foreground, which stops `openmausbot setup` and its sign-in CLI (SIGTTOU).
+  // detached: an interactive shell makes its job the terminal's foreground, which stops `vietduo setup` and its sign-in CLI (SIGTTOU).
   const child = spawn(shell, ["-l", "-i", "-c", 'printf "__OMB_PATH__%s__OMB_END__" "$PATH"'], {
     detached: true,
     stdio: ["ignore", "pipe", "ignore"],

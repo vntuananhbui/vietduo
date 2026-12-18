@@ -12,7 +12,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 const t = nativeText.englishText.t;
 
 function folder() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-restore-start-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-restore-start-"));
   mkdirSync(join(dir, ".backups"));
   return dir;
 }
@@ -28,7 +28,7 @@ function harness(dir, { now = () => 1_000 } = {}) {
   const told = [], logged = [], lines = [], ends = [];
   let changes = 0;
   const shownFile = join(dir, "notes-shown.json");
-  const starts = createRestoreStarts({ t, app: () => "OpenMausBot", place: () => ({ tile: "local", name: "This computer" }), tell: (text) => told.push(text),
+  const starts = createRestoreStarts({ t, app: () => "VietDuo", place: () => ({ tile: "local", name: "This computer" }), tell: (text) => told.push(text),
     installing: (line) => lines.push(line), ended: (ready) => ends.push([ready, starts.failureText(dir) !== null]), shownFile: () => shownFile, changed: () => { changes++; }, log: (line) => logged.push(line), now });
   return { starts, told, logged, lines, ends, changes: () => changes, dir };
 }
@@ -77,11 +77,11 @@ test("while a restore installs, the rail and the window say so; a second click i
     const { starts, told, changes, lines, ends } = harness(dir);
     const start = starts.begin(dir);
     assert.equal(starts.running(), "local");
-    assert.deepEqual(lines, ["This can take up to 30 minutes. Keep OpenMausBot open."]);
+    assert.deepEqual(lines, ["This can take up to 30 minutes. Keep VietDuo open."]);
     assert.equal(starts.line(), lines[0]);
     assert.equal(changes(), 1);
     const first = starts.join(dir), second = starts.join(dir);
-    assert.deepEqual(told, ["This computer is restoring a backup. This can take up to 30 minutes. Keep OpenMausBot open."]);
+    assert.deepEqual(told, ["This computer is restoring a backup. This can take up to 30 minutes. Keep VietDuo open."]);
     assert.equal(starts.join(join(dir, "elsewhere")), null);
     starts.end(start, "ready");
     assert.equal(await first, true);
@@ -101,7 +101,7 @@ test("a click for another of this computer's places while one restores is told s
     starts.begin(dir);
     assert.equal(starts.join(join(dir, "other")), null);
     assert.equal(starts.join(join(dir, "another")), null);
-    assert.deepEqual(told, ["This computer is restoring a backup. This can take up to 30 minutes. Keep OpenMausBot open."]);
+    assert.deepEqual(told, ["This computer is restoring a backup. This can take up to 30 minutes. Keep VietDuo open."]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -138,7 +138,7 @@ test("a start after one that did not finish says so, and how many tries there ar
     writeFileSync(join(dir, ".backups", "restore-attempts.json"), JSON.stringify({ id: ID, starts: 1, limit: 2, startedAt: "x" }));
     const { starts, lines, logged } = harness(dir);
     starts.begin(dir);
-    assert.deepEqual(lines, ["The last try didn't finish, so this is try 2 of 2. This can take up to 30 minutes. Keep OpenMausBot open. After 2 tries that don't finish, This computer opens as it was, and nothing is lost."]);
+    assert.deepEqual(lines, ["The last try didn't finish, so this is try 2 of 2. This can take up to 30 minutes. Keep VietDuo open. After 2 tries that don't finish, This computer opens as it was, and nothing is lost."]);
     assert.match(logged[0], /installs restore .* again, try 2 of 2/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -155,7 +155,7 @@ test("a start that ends before it answers says why the place did not open, in on
     starts.end(start, "timeout");
     assert.equal(await joined, false);
     assert.deepEqual(ends, [[false, true]], "the window's error page, made as it ends, already has the restore's words");
-    assert.equal(starts.failureText(dir), "This computer didn't open because it couldn't finish restoring a backup. Open This computer again and keep OpenMausBot open while it restores. If the restore still can't finish, This computer opens as it was, and nothing is lost.");
+    assert.equal(starts.failureText(dir), "This computer didn't open because it couldn't finish restoring a backup. Open This computer again and keep VietDuo open while it restores. If the restore still can't finish, This computer opens as it was, and nothing is lost.");
     assert.equal(logged.length, 1);
     assert.match(logged[0], new RegExp(`did not open while installing restore ${ID} \\(timeout after 1800s\\)`));
     starts.end(starts.begin(dir), "ready");
@@ -212,26 +212,26 @@ test("a start that rolled the restore back and stopped is explained by the next 
 });
 
 test("a folder names its circle and place by the app's own names", () => {
-  const dataDir = "/Users/me/.openmausbot";
-  const base = { dataDir, t, saved: [{ id: "env-1", kind: "local", name: "Work", dataDir: "/Users/me/.openmausbot-work" }], profileName: (id) => (id === "studio" ? "Studio" : null) };
+  const dataDir = "/Users/me/.vietduo";
+  const base = { dataDir, t, saved: [{ id: "env-1", kind: "local", name: "Work", dataDir: "/Users/me/.vietduo-work" }], profileName: (id) => (id === "studio" ? "Studio" : null) };
   assert.deepEqual(restorePlace({ ...base, dir: dataDir }), { tile: "local", name: "This computer" });
   assert.deepEqual(restorePlace({ ...base, dir: profileDir(dataDir, "studio") }), { tile: "profile:studio", name: "Studio" });
   assert.deepEqual(restorePlace({ ...base, dir: profileDir(dataDir, "default") }), { tile: "profile:default", name: "This computer" });
   assert.deepEqual(restorePlace({ ...base, stayed: "default", dir: profileDir(dataDir, "default") }), { tile: "local", name: "This computer" }, "This computer's own copy in a workspace is This computer's circle");
-  assert.deepEqual(restorePlace({ ...base, dir: "/Users/me/.openmausbot-work" }), { tile: "env-1", name: "Work" });
+  assert.deepEqual(restorePlace({ ...base, dir: "/Users/me/.vietduo-work" }), { tile: "env-1", name: "Work" });
   assert.deepEqual(restorePlace({ ...base, dir: "/elsewhere" }), { tile: null, name: "This computer" });
 });
 
 test("Windows folders compare as the same place however they are spelled", { skip: process.platform !== "win32" }, () => {
-  const dataDir = "C:\\Users\\me\\.openmausbot";
-  assert.equal(restorePlace({ dataDir, t, dir: "C:\\Users\\me\\.openmausbot\\" }).tile, "local");
-  assert.equal(restorePlace({ dataDir, t, dir: "c:\\users\\me\\.openmausbot" }).tile, "local");
-  assert.equal(restorePlace({ dataDir, t, dir: "c:/Users/me/.openmausbot-profiles/studio" }).tile, "profile:studio");
+  const dataDir = "C:\\Users\\me\\.vietduo";
+  assert.equal(restorePlace({ dataDir, t, dir: "C:\\Users\\me\\.vietduo\\" }).tile, "local");
+  assert.equal(restorePlace({ dataDir, t, dir: "c:\\users\\me\\.vietduo" }).tile, "local");
+  assert.equal(restorePlace({ dataDir, t, dir: "c:/Users/me/.vietduo-profiles/studio" }).tile, "profile:studio");
 });
 
 test("every word fills its place and app", () => {
   for (const said of ["restoring", "unfinished", "attention", "waiting", { reason: "unfinished" }, { reason: "failed", error: "No room." }]) {
-    const text = restoreWords(t, said, { place: "Studio", app: "OpenMausBot", again: said === "waiting" ? { try: 2, limit: 2 } : null });
+    const text = restoreWords(t, said, { place: "Studio", app: "VietDuo", again: said === "waiting" ? { try: 2, limit: 2 } : null });
     assert.doesNotMatch(text, /\{\w+\}/, JSON.stringify(said));
   }
 });

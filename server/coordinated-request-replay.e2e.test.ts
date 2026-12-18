@@ -2,14 +2,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { readRegistry } from "./testing/registry.ts";
 
 it("replays received teammate requests as historical input after an instance switch without duplicate history", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-peer-replay-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-peer-replay-"));
   const planPath = join(dir, "plan.json");
   let session: Awaited<ReturnType<typeof launchVerificationServer>> | undefined;
   try {

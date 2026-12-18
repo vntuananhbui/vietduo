@@ -82,13 +82,13 @@ describe("a cloud computer goes to sleep after use and wakes on the next", () =>
       env: {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-        OMB_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
-        OMB_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
-        OMB_CLOUD_BOAT_TOKEN: INCLUDED,
-        OMB_CLOUD_COMPUTER_IDLE_MS: String(IDLE_MS),
-        ...(process.platform === "win32" ? {} : { OMB_EXTRA_PATH: join(home, "bin"), FAKE_DOCKER_LOG: dockerLog }),
+        HOME: home, USERPROFILE: home, VIETDUO_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
+        VIETDUO_PORT: String(port), VIETDUO_WEBHOOK_PORT: String(port + 1),
+        VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
+        VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
+        VIETDUO_CLOUD_BOAT_TOKEN: INCLUDED,
+        VIETDUO_CLOUD_COMPUTER_IDLE_MS: String(IDLE_MS),
+        ...(process.platform === "win32" ? {} : { VIETDUO_EXTRA_PATH: join(home, "bin"), FAKE_DOCKER_LOG: dockerLog }),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -154,7 +154,7 @@ describe("a cloud computer goes to sleep after use and wakes on the next", () =>
     });
     await new Promise<void>(resolve => relay.listen(0, "127.0.0.1", resolve));
 
-    home = mkdtempSync(join(tmpdir(), "omb-cloud-sleep-"));
+    home = mkdtempSync(join(tmpdir(), "vd-cloud-sleep-"));
     data = join(home, "data");
     gate = join(home, "finish");
     usesGate = join(home, "finish-uses");

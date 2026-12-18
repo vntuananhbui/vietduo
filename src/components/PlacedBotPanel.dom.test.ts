@@ -15,7 +15,7 @@ vi.mock("./DesktopCapabilities", async (original) => ({
   ...await original<typeof import("./DesktopCapabilities")>(),
   useCaptionChrome: () => ({ dragProps: {}, padClass: "" }),
 }));
-vi.mock("./Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
+vi.mock("./Avatar", () => ({ BotAvatar: () => null, DuoAvatar: () => null }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 const { PlacedBotPanel } = await import("./PlacedBotPanel");

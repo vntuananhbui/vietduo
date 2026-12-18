@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
 const LIMIT_LINE = "stopped on a teammate's AI usage limit";
@@ -23,11 +23,11 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
   passReset: (resetsAt: number) => Promise<void>;
 }) => Promise<void>) {
   // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
-  const usageDir = mkdtempSync(join(tmpdir(), "omb-limit-handoff-usage-"));
+  const usageDir = mkdtempSync(join(tmpdir(), "vd-limit-handoff-usage-"));
   const usageFile = join(usageDir, "plan-usage.json");
   writeFileSync(usageFile, JSON.stringify({ providers: [] }));
   // The engines under test are in config.json before the server's one start.
-  const fixture = await launchVerificationServer({ OMB_TEST_LIMIT_CLOCK: "1", OMB_TEST_RESUME_CLOCK: "1", OMB_TEST_PLAN_USAGE_FILE: usageFile },
+  const fixture = await launchVerificationServer({ VIETDUO_TEST_LIMIT_CLOCK: "1", VIETDUO_TEST_RESUME_CLOCK: "1", VIETDUO_TEST_PLAN_USAGE_FILE: usageFile },
     undefined, undefined, undefined, undefined, { scripted: true }, [], undefined, undefined, (config, dataDir) => {
       config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude",
         environment: { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: join(dataDir, "helper-limited.json") } };

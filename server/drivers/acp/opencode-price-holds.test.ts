@@ -71,7 +71,7 @@ function lifecycleInput(instanceId: string, dir: string, generation = "current",
 }
 
 it.each([false, true])("keeps a replacement's prices when its predecessor finishes discovery (disposed=%s)", async (disposed) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-price-replacement-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-price-replacement-"));
   dirs.push(dir);
   const id = `replacement-${disposed}`;
   const started = deferred<void>();
@@ -111,7 +111,7 @@ it.each([
   { startup: true, action: "recreation" }, { startup: false, action: "replacement" },
   { startup: true, action: "reset" }, { startup: false, action: "reset" },
 ])("ignores a late same-settings listing after $action (startup=$startup)", async ({ startup, action }) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-pending-catalog-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-pending-catalog-"));
   dirs.push(dir);
   const id = `pending-${startup}-${action}`;
   const input = lifecycleInput(id, dir);
@@ -171,7 +171,7 @@ it.each([
 });
 
 it("keeps the instance's confirmed models if the first listing after a cache reset fails", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-reset-catalog-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-reset-catalog-"));
   dirs.push(dir);
   const confirmed = prices("free");
   const load = vi.fn().mockResolvedValueOnce(confirmed).mockRejectedValueOnce(new Error("offline"));
@@ -187,7 +187,7 @@ it("keeps the instance's confirmed models if the first listing after a cache res
 });
 
 it("keeps prices discovered by status when startup uses a fresh saved listing", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-price-status-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-price-status-"));
   dirs.push(dir);
   const id = "status-prices";
   savedListing(id);
@@ -202,7 +202,7 @@ it("keeps prices discovered by status when startup uses a fresh saved listing", 
 });
 
 it("does not restore old status prices after a refresh invalidates them", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-price-status-refresh-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-price-status-refresh-"));
   dirs.push(dir);
   const id = "status-refresh-prices";
   savedListing(id);
@@ -231,7 +231,7 @@ it.each([
   { outcome: "failed", statusFirst: false },
   { outcome: "failed", statusFirst: true },
 ])("keeps the final $outcome refresh facts with an overlapping status read (status first: $statusFirst)", async ({ outcome, statusFirst }) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-price-refresh-status-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-price-refresh-status-"));
   dirs.push(dir);
   const id = `refresh-status-${outcome}-${statusFirst}`;
   savedListing(id);
@@ -273,7 +273,7 @@ it.each([
 });
 
 it("uses retained prices when the catalog default is absent from the live session", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-price-fallback-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-price-fallback-"));
   dirs.push(dir);
   const catalog = prices("free");
   const instance = await createOpenCodeDriver(async () => catalog, { everyMs: Infinity, liveLists: [] }).create({
@@ -314,7 +314,7 @@ it("keeps the current free-price facts independent of another catalog", () => {
 });
 
 it.each(["free", "paid", "unknown", "failed"] as const)("applies only current confirmed free prices after a %s refresh through the ACP driver", async (price) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-opencode-prices-"));
+  const dir = mkdtempSync(join(tmpdir(), "vd-opencode-prices-"));
   dirs.push(dir);
   const failure = join(dir, "failure.json");
   writeFileSync(failure, JSON.stringify({ code: "QUOTA_EXCEEDED", message: MESSAGE }));
@@ -356,7 +356,7 @@ it.each(["free", "paid", "unknown", "failed"] as const)("applies only current co
 it("uses each instance's own free prices when the instances share a driver", async () => {
   const driver = createOpenCodeDriver(async (environment) => prices(environment.FIXTURE_PRICE === "paid" ? "paid" : "free"));
   for (const price of ["free", "paid"] as const) {
-    const dir = mkdtempSync(join(tmpdir(), "omb-opencode-instance-prices-"));
+    const dir = mkdtempSync(join(tmpdir(), "vd-opencode-instance-prices-"));
     dirs.push(dir);
     const failure = join(dir, "failure.json");
     writeFileSync(failure, JSON.stringify({ code: "QUOTA_EXCEEDED", message: MESSAGE }));

@@ -22,7 +22,7 @@ import {
   type DepartmentPerson,
   type DepartmentReach,
 } from "../shared/departments.ts";
-import { isMausColor, type MausColor } from "../shared/wire.ts";
+import { isDuoColor, type DuoColor } from "../shared/wire.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { renamePublishedTeam } from "./published-teams.ts";
@@ -51,7 +51,7 @@ interface SectionContextFile {
   /** Per-department defaults inherited by newly created bots (keyed by department name). */
   defaults?: Record<string, DepartmentBotDefaults>;
   /** Each coloured department's colour, a bot palette name (keyed by department name). */
-  colors?: Record<string, MausColor>;
+  colors?: Record<string, DuoColor>;
   /** The team deleted its "Everyone" room; cleared when it is opened again. */
   everyoneRemoved?: true;
 }
@@ -163,8 +163,8 @@ function loadFile(forWrite = false): SectionContextFile {
       ...Object.keys(members),
       ...Object.keys(defaults),
     ].map(sectionContextKey).filter(Boolean))];
-    const colors: Record<string, MausColor> = Object.create(null);
-    for (const [name, color] of Object.entries(candidate.data.colors ?? {})) if (sections.includes(name) && isMausColor(color)) colors[name] = color;
+    const colors: Record<string, DuoColor> = Object.create(null);
+    for (const [name, color] of Object.entries(candidate.data.colors ?? {})) if (sections.includes(name) && isDuoColor(color)) colors[name] = color;
     const data: SectionContextFile = {
       version: 1,
       memoryKeys,
@@ -425,10 +425,10 @@ export function writeDepartmentDefaults(section: string, raw: Partial<Department
 }
 
 /** Sets or (null) clears an existing department's colour; what it now is. */
-export function writeDepartmentColor(section: string, color: MausColor | null): MausColor | null {
+export function writeDepartmentColor(section: string, color: DuoColor | null): DuoColor | null {
   const data = loadFile(true);
   if (!data.sections.includes(section)) throw userErrorThrown("serverError.department.notFound");
-  const colors: Record<string, MausColor> = Object.assign(Object.create(null), data.colors ?? {});
+  const colors: Record<string, DuoColor> = Object.assign(Object.create(null), data.colors ?? {});
   if (color) colors[section] = color;
   else delete colors[section];
   if (Object.keys(colors).length > 0) data.colors = colors;

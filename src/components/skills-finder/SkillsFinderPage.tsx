@@ -53,7 +53,7 @@ import { FinderToolbar } from "./FinderToolbar";
 import { PluginReviewDialog } from "./PluginReviewDialog";
 import { useFinderKeyboard } from "./useFinderKeyboard";
 
-const VIEW_PREF_KEY = "omb-skills-finder-view";
+const VIEW_PREF_KEY = "vd-skills-finder-view";
 const FINDER_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif';
 const EMPTY_SNAPSHOT: WorkspaceSkillsSnapshot = { skills: [], computerLocations: [], linkedFolders: [], localAvailable: false };
 

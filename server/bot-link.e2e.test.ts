@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { linkedAddress } from "../electron/bot-link-address.mjs";
 import { JUST_DO_IT_PROMPT } from "./system-prompt.ts";
 
@@ -46,7 +46,7 @@ it("a bot on the computer and a bot on the person's own server hand each other w
     await home.api("POST", "/api/bot-link/pair", { computer: { id: "computer", name: "Sam's Mac" }, name: "My server" }, { status: 403 });
     const pairing = await home.api("POST", "/api/auth/pairing", { label: "The person's app", scopes: ["admin", "client"] });
     const owner = (await home.api("POST", "/api/auth/pair", { code: pairing.code })).token as string;
-    const thisComputer = { id: (await computer.api("GET", "/.well-known/openmausbot/environment")).environmentId as string, name: "Sam's Mac" };
+    const thisComputer = { id: (await computer.api("GET", "/.well-known/vietduo/environment")).environmentId as string, name: "Sam's Mac" };
     const paired = await home.api("POST", "/api/bot-link/pair", { computer: thisComputer, name: "My server", kind: "computer" }, { token: owner });
     await computer.api("PUT", "/api/bot-link", { on: true, origin: home.url, token: paired.token, name: "Sam's Mac", cloud: paired.place });
     await expect.poll(async () => (await computer.api("GET", "/api/bot-link")), { timeout: 15_000 }).toMatchObject({ on: true, role: "dialer", online: true, peer: { name: "My server" } });
@@ -271,7 +271,7 @@ it("bots made, renamed, hidden or shown after the link is on reach the other pla
     const writer = (await computer.cli("new-bot", "--name", "Writer")).bot;
     const pairing = await home.api("POST", "/api/auth/pairing", { label: "The person's app", scopes: ["admin", "client"] });
     const owner = (await home.api("POST", "/api/auth/pair", { code: pairing.code })).token as string;
-    const thisComputer = { id: (await computer.api("GET", "/.well-known/openmausbot/environment")).environmentId as string, name: "Sam's Mac" };
+    const thisComputer = { id: (await computer.api("GET", "/.well-known/vietduo/environment")).environmentId as string, name: "Sam's Mac" };
     const paired = await home.api("POST", "/api/bot-link/pair", { computer: thisComputer, name: "My server", kind: "computer" }, { token: owner });
     await computer.api("PUT", "/api/bot-link", { on: true, origin: home.url, token: paired.token, name: "Sam's Mac", cloud: paired.place });
     await expect.poll(async () => (await computer.api("GET", "/api/bot-link")).online, { timeout: 15_000 }).toBe(true);
@@ -350,7 +350,7 @@ it("with the link on, an ordinary bot's roster has the other place's bots and a 
 
     const pairing = await home.api("POST", "/api/auth/pairing", { label: "The person's app", scopes: ["admin", "client"] });
     const owner = (await home.api("POST", "/api/auth/pair", { code: pairing.code })).token as string;
-    const thisComputer = { id: (await computer.api("GET", "/.well-known/openmausbot/environment")).environmentId as string, name: "Sam's Mac" };
+    const thisComputer = { id: (await computer.api("GET", "/.well-known/vietduo/environment")).environmentId as string, name: "Sam's Mac" };
     const paired = await home.api("POST", "/api/bot-link/pair", { computer: thisComputer, name: "My server", kind: "computer" }, { token: owner });
     await computer.api("PUT", "/api/bot-link", { on: true, origin: home.url, token: paired.token, name: "Sam's Mac", cloud: paired.place });
     await expect.poll(async () => (await computer.api("GET", "/api/bot-link")).online, { timeout: 15_000 }).toBe(true);
@@ -392,12 +392,12 @@ it("a server reads its own saved link at start, and not a record another place w
   ]);
   const computer = place(fixtures[0]!), cloud = place(fixtures[1]!);
   try {
-    expect((await computer.api("GET", "/.well-known/openmausbot/environment")).environmentId).toBe(COMPUTER);
+    expect((await computer.api("GET", "/.well-known/vietduo/environment")).environmentId).toBe(COMPUTER);
     expect(await computer.api("GET", "/api/bot-link")).toEqual({ on: false });
     expect((await computer.api("GET", "/api/bot-link/bots")).bots).toEqual([]);
     expect(readFileSync(join(computer.dataDir, "bot-link.json"), "utf8"), "the record is left as it is").toBe(foreign);
 
-    expect((await cloud.api("GET", "/.well-known/openmausbot/environment")).environmentId).toBe(CLOUD);
+    expect((await cloud.api("GET", "/.well-known/vietduo/environment")).environmentId).toBe(CLOUD);
     expect(await cloud.api("GET", "/api/bot-link")).toMatchObject({ on: true, role: "acceptor" });
   } finally {
     await Promise.all(fixtures.map((fixture) => fixture.close()));

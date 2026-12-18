@@ -6,9 +6,9 @@ import type { Message } from "../server/store.ts";
 
 const count = Number(process.argv[2] ?? 100_000);
 if (!Number.isSafeInteger(count) || count < 1) throw new Error("message count must be a positive integer");
-const directory = mkdtempSync(join(tmpdir(), "omb-subagent-recovery-bench-"));
-const previousDataDir = process.env.OMB_DATA_DIR;
-process.env.OMB_DATA_DIR = directory;
+const directory = mkdtempSync(join(tmpdir(), "vd-subagent-recovery-bench-"));
+const previousDataDir = process.env.VIETDUO_DATA_DIR;
+process.env.VIETDUO_DATA_DIR = directory;
 const db = await import("../server/message-db.ts");
 const measure = (read: () => unknown) => {
   const samples: number[] = [];
@@ -52,7 +52,7 @@ try {
     scope: "Synthetic file-backed recovery query; upgradeOpenMs includes reopening and building the index. Not total app startup time." }));
 } finally {
   db.closeMessageDb();
-  if (previousDataDir === undefined) delete process.env.OMB_DATA_DIR;
-  else process.env.OMB_DATA_DIR = previousDataDir;
+  if (previousDataDir === undefined) delete process.env.VIETDUO_DATA_DIR;
+  else process.env.VIETDUO_DATA_DIR = previousDataDir;
   rmSync(directory, { recursive: true, force: true });
 }

@@ -501,7 +501,7 @@ const NO_SESSION = "Connected apps could not start: Composio did not make a Sess
 
 /** What a bot is told when a request names a sandbox tool. */
 const SANDBOX_REFUSAL = "This call was not performed. Running code on Composio's servers (COMPOSIO_REMOTE_WORKBENCH, "
-  + "COMPOSIO_REMOTE_BASH_TOOL and tools like them) is not available on OpenMausBot's connected-apps service, directly or inside "
+  + "COMPOSIO_REMOTE_BASH_TOOL and tools like them) is not available on VietDuo's connected-apps service, directly or inside "
   + "another tool. Use a direct app tool, or tell the person what this needs.";
 
 function sandboxRefusal(frame: unknown) {
@@ -527,7 +527,7 @@ async function register(request: Request, env: Env) {
   const now = Date.now();
   await env.DB.prepare(
     "INSERT INTO installations (id, token_hash, composio_user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)",
-  ).bind(installationId, await sha256(token), `omb_${installationId.replaceAll("-", "")}`, now, now).run();
+  ).bind(installationId, await sha256(token), `vd_${installationId.replaceAll("-", "")}`, now, now).run();
   console.log(JSON.stringify({ message: "installation registered", installationId }));
   return json({ installationId, token }, 201);
 }
@@ -814,7 +814,7 @@ async function authorize(
     serviceAccounts,
     alias,
     MULTI_ACCOUNT_CONFIG.max_accounts_per_toolkit,
-    () => `omb-retry-${crypto.randomUUID()}`,
+    () => `vd-retry-${crypto.randomUUID()}`,
   );
   if (!plan.ok) return json({ error: plan.error }, plan.status);
   for (const id of plan.replace) {
@@ -926,8 +926,8 @@ async function appEventRoute(request: Request, url: URL, installation: Installat
 
 async function route(request: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(request.url);
-  if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") return Response.redirect("https://mausbot.com/mcp", 302);
-  if (request.method === "GET" && url.pathname === "/health") return json({ service: "openmausbot-composio", ready: Boolean(env.COMPOSIO_API_KEY) });
+  if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") return Response.redirect("https://vietduo.vn/mcp", 302);
+  if (request.method === "GET" && url.pathname === "/health") return json({ service: "vietduo-composio", ready: Boolean(env.COMPOSIO_API_KEY) });
   if (request.method === "POST" && url.pathname === "/v1/installations") return register(request, env);
   if (request.method === "POST" && url.pathname === "/v1/composio/webhook") return composioWebhook(request, env, ctx);
   if (request.method === "GET" && url.pathname === "/v1/stats/app-events") return appEventStats(request, url, env);

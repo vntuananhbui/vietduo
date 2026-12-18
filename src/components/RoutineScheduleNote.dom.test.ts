@@ -12,7 +12,7 @@ vi.mock("@/components/ProIntroduction", () => ({ useCloudPlan: () => ({ view: fa
 const { BotEditorStore, initialState } = await import("@/state/store");
 const { RoutineScheduleNote } = await import("./RoutineScheduleNote");
 
-const INFO = "Runs while MausBot is open on this computer. It can't wake a sleeping computer; a run missed by less than 12 hours happens when the app is back.";
+const INFO = "Runs while VietDuo is open on this computer. It can't wake a sleeping computer; a run missed by less than 12 hours happens when the app is back.";
 let host: HTMLDivElement, root: Root, dispatch: ReturnType<typeof vi.fn>;
 const note = () => document.body.querySelector<HTMLElement>("[data-routine-schedule-note]");
 const flush = async () => { for (let i = 0; i < 4; i++) await act(async () => { await Promise.resolve(); }); };

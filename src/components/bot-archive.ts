@@ -27,7 +27,7 @@ export function announceArchiveNotice(notice: ArchiveNotice | null): boolean {
 }
 
 /** A bot its delete dialog offers to archive instead, keeping its chats: any active bot, a Chief of Staff too, but never
- * the place's own MausBot, and never the last active bot. */
+ * the place's own VietDuo, and never the last active bot. */
 export function archivableInstead(bots: readonly Bot[], id: string): Bot | undefined {
   const active = bots.filter((candidate) => !candidate.hidden);
   return active.length > 1 ? active.find((candidate) => candidate.id === id && !candidate.defaultBot) : undefined;

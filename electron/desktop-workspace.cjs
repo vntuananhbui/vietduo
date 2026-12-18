@@ -68,7 +68,7 @@ function normalizeDesktopWorkspaceBounds(rawBounds, contentSize) {
  * `toWindow(bounds)` for where they are in the window. Without it, the window's whole content area.
  */
 function createDesktopWorkspaceManager({ owner, createView, notify, partitionPrefix, page = { size: () => owner.getContentSize(), toWindow: (bounds) => bounds } }) {
-  if (!owner || owner.isDestroyed?.()) throw new Error("The OpenMausBot window is unavailable");
+  if (!owner || owner.isDestroyed?.()) throw new Error("The VietDuo window is unavailable");
   if (createView?.constructor !== Function) throw new Error("The desktop workspace viewer is unavailable");
   const emit = notify?.constructor === Function ? notify : () => {};
   const entries = new Map();

@@ -31,7 +31,7 @@ afterAll(async () => {
 });
 
 type Side = CloudSendFixture["local"];
-const dataDir = (side: "desktop" | "cloud") => join(fx.root, side, ".openmausbot");
+const dataDir = (side: "desktop" | "cloud") => join(fx.root, side, ".vietduo");
 const idle = async (side: Side) => (await side("GET", "/api/bots")).body.bots.every((entry: { activity?: string; busy?: boolean }) => entry.activity !== "working" && !entry.busy);
 const messages = async (side: Side, threadId: string) => ((await side("GET", `/api/threads/${threadId}/messages?limit=500`)).body.messages ?? []) as Array<{ id: string; text?: string }>;
 async function turn(side: Side, bot: { id: string; threadId: string }, text: string) {
@@ -134,10 +134,10 @@ it("a copy carries the bots, chats and automations, switched off there, and this
   expect((await local("PUT", `/api/bots/${nova.id}/memory/file`, { path: "memory/clients.md", text: "Acme pays on the 5th.\n" })).status).toBe(200);
   expect((await local("POST", "/api/logins", { site: "accounts.example.test", username: "alice", password: PASSWORD, bots: [nova.id] })).status).toBe(201);
   expect((await local("PATCH", "/api/config", { openrouter: { key: OPENROUTER_KEY } })).status).toBe(200);
-  expect((await local("POST", "/api/mcp/servers", { name: "linear", type: "http", url: LINEAR_URL, oauth: { clientId: "omb-fixture-client", clientSecret: CLIENT_SECRET } })).status).toBe(201);
+  expect((await local("POST", "/api/mcp/servers", { name: "linear", type: "http", url: LINEAR_URL, oauth: { clientId: "vd-fixture-client", clientSecret: CLIENT_SECRET } })).status).toBe(201);
   expect((await local("PATCH", "/api/mcp/servers/linear", { enabled: true })).status).toBe(200);
   const signIns = join(dataDir("desktop"), "mcp-oauth.json");
-  writeFileSync(signIns, JSON.stringify({ servers: { linear: { url: LINEAR_URL, state: "signed-in", clientId: "omb-fixture-client", tokenAuth: "client_secret_post",
+  writeFileSync(signIns, JSON.stringify({ servers: { linear: { url: LINEAR_URL, state: "signed-in", clientId: "vd-fixture-client", tokenAuth: "client_secret_post",
     tokenEndpoint: "http://127.0.0.1:9/token", tokens: { access: ACCESS, refresh: REFRESH, expiresAt: Date.now() + 3_600_000 } } } }));
 
   const routine = (await local("POST", "/api/routines", { name: "Morning report", prompt: "Report.", botId: nova.id, schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] }, durationMinutes: 15 })).body;
@@ -155,17 +155,17 @@ it("a copy carries the bots, chats and automations, switched off there, and this
   mkdirSync(join(dataDir("desktop"), "workspaces", nova.id), { recursive: true });
   writeFileSync(join(dataDir("desktop"), "workspaces", nova.id, "notes.md"), "Notes from this computer.\n");
   writeFileSync(join(dataDir("desktop"), "workspaces", nova.id, "plan.md"), "Plan, first draft.\n");
-  // The person talks to this computer's own MausBot too, so it is copied with the rest.
-  const mausBot = ((await local("GET", "/api/bots")).body.bots as Array<{ id: string; threadId: string; defaultBot?: unknown }>).find((bot) => bot.defaultBot)!;
-  await turn(local, mausBot, "Hello MausBot.");
+  // The person talks to this computer's own VietDuo too, so it is copied with the rest.
+  const duoBot = ((await local("GET", "/api/bots")).body.bots as Array<{ id: string; threadId: string; defaultBot?: unknown }>).find((bot) => bot.defaultBot)!;
+  await turn(local, duoBot, "Hello VietDuo.");
   const preview = await fx.call<{ bots: number; chats: number; automations: number }>("cloud-copy:preview", "local");
-  // Nova's five automations and the MausBot's own watch.
+  // Nova's five automations and the VietDuo's own watch.
   expect(preview).toEqual({ bots: 2, chats: 2, automations: 6 });
   // This computer's Chief is a bot the person made Chief; My Cloud has its own.
   expect((await local("PATCH", `/api/bots/${nova.id}`, { chiefOfStaff: true })).status).toBe(200);
   expect(await chiefs(local)).toEqual([nova.id]);
   starterThere = await chiefs(onCloud);
-  expect(starterThere, "My Cloud's Chief is the MausBot it made for itself").toHaveLength(1);
+  expect(starterThere, "My Cloud's Chief is the VietDuo it made for itself").toHaveLength(1);
   await expect.poll(() => idle(local), { timeout: 30_000, interval: 100 }).toBe(true);
   stores = homeStores();
   expect(Object.keys(stores), "the stores this test watches exist").toEqual(expect.arrayContaining(["mcp-oauth.json"]));
@@ -198,9 +198,9 @@ it("a copy carries the bots, chats and automations, switched off there, and this
   // My Cloud: the bot with its chat and memory, every automation under its own id and switched off, no sign-in.
   const there = (await onCloud("GET", "/api/bots")).body.bots as Array<{ id: string; name: string }>;
   expect(there.filter((bot) => bot.name === "Nova").map((bot) => bot.id)).toEqual([nova.id]);
-  // Nothing was ever done on My Cloud, so this computer's own MausBot is its Chief now; this computer's Chief (Nova) is not.
+  // Nothing was ever done on My Cloud, so this computer's own VietDuo is its Chief now; this computer's Chief (Nova) is not.
   chiefThere = await chiefs(onCloud);
-  expect(chiefThere, "whoever is Chief on this computer, the Chief there is the MausBot").toEqual([mausBot.id]);
+  expect(chiefThere, "whoever is Chief on this computer, the Chief there is the VietDuo").toEqual([duoBot.id]);
   expect((await messages(onCloud, nova.threadId)).map((row) => row.id)).toEqual((await messages(local, nova.threadId)).map((row) => row.id));
   expect((await onCloud("GET", `/api/bots/${nova.id}/memory/file?path=${encodeURIComponent("memory/clients.md")}`)).body.text).toContain("Acme pays on the 5th.");
   const routinesThere = (await onCloud("GET", "/api/routines")).body.routines as Array<{ id: string; enabled: boolean; nextRunAt: number | null }>;
@@ -304,7 +304,7 @@ it("a copy never writes over what changed on My Cloud: a bot, a key, an app and 
   expect(((await onCloud("GET", "/api/bots")).body.bots as Array<{ id: string; soul?: string }>).find((bot) => bot.id === nova.id)!.soul).toBe("You are Nova, the same again.");
 }, hostTimeout(600_000));
 
-it("on a My Cloud where nothing was ever done, this computer's own MausBot arrived as the one MausBot and the Chief; a Chief chosen there after stays", async () => {
+it("on a My Cloud where nothing was ever done, this computer's own VietDuo arrived as the one VietDuo and the Chief; a Chief chosen there after stays", async () => {
   const { local, onCloud } = fx;
   type Listed = { id: string; threadId: string; name: string; defaultBot?: unknown; hidden?: boolean; chiefOfStaff?: boolean; soul?: string };
   const listed = async (side: Side) => (await side("GET", "/api/bots")).body.bots as Listed[];
@@ -313,7 +313,7 @@ it("on a My Cloud where nothing was ever done, this computer's own MausBot arriv
   expect(chiefThere).toEqual([mine.id]);
   const there = await listed(onCloud);
   expect(there.filter((bot) => bot.defaultBot).map((bot) => bot.id)).toEqual([mine.id]);
-  expect(there.filter((bot) => !bot.hidden && bot.name === mine.name).map((bot) => bot.id), "one MausBot, not two").toEqual([mine.id]);
+  expect(there.filter((bot) => !bot.hidden && bot.name === mine.name).map((bot) => bot.id), "one VietDuo, not two").toEqual([mine.id]);
   expect((await messages(onCloud, mine.threadId)).map((row) => row.id)).toEqual((await messages(local, mine.threadId)).map((row) => row.id));
   expect(await chiefs(local), "and nothing changed on this computer").toEqual([nova.id]);
 

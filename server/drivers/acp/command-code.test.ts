@@ -30,7 +30,7 @@ describe("Command Code ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-command-code-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-command-code-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();
@@ -107,12 +107,12 @@ describe("Command Code ACP driver", () => {
       return join(projects, folder, name);
     };
     // The folder names are command-code 1.88.4's slugs of the discovery's temporary cwd and of a real project.
-    const ours = file("private-var-folders-t-omb-acp-models-1kng-q5", "c7b01536.meta.json");
-    const sibling = file("private-var-folders-t-omb-acp-models-zz", "other.meta.json");
+    const ours = file("private-var-folders-t-vd-acp-models-1kng-q5", "c7b01536.meta.json");
+    const sibling = file("private-var-folders-t-vd-acp-models-zz", "other.meta.json");
     const project = file("users-someone-code-app", "c7b01536.meta.json");
     await forgetCommandCodeDiscoverySession({ sessionId: "c7b01536", env: { [homeVar]: home } });
     expect(existsSync(ours)).toBe(false);
-    expect(existsSync(join(projects, "private-var-folders-t-omb-acp-models-1kng-q5"))).toBe(false);
+    expect(existsSync(join(projects, "private-var-folders-t-vd-acp-models-1kng-q5"))).toBe(false);
     expect([existsSync(sibling), existsSync(project)]).toEqual([true, true]);
     await forgetCommandCodeDiscoverySession({ sessionId: "../../x", env: { [homeVar]: home } });
     await forgetCommandCodeDiscoverySession({ sessionId: "c7b01536", env: { [homeVar]: join(scratch, "no-home") } });
@@ -151,7 +151,7 @@ describe("Command Code ACP driver", () => {
     const agents = (token: string) => ({
       command: process.execPath,
       args: ["/app/dist-server/agents-proxy.js"],
-      env: { OMB_HARNESS_URL: "http://127.0.0.1:8799", OMB_COMMS_TOKEN: token, OMB_BOT_ID: "sprout", OMB_THREAD_ID: "command-code-bearer" },
+      env: { VIETDUO_HARNESS_URL: "http://127.0.0.1:8799", VIETDUO_COMMS_TOKEN: token, VIETDUO_BOT_ID: "sprout", VIETDUO_THREAD_ID: "command-code-bearer" },
     });
     const turn = async (text: string, token: string, resume: boolean) => {
       const { turnId } = await instance.adapter.sendTurn({
@@ -192,8 +192,8 @@ describe("Command Code ACP driver", () => {
     const persona = "You are MSC Dev. Use /bro for a plain-language version of the previous answer.";
     const text = "hey chief";
     const prompt = commandCodePromptText({ system: persona, text } as never);
-    const instructions = /<omb_assistant_instructions>\n([\s\S]*?)\n<\/omb_assistant_instructions>/u.exec(prompt)?.[1];
-    const request = /<omb_person_message>\n([\s\S]*?)\n<\/omb_person_message>/u.exec(prompt)?.[1];
+    const instructions = /<vd_assistant_instructions>\n([\s\S]*?)\n<\/vd_assistant_instructions>/u.exec(prompt)?.[1];
+    const request = /<vd_person_message>\n([\s\S]*?)\n<\/vd_person_message>/u.exec(prompt)?.[1];
     expect(instructions).toBe(persona);
     expect(request).toBe(text);
     // The skill name the agent fired on stays inside the instructions, never in the person's request.
@@ -222,7 +222,7 @@ describe("Command Code ACP driver", () => {
     expect(Array.isArray(blocks)).toBe(true);
     expect(blocks.at(-1)).toEqual({ type: "text", text: COMMAND_CODE_AGENT_PROMPT });
     const first = blocks[0]!.text;
-    expect(first).toContain("<omb_assistant_instructions>");
-    expect(first).toContain("<omb_person_message>\nhey chief\n</omb_person_message>");
+    expect(first).toContain("<vd_assistant_instructions>");
+    expect(first).toContain("<vd_person_message>\nhey chief\n</vd_person_message>");
   });
 });

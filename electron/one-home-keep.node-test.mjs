@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { createOneHome, HOME_RETRY_MS, HOME_STOP_MS, QUIET_MS } from "./one-home.mjs";
 
-const CLOUD = "https://omb-t-1.fly.dev";
+const CLOUD = "https://vd-t-1.fly.dev";
 const reply = (status, body = {}) => ({ ok: status < 400, status, body });
 const KINDS = { routines: "routine", webhooks: "webhook", "calendar-calls": "call", "app-triggers": "app-event" };
 const keyOf = (route) => {

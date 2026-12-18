@@ -39,7 +39,7 @@ export interface CodexInstructionReceipt {
   launchedInstructions?: string;
   launchedRoster?: string;
   launchedLength?: number;
-  /** Characters of OpenMausBot developer blocks this native thread's history carries. */
+  /** Characters of VietDuo developer blocks this native thread's history carries. */
   injected?: number;
   /** Short digest per stable section of the block last carried, by section id, so an update can say which ones changed. */
   sections?: Record<string, string>;
@@ -160,7 +160,7 @@ function changedSections(before: Record<string, string> | undefined, after: Reco
 }
 
 const EMPTY_SECTION = sectionDigest("");
-const SECTIONS_PREFIX = "The following updates the developer instruction block supplied by OpenMausBot. Only the sections named below changed: "
+const SECTIONS_PREFIX = "The following updates the developer instruction block supplied by VietDuo. Only the sections named below changed: "
   + "each one replaces or withdraws the earlier text it quotes, and every other part of the latest block, its native configured rules included, still applies. "
   + "Other Codex instructions and permissions still apply.";
 
@@ -263,7 +263,7 @@ export function codexDeveloperInstructions(config: unknown, botInstructions: str
   // Native rules go last, keeping their precedence over the bot's.
   const trailing = [sandboxNote, configured].filter((part): part is string => Boolean(part)).join("\n\n");
   return trailing
-    ? `${botInstructions || "No OpenMausBot bot-specific instructions remain."}${NATIVE_RULES_SEPARATOR}${trailing}`
+    ? `${botInstructions || "No VietDuo bot-specific instructions remain."}${NATIVE_RULES_SEPARATOR}${trailing}`
     : botInstructions;
 }
 
@@ -323,8 +323,8 @@ export async function syncCodexInstructions(
   const legacyUnchanged = previous !== null && previous.roster === undefined && roster !== "" && previous.instructions === fullFingerprint;
   const instructionsChanged = resumed && previous?.instructions !== fingerprint && !legacyUnchanged;
   const sectionsOnly = instructionsChanged ? sectionsUpdate(instructions, options?.layout, roster, previous?.sections, sections, previous?.openings) : undefined;
-  const fullBlock = "The following replaces the previous developer instruction block supplied by OpenMausBot, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
-    + (instructions || "No OpenMausBot bot-specific instructions remain.");
+  const fullBlock = "The following replaces the previous developer instruction block supplied by VietDuo, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
+    + (instructions || "No VietDuo bot-specific instructions remain.");
   const replacement = sectionsOnly !== undefined && sectionsOnly.length < fullBlock.length ? sectionsOnly : fullBlock;
   // A block alone over the cap still resets: the fresh session carries only the size the provider already took, while
   // updates on top of it would grow the thread without bound.

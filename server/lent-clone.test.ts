@@ -11,7 +11,7 @@ describe.skipIf(process.platform === "win32")("cloning a lent GitHub repository"
   const sh = (cwd: string, ...args: string[]) => execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@example.test", ...args], { encoding: "utf8" }).trim();
 
   beforeEach(() => {
-    dir = realpathSync(mkdtempSync(join(tmpdir(), "omb-lent-clone-")));
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "vd-lent-clone-")));
     // A repository standing in for GitHub: a bare one with two commits on main.
     const work = join(dir, "work");
     mkdirSync(work);
@@ -130,22 +130,22 @@ describe.skipIf(process.platform === "win32")("cloning a lent GitHub repository"
 describe("lent clone temp directory cleanup", () => {
   it("removes clone temp dirs with async retries and swallows removal failures", async () => {
     const calls: Array<{ dir: string; options: unknown }> = [];
-    await cleanupLentCloneDir("/tmp/omb-clone-1", (async (path, options) => {
+    await cleanupLentCloneDir("/tmp/vd-clone-1", (async (path, options) => {
       calls.push({ dir: String(path), options });
     }) as typeof import("node:fs/promises").rm);
     expect(calls).toEqual([{
-      dir: "/tmp/omb-clone-1",
+      dir: "/tmp/vd-clone-1",
       options: { recursive: true, force: true, maxRetries: 5, retryDelay: 100 },
     }]);
 
     const warnings: Array<{ message: string; error: unknown }> = [];
     await expect(cleanupLentCloneDir(
-      "/tmp/omb-clone-2",
+      "/tmp/vd-clone-2",
       (async () => { throw new Error("EBUSY"); }) as typeof import("node:fs/promises").rm,
       (message, error) => warnings.push({ message, error }),
     )).resolves.toBeUndefined();
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]!.message).toContain("/tmp/omb-clone-2");
+    expect(warnings[0]!.message).toContain("/tmp/vd-clone-2");
     expect((warnings[0]!.error as Error).message).toBe("EBUSY");
   });
 });

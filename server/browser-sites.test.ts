@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 function profile(session = "work") {
-  const home = mkdtempSync(join(tmpdir(), "omb-browser-sites-"));
+  const home = mkdtempSync(join(tmpdir(), "vd-browser-sites-"));
   scratch.push(home);
   const directory = join(home, ".agent-browser", "sessions");
   mkdirSync(directory, { recursive: true });
@@ -299,22 +299,22 @@ describe("the DevTools connection", () => {
 
   it("cleans up browser state temp dirs with Windows retries and swallows removal failures", async () => {
     const calls: Array<{ dir: string; options: unknown }> = [];
-    await cleanupBrowserStateTempDir("/tmp/omb-state-1", (async (dir, options) => {
+    await cleanupBrowserStateTempDir("/tmp/vd-state-1", (async (dir, options) => {
       calls.push({ dir: String(dir), options });
     }) as typeof import("node:fs/promises").rm);
     expect(calls).toEqual([{
-      dir: "/tmp/omb-state-1",
+      dir: "/tmp/vd-state-1",
       options: { recursive: true, force: true, maxRetries: 5, retryDelay: 100 },
     }]);
 
     const warnings: Array<{ message: string; error: unknown }> = [];
     await expect(cleanupBrowserStateTempDir(
-      "/tmp/omb-state-2",
+      "/tmp/vd-state-2",
       (async () => { throw new Error("EBUSY"); }) as typeof import("node:fs/promises").rm,
       (message, error) => warnings.push({ message, error }),
     )).resolves.toBeUndefined();
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]!.message).toContain("/tmp/omb-state-2");
+    expect(warnings[0]!.message).toContain("/tmp/vd-state-2");
     expect((warnings[0]!.error as Error).message).toBe("EBUSY");
   });
 });

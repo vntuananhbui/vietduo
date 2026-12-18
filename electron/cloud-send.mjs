@@ -213,7 +213,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
   async function localJson(route, options) {
     if (!allowed(route)) throw new CloudSendError("invalid", "Unsupported local request.");
     const response = await local(chosenOnly(route), options);
-    if (!response.ok) throw new CloudSendError("local", "OpenMausBot on this computer did not answer. Try again in a moment.");
+    if (!response.ok) throw new CloudSendError("local", "VietDuo on this computer did not answer. Try again in a moment.");
     return response.json();
   }
   async function localBytes(route) {
@@ -336,7 +336,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
   async function sendTo(origin, job, { keys, force, reason }) {
     const result = { ...emptyResult(), ...(job.carries ? movedResult() : {}) };
     const mine = parseSendSummary(await localJson(job.carries ? scoped("/api/cloud-send?move=1") : "/api/cloud-send"));
-    if (!mine) throw new CloudSendError("local", "OpenMausBot on this computer did not answer. Try again in a moment.");
+    if (!mine) throw new CloudSendError("local", "VietDuo on this computer did not answer. Try again in a moment.");
     // Which bot is Chief on My Cloud is My Cloud's own: a copy neither compares nor sends it (sendBotFields).
     if (job.copy) for (const item of mine.items) delete item.parts.chief;
     const withChats = !keys && CHAT_REASONS.has(reason);
@@ -354,9 +354,9 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
 
   /** A move goes only to a Cloud that says it takes one: an older one would lose the owner's lines and the checks. A copy
    * goes only to a Cloud that says it knows a copy (`copyChief`): every older one takes a copy for a move, so this
-   * computer's MausBot would become its MausBot beside the Chief it made for itself, two MausBots for good. */
+   * computer's VietDuo would become its VietDuo beside the Chief it made for itself, two VietDuos for good. */
   async function assertTakesMove(session, outdated = OUTDATED_FOR_MOVE, copy = false) {
-    const described = await session.call("GET", "/.well-known/openmausbot/environment");
+    const described = await session.call("GET", "/.well-known/vietduo/environment");
     if (described.status >= 500) throw Object.assign(new CloudSendError("unreachable", "My Cloud did not answer. Try again."), { status: described.status });
     if (!(Number(described.body?.capabilities?.move) >= 1)) throw new CloudSendError("outdated", outdated);
     if (copy && !(Number(described.body.capabilities.copyChief) >= 1)) throw new CloudSendError("outdated", OUTDATED);

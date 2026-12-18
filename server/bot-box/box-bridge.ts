@@ -1,7 +1,7 @@
 // Runs inside a bot box when the image has no socat, or when the box has a relay: listens on loopback ports and forwards
 // each connection to a unix socket bound into the box, dials the relay socket, then runs the engine and exits with its
 // status. The engine reads the box's stdin directly; its stdout and stderr are its own pipes, relayed to the box's.
-//   node box-bridge.js --bridge=3128=/run/omb/egress.sock --bridge=8799=/run/omb/harness.sock [--relay=/run/omb/relay.sock] -- claude -p ...
+//   node box-bridge.js --bridge=3128=/run/vietduo/egress.sock --bridge=8799=/run/vietduo/harness.sock [--relay=/run/vietduo/relay.sock] -- claude -p ...
 import { spawn } from "node:child_process";
 import { connect, createServer, type Server } from "node:net";
 

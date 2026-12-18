@@ -1,5 +1,5 @@
 // Codex keeps its own login in <CODEX_HOME>/auth.json unless config.toml moves it to the keyring
-// (`cli_auth_credentials_store`, "file" by default in codex-cli 0.160.1). OpenMausBot never reads that file: whether a
+// (`cli_auth_credentials_store`, "file" by default in codex-cli 0.160.1). VietDuo never reads that file: whether a
 // login is there, and whether it changed, comes from its place on disk (stat), and who it is from Codex's own `account/read`.
 import { realpathSync, statSync } from "node:fs";
 import { join } from "node:path";

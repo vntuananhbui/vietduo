@@ -31,10 +31,10 @@ const { MissedRunsLine, resetMissedRunsLineForTest } = await import("./MissedRun
 const HOUR = 3_600_000;
 const missed = (count: number, extra: Partial<RoutineRun> = {}): RoutineRun => {
   const finishedAt = Date.now() - HOUR, firstAt = finishedAt - 5 * HOUR;
-  return { id: `m${count}`, routineId: "r1", routineName: "Brief", target: "bot", botId: "b1", runOn: "maus", scheduledFor: firstAt, status: "missed", manual: false,
+  return { id: `m${count}`, routineId: "r1", routineName: "Brief", target: "bot", botId: "b1", runOn: "duo", scheduledFor: firstAt, status: "missed", manual: false,
     createdAt: finishedAt, finishedAt, errorParams: { count, why: "routines.server.part.computerOff" }, skipped: { count, firstAt, lastAt: finishedAt - HOUR }, ...extra };
 };
-const ROUTINES = [{ id: "r1", target: "bot" as const, runOn: "maus" as const }] as never[];
+const ROUTINES = [{ id: "r1", target: "bot" as const, runOn: "duo" as const }] as never[];
 const BOTS = [{ id: "b1" }];
 
 let host: HTMLDivElement, root: Root, dispatch: ReturnType<typeof vi.fn>;
@@ -69,7 +69,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); delete (window as un
 describe("the missed-runs line", () => {
   it("someone with no Cloud: the count, why, what a Cloud does, Add a Cloud and Not now", async () => {
     await render();
-    expect(line()!.textContent).toBe("3 scheduled runs were missed in the last 7 days because this computer was asleep or MausBot was not running. "
+    expect(line()!.textContent).toBe("3 scheduled runs were missed in the last 7 days because this computer was asleep or VietDuo was not running. "
       + "A Cloud runs your automations while this computer is off. Add a Cloud Not now");
     expect(vi.mocked(track).mock.calls).toEqual([["missed_runs_line", { action: "shown" }]]);
     await act(async () => line()!.querySelector<HTMLElement>("[data-missed-runs-add]")!.click());
@@ -80,7 +80,7 @@ describe("the missed-runs line", () => {
   it("one run in the singular; signed in with no plan sees it too", async () => {
     facts.account = { status: "connected", account: { id: "a", email: "person@example.test" }, entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 1 } };
     await render({ runs: [missed(1, { skipped: undefined, scheduledFor: Date.now() - 3 * HOUR })] });
-    expect(line()!.textContent).toMatch(/^1 scheduled run was missed in the last 7 days because this computer was asleep or MausBot was not running\. A Cloud runs/);
+    expect(line()!.textContent).toMatch(/^1 scheduled run was missed in the last 7 days because this computer was asleep or VietDuo was not running\. A Cloud runs/);
   });
 
   it("Not now hides it for good: saved in the workspace record, and not shown again once that record says so", async () => {

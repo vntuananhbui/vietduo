@@ -130,7 +130,7 @@ describe("the Simple composer in a bot chat", () => {
     click(item("show-and-tell"));
     await settle();
     expect(bridge.set).toHaveBeenCalledWith(true);
-    expect(localStorage.getItem("openmausbot.pointBot.v1")).toBe(bot.id);
+    expect(localStorage.getItem("vietduo.pointBot.v1")).toBe(bot.id);
     expect(container.querySelector("[data-show-and-tell-hint]")?.textContent).toBe("Hold ⌃⌥ and point at anything");
     expect(document.body.querySelector("[role=dialog]")).toBeNull();
   });

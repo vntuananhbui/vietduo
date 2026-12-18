@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 it("keeps a late tool result from changing an interrupted turn's activity", async () => {

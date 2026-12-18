@@ -11,9 +11,9 @@ import { POINT_LIMITS } from "../../shared/app-frame/point";
 import { pictureForUpload, pictureRegion } from "./point-picture";
 import { api } from "@/state/api";
 
-export const POINT_BOT_KEY = "openmausbot.pointBot.v1";
+export const POINT_BOT_KEY = "vietduo.pointBot.v1";
 /** Each bot's Show and tell conversation, by bot id. */
-export const POINT_THREADS_KEY = "openmausbot.pointThreads.v1";
+export const POINT_THREADS_KEY = "vietduo.pointThreads.v1";
 
 export interface PointBot {
   id: string;
@@ -27,7 +27,7 @@ export interface PointBot {
   [key: string]: unknown;
 }
 
-/** The bot a point goes to: the one last asked from here, else the one open in the app's window, else MausBot, this
+/** The bot a point goes to: the one last asked from here, else the one open in the app's window, else VietDuo, this
  * computer's own helper, else the Chief. */
 export function pointBot<T extends PointBot>(bots: readonly T[], last: string | null = readPointBot(), open: string | null = readLastConversation()): T | null {
   const shown = bots.filter((bot) => !bot.hidden || bot.defaultBot);

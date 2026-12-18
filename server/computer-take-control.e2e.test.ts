@@ -110,7 +110,7 @@ describe("taking control never waits for the screen preview", () => {
     await new Promise<void>(resolve => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as { port: number }).port}`;
 
-    home = mkdtempSync(join(tmpdir(), "omb-take-control-"));
+    home = mkdtempSync(join(tmpdir(), "vd-take-control-"));
     const data = join(home, "data");
     mkdirSync(data, { recursive: true });
     writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { engine: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE } } } }));
@@ -121,11 +121,11 @@ describe("taking control never waits for the screen preview", () => {
       env: {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-        OMB_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
-        OMB_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
-        OMB_CLOUD_BOAT_TOKEN: INCLUDED,
+        HOME: home, USERPROFILE: home, VIETDUO_DATA_DIR: data, TEMP: home, TMP: home, TMPDIR: home,
+        VIETDUO_PORT: String(port), VIETDUO_WEBHOOK_PORT: String(port + 1),
+        VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`,
+        VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`,
+        VIETDUO_CLOUD_BOAT_TOKEN: INCLUDED,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

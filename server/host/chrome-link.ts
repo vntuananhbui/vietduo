@@ -1,4 +1,4 @@
-// MausBot's browser link, as this place lends the person's Chrome to its bots: where it may, whose Chrome a link is, which
+// VietDuo's browser link, as this place lends the person's Chrome to its bots: where it may, whose Chrome a link is, which
 // link a turn uses, and what a download in a bot's tab does. Security: a link is checked when it opens and again on each
 // use and each sweep, so turning shared computers off, or the lending rule failing, drops it; a turn uses a Chrome only
 // under the rule every lent computer has (cloud-lending.ts judgeCloudTurn).
@@ -53,7 +53,7 @@ export interface ChromeLinkHostDeps {
   changed(): void;
 }
 
-/** A session that is This computer's owner: MausBot's own session from the desktop card (the person typed its code there),
+/** A session that is This computer's owner: VietDuo's own session from the desktop card (the person typed its code there),
  * with full access and no address, guest audience or team role. */
 function desktopOwnerSession(session: Pick<SessionRecord, "installation" | "scopes" | "email" | "owner" | "teamRole" | "audience" | "token">): boolean {
   return Boolean(session.installation) && session.scopes.includes("admin") && !session.email && !session.owner && !session.teamRole && !session.audience && !session.token;
@@ -64,10 +64,10 @@ export function createChromeLinkHost(deps: ChromeLinkHostDeps) {
   const linkPlace = (): LinkPlace => (place.team ? "team" : place.hosted ? "hosted" : "lends");
   const facts = (): ChromeLinkFacts => ({ place: linkPlace(), desktop: place.desktop, personalCloud: place.personalCloud, oneOwner: deps.ownServer() !== null, sharedComputers: deps.sharedComputers() });
   const placeLendsChrome = (): boolean => chromeLinkLends(facts());
-  /** On This computer its owner's MausBot counts as its one person whoever else may sign in. */
+  /** On This computer its owner's VietDuo counts as its one person whoever else may sign in. */
   const desktopOwner = (session: Parameters<typeof desktopOwnerSession>[0]): boolean => place.desktop && desktopOwnerSession(session);
 
-  /** Whose Chrome a MausBot session links: the Cloud's owner, the one owner's devices (This computer's owner) as one lender,
+  /** Whose Chrome a VietDuo session links: the Cloud's owner, the one owner's devices (This computer's owner) as one lender,
    * or that session's person. */
   function chromeLinkPerson(session: SessionRecord): string {
     if (place.personalCloud) return place.cloudHomeLender;
@@ -89,7 +89,7 @@ export function createChromeLinkHost(deps: ChromeLinkHostDeps) {
     const routine = deps.routines().find((candidate) => candidate.id === routineId);
     return !routine || !deps.routineAuthored(routine);
   }
-  /** Who a person key is as lenders are keyed: This computer's owner's MausBot sessions count as its one person too. */
+  /** Who a person key is as lenders are keyed: This computer's owner's VietDuo sessions count as its one person too. */
   function lender(key: string | undefined, own: OwnServer): string | undefined {
     if (!key) return undefined;
     if (place.desktop && deps.sessions.list().some((session) => desktopOwnerSession({ ...session, token: session.token }) && personKey(session) === key)) return OWN_SERVER_LENDER;
@@ -111,14 +111,14 @@ export function createChromeLinkHost(deps: ChromeLinkHostDeps) {
       routineRun: person === OWN_SERVER_LENDER ? base.routineRun : () => null,
     };
   }
-  /** Why this turn may not use `person`'s Chrome through MausBot, or null when it may: the rule every lent computer has. */
+  /** Why this turn may not use `person`'s Chrome through VietDuo, or null when it may: the rule every lent computer has. */
   function chromeLinkRefusal(turn: Turn, person: string): Refusal | null {
     if (!placeLendsChrome()) return "not-here";
     if (place.cloudHome) return person === place.cloudHomeLender ? deps.cloudLendingRefusal(turn) : "not-owner";
     return linkLendingRefusal(linkPlace(), chromeLendingTurn(turn, person));
   }
   /** The Chrome this turn uses: of the links that still hold and whose person it may act for, the one on the computer that
-   * sent the turn, then the one whose MausBot sent it, then the only one; or the sentence the bot hears instead. */
+   * sent the turn, then the one whose VietDuo sent it, then the only one; or the sentence the bot hears instead. */
   function chooseChrome(turn: Turn): { link: LiveLink } | { refusal: string } {
     if (!placeLendsChrome()) return { refusal: REFUSAL_TEXT["link-not-here"] };
     const live = links.links().filter((link) => linkHolds(link.sessionId));
@@ -136,7 +136,7 @@ export function createChromeLinkHost(deps: ChromeLinkHostDeps) {
     const pick = pickChrome(allowed, { computerId, session: typing });
     return "link" in pick ? { link: pick.link } : "ambiguous" in pick ? { refusal: WHICH_CHROME } : { refusal: NOT_CONNECTED };
   }
-  /** A page in a tab a bot held started a download MausBot couldn't stop: the conversation that last used that tab stops,
+  /** A page in a tab a bot held started a download VietDuo couldn't stop: the conversation that last used that tab stops,
    * and the person is told. */
   function downloadStarted(event: { botId: string | null; threadId: string | null }): void {
     const bot = event.botId ? deps.store.bot(event.botId) : undefined;
@@ -156,15 +156,15 @@ export function createChromeLinkHost(deps: ChromeLinkHostDeps) {
 
   return {
     links, engine, placeLendsChrome, mayLinkChrome, chromeLinkPerson,
-    /** What the browser host needs: the engine, whether this place lends Chrome through MausBot, and whether a turn came
-     * from MausBot's side panel over a linked Chrome. */
+    /** What the browser host needs: the engine, whether this place lends Chrome through VietDuo, and whether a turn came
+     * from VietDuo's side panel over a linked Chrome. */
     browserHost(available: () => boolean) {
       return {
         engine, available, connected: () => links.links().length > 0,
         fromChrome: (turn: { threadId: string; generation: string }) => { const typing = deps.typingSession(turn); return Boolean(typing) && links.links().some((link) => link.sessionId === typing); },
       };
     },
-    /** fill_login in the person's Chrome for a turn whose browser is MausBot's: the fill, and the browser session it holds. */
+    /** fill_login in the person's Chrome for a turn whose browser is VietDuo's: the fill, and the browser session it holds. */
     fillIn(turn: Turn, session: string): { session: string; fill: ChromeFill } {
       return { session, fill: (input, fill) => engine.fillLogin(turn, input, fill) };
     },

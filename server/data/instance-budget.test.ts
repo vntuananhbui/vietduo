@@ -13,7 +13,7 @@ import { DataFailure, type BotDatabase, type DataEngine } from "./types.ts";
 const GiB = 1024 ** 3;
 const SMALL_INSTANCE = 192 * 1024 ** 2;
 const LONG_QUERY = "SELECT count(*) FROM range(100000000) x, range(100000000) y";
-const root = mkdtempSync(join(tmpdir(), "omb-data-budget-"));
+const root = mkdtempSync(join(tmpdir(), "vd-data-budget-"));
 const engines: DataEngine[] = [];
 let made = 0;
 
@@ -22,7 +22,7 @@ function engine(memoryBytes: number, overrides: Partial<DataEngineOptions> = {})
   const created = createDataEngine({
     botFolder: (botId) => join(folder, "bots", botId),
     dataDir: join(folder, "data"),
-    env: { ...process.env, OMB_DUCKDB_DIR: undefined, OMB_RESOURCES_PATH: undefined, OMB_DUCKDB_MEMORY_LIMIT: undefined },
+    env: { ...process.env, VIETDUO_DUCKDB_DIR: undefined, VIETDUO_RESOURCES_PATH: undefined, VIETDUO_DUCKDB_MEMORY_LIMIT: undefined },
     memoryBytes,
     ...overrides,
   });
@@ -59,7 +59,7 @@ describe("instance slots", () => {
   });
 
   it("leaves a box whose DuckDB memory is set by hand alone", () => {
-    expect(instanceSlots(2 * GiB, SMALL_INSTANCE, { OMB_DUCKDB_MEMORY_LIMIT: "512MiB" })).toBe(Infinity);
+    expect(instanceSlots(2 * GiB, SMALL_INSTANCE, { VIETDUO_DUCKDB_MEMORY_LIMIT: "512MiB" })).toBe(Infinity);
   });
 });
 

@@ -20,8 +20,8 @@ export interface TurnStdioMcpServer {
   env: Record<string, string>;
 }
 
-/** URL servers always go through OpenMausBot's remote proxy: agents' own MCP clients add capability
- * fields strict servers refuse. Under a schema profile OpenMausBot fits every tool list: its own proxies and gates read
+/** URL servers always go through VietDuo's remote proxy: agents' own MCP clients add capability
+ * fields strict servers refuse. Under a schema profile VietDuo fits every tool list: its own proxies and gates read
  * the profile, and the person's stdio servers go through a gate. */
 export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfile?: ToolSchemaProfileId; toolBudget?: number } = {}): TurnStdioMcpServer[] {
   const { schemaProfile, toolBudget } = options;
@@ -69,7 +69,7 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   return toolBudget === undefined ? fitted : withToolShares(fitted, turn, toolBudget);
 }
 
-/** OpenMausBot's proxies and gates that cap their list at OMB_TOOL_LIMIT. */
+/** VietDuo's proxies and gates that cap their list at VIETDUO_TOOL_LIMIT. */
 const LIMITING_PROXY = /(?:^|[\\/])(?:agents-proxy|harness-mcp-proxy|connector-proxy|mcp-gate|mcp-remote-proxy)\.[jt]s$/;
 
 /** Each server's share of `budget` tools in its environment, the agents server's whole list first; a server that would
@@ -102,13 +102,13 @@ export function agentsBearerOf(servers: AcpMcpServer[]): string | null {
 }
 
 function stdioBearer(env: Record<string, unknown>, depth: number): string | null {
-  if (typeof env.OMB_COMMS_TOKEN === "string") return env.OMB_COMMS_TOKEN;
+  if (typeof env.VIETDUO_COMMS_TOKEN === "string") return env.VIETDUO_COMMS_TOKEN;
   if (depth === 0) return null;
   for (const [name, value] of Object.entries(env)) {
-    if (typeof value !== "string" || !(name === "OMB_GATE_UPSTREAM" || name.startsWith("OMB_GATE_CONFIG_"))) continue;
+    if (typeof value !== "string" || !(name === "VIETDUO_GATE_UPSTREAM" || name.startsWith("VIETDUO_GATE_CONFIG_"))) continue;
     try {
       const parsed = JSON.parse(value) as Record<string, unknown>;
-      const inner = name === "OMB_GATE_UPSTREAM" ? parsed.env : parsed;
+      const inner = name === "VIETDUO_GATE_UPSTREAM" ? parsed.env : parsed;
       const found = inner && typeof inner === "object" ? stdioBearer(inner as Record<string, unknown>, depth - 1) : null;
       if (found !== null) return found;
     } catch { /* not a gate's JSON */ }
@@ -118,15 +118,15 @@ function stdioBearer(env: Record<string, unknown>, depth: number): string | null
 
 const HARNESS_KINDS = ["browser", "computer", "data", "email", "device", "icloudcalendar"] as const;
 
-/** OpenMausBot's own server behind a stdio proxy, as its HTTP endpoint on this server; null for any other server (the
+/** VietDuo's own server behind a stdio proxy, as its HTTP endpoint on this server; null for any other server (the
  * person's, or one wrapped in a tool-selection gate). */
 export function ownMcpOverHttp(server: TurnStdioMcpServer): { url: string; headers: Record<string, string> } | null {
-  const harness = server.env.OMB_HARNESS_URL;
+  const harness = server.env.VIETDUO_HARNESS_URL;
   if (!harness || !/^http:\/\/127\.0\.0\.1:\d+$/.test(harness)) return null;
   const script = server.args.findIndex((arg) => /(?:^|[\\/])(?:harness-mcp-proxy|agents-proxy)\.[jt]s$/.test(arg));
   if (script < 0) return null;
   if (/agents-proxy\.[jt]s$/.test(server.args[script]!)) {
-    const token = server.env.OMB_COMMS_TOKEN;
+    const token = server.env.VIETDUO_COMMS_TOKEN;
     if (!token) return null;
     const settings = Object.fromEntries(AGENTS_MCP_ENV.flatMap((key) => server.env[key] === undefined ? [] : [[key, server.env[key]]]));
     return { url: `${harness}${OWN_MCP_HTTP_PATH}agents`, headers: { authorization: `Bearer ${token}`,
@@ -141,7 +141,7 @@ export function ownMcpOverHttp(server: TurnStdioMcpServer): { url: string; heade
 }
 
 /** The turn's MCP servers as ACP session/new takes them. stdio is the baseline every ACP agent supports; an agent that
- * reaches servers by URL (`http`) gets OpenMausBot's own as endpoints of this server instead of a proxy process each.
+ * reaches servers by URL (`http`) gets VietDuo's own as endpoints of this server instead of a proxy process each.
  * `engine` is the driver kind, whose provider may limit each tool's schema; `toolBudget`, how many MCP tools the model's
  * provider takes in all; `textOnlyTools`, that the model reads text only, so every server's tool results replace images
  * with a note — and the URL form is not used, whose endpoints strip nothing. */
@@ -155,7 +155,7 @@ export function acpMcpServers(turn: SendTurnInput, options: { http?: boolean; en
   return options.http && options.textOnlyTools !== true ? acpOwnServersOverHttp(servers) : servers;
 }
 
-/** `servers` with each of OpenMausBot's own stdio proxies as its endpoint on this server; every other server as it was. */
+/** `servers` with each of VietDuo's own stdio proxies as its endpoint on this server; every other server as it was. */
 export function acpOwnServersOverHttp(servers: AcpMcpServer[]): AcpMcpServer[] {
   return servers.map((server) => {
     if (!("command" in server)) return server;

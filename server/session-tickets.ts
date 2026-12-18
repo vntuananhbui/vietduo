@@ -1,4 +1,4 @@
-// Single-use tickets for a connection a browser can't send a bearer to: the event stream, or MausBot's browser link. Only
+// Single-use tickets for a connection a browser can't send a bearer to: the event stream, or VietDuo's browser link. Only
 // the sha256 of a ticket is kept. The gate redeems each only on its own path (request-auth.ts).
 import { createHash, randomBytes } from "node:crypto";
 
@@ -9,8 +9,8 @@ export const MAX_STREAM_TICKETS_PER_SESSION = 5;
 
 export type TicketPurpose = "events" | "extension-link";
 const TICKETS: Record<TicketPurpose, { prefix: string; ttlMs: number; perSession: number }> = {
-  events: { prefix: "omb_tick_", ttlMs: STREAM_TICKET_TTL_MS, perSession: MAX_STREAM_TICKETS_PER_SESSION },
-  "extension-link": { prefix: "omb_link_", ttlMs: LINK_LIMITS.ticketMs, perSession: LINK_LIMITS.ticketsPerSession },
+  events: { prefix: "vd_tick_", ttlMs: STREAM_TICKET_TTL_MS, perSession: MAX_STREAM_TICKETS_PER_SESSION },
+  "extension-link": { prefix: "vd_link_", ttlMs: LINK_LIMITS.ticketMs, perSession: LINK_LIMITS.ticketsPerSession },
 };
 /** `tokenHash`: the session's, so a link ticket presented after its session ended can still say why. */
 export type Ticket = { sessionId: string; purpose: TicketPurpose; tokenHash: string; installation?: string; expiresAt: number };

@@ -13,7 +13,7 @@ import { FAKE_CLI, askAnswers, personalMemory, useClaudeTurns } from "../testing
 describe("ClaudeDriver turns (fake CLI)", () => {
   const fx = useClaudeTurns();
 
-  it("loads third-party MCP tools on demand and keeps OpenMausBot's own servers loaded", async () => {
+  it("loads third-party MCP tools on demand and keeps VietDuo's own servers loaded", async () => {
     await fx.create();
     const dump = join(fx.scratch, "tool-search.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
@@ -31,7 +31,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       const { turnId } = await fx.instance.adapter.sendTurn({ threadId, text: "hi", cwd: fx.scratch, preloadBrowserTools, integrations });
       await fx.recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
       const seen = JSON.parse(readFileSync(dump, "utf8")) as { settings: { env: Record<string, string> }; mcpConfig: { mcpServers: Record<string, { alwaysLoad?: boolean }> } };
-      // OpenMausBot's question tool is the SDK's in-process server, always loaded (claude-asks.ts).
+      // VietDuo's question tool is the SDK's in-process server, always loaded (claude-asks.ts).
       const servers = Object.entries(seen.mcpConfig.mcpServers).filter(([, server]) => (server as { type?: string }).type !== "sdk");
       return {
         toolSearch: seen.settings.env.ENABLE_TOOL_SEARCH,
@@ -88,7 +88,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect((await turn("project", project)).settings.env.ENABLE_TOOL_SEARCH).toBe("auto:100");
   });
 
-  it("does not mix a personal helper/endpoint with an explicitly configured OMB connection", async () => {
+  it("does not mix a personal helper/endpoint with an explicitly configured VietDuo connection", async () => {
     const account = join(fx.scratch, "account");
     mkdirSync(account);
     writeFileSync(join(account, "settings.json"), JSON.stringify({ apiKeyHelper: "do-not-run", env: { ANTHROPIC_API_KEY: "personal", ANTHROPIC_BASE_URL: "https://personal.invalid" } }));
@@ -448,18 +448,18 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   });
 
   it("warns on the Engines page while the escape hatch is set", async () => {
-    await fx.create(undefined, { FAKE_CLAUDE_VERSION: "2.1.267", OMB_CLAUDE_INHERIT_USER_CONFIG: "1" });
+    await fx.create(undefined, { FAKE_CLAUDE_VERSION: "2.1.267", VIETDUO_CLAUDE_INHERIT_USER_CONFIG: "1" });
     expect(await fx.instance.snapshot()).toMatchObject({
       state: "available",
       warning: {
         title: "Bots inherit this machine's Claude Code setup",
-        message: expect.stringContaining("OMB_CLAUDE_INHERIT_USER_CONFIG"),
+        message: expect.stringContaining("VIETDUO_CLAUDE_INHERIT_USER_CONFIG"),
       },
     });
   });
 
   it("does not warn when the escape hatch is set to anything but 1", async () => {
-    await fx.create(undefined, { FAKE_CLAUDE_VERSION: "2.1.267", OMB_CLAUDE_INHERIT_USER_CONFIG: "true" });
+    await fx.create(undefined, { FAKE_CLAUDE_VERSION: "2.1.267", VIETDUO_CLAUDE_INHERIT_USER_CONFIG: "true" });
     expect((await fx.instance.snapshot()).warning).toBeUndefined();
   });
 
@@ -555,7 +555,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(claudeCliUpdate("2.1.321 (Claude Code)", "claude")).toBeUndefined();
     expect(claudeCliUpdate("2.1.281 (Claude Code)", "/opt/bin/claude")).toEqual({
       title: "Update Claude Code for smaller turns",
-      message: expect.stringContaining("Claude Code 2.1.281 predates 2.1.285, so every Claude turn sends all of OpenMausBot's tools in full"),
+      message: expect.stringContaining("Claude Code 2.1.281 predates 2.1.285, so every Claude turn sends all of VietDuo's tools in full"),
       command: "/opt/bin/claude update",
     });
     expect(claudeCliUpdate("2.1.267 (Claude Code)", "claude")?.title).toBe("Update Claude Code for smaller turns");
@@ -597,7 +597,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(JSON.parse(seen.mcpConfig.mcpServers.shop.env.OMB_GATE_UPSTREAM)).toMatchObject({
+    expect(JSON.parse(seen.mcpConfig.mcpServers.shop.env.VIETDUO_GATE_UPSTREAM)).toMatchObject({
       command: "npx",
       args: ["-y", "mcp-remote", "https://example.test/shop"],
     });
@@ -626,15 +626,15 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     const shop = seen.mcpConfig.mcpServers.shop;
     expect(shop.args[0]).toContain("mcp-gate");
-    expect(JSON.parse(shop.env.OMB_GATE_UPSTREAM)).toMatchObject({
+    expect(JSON.parse(shop.env.VIETDUO_GATE_UPSTREAM)).toMatchObject({
       command: "npx",
       args: ["-y", "mcp-remote", "https://example.test/shop"],
       env: { SHOP_TOKEN: "secret" },
     });
-    expect(shop.env.OMB_GATE_NAME).toBe("shop");
-    expect(Number(shop.env.OMB_GATE_BUDGET)).toBeGreaterThan(0);
+    expect(shop.env.VIETDUO_GATE_NAME).toBe("shop");
+    expect(Number(shop.env.VIETDUO_GATE_BUDGET)).toBeGreaterThan(0);
     expect(JSON.stringify(seen.argv)).not.toContain("secret");
-    // OpenMausBot's question tool is served in-process, never through the gate.
+    // VietDuo's question tool is served in-process, never through the gate.
     expect(seen.mcpConfig.mcpServers.ogb).toBeUndefined();
     expect(seen.sdkMcpServers).toEqual(["ogb"]);
     // The gate's own read-only query tool never asks; the server's tools still do.
@@ -645,7 +645,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
 
   it("mounts bot servers directly when the result budget is turned off", async () => {
     const dump = join(fx.scratch, "gate-off.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_MCP_RESULT_BUDGET: "0" });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, VIETDUO_MCP_RESULT_BUDGET: "0" });
 
     await fx.instance.adapter.sendTurn({
       threadId: "t-gate-off",
@@ -661,7 +661,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
 
   it("gives each bot server its own result budget, over the app-wide one", async () => {
     const dump = join(fx.scratch, "gate-own.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_MCP_RESULT_BUDGET: "0" });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, VIETDUO_MCP_RESULT_BUDGET: "0" });
 
     await fx.instance.adapter.sendTurn({
       threadId: "t-gate-own",
@@ -674,7 +674,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.mcpConfig.mcpServers.motion.env.OMB_GATE_BUDGET).toBe("40000");
+    expect(seen.mcpConfig.mcpServers.motion.env.VIETDUO_GATE_BUDGET).toBe("40000");
     // the others keep the app-wide setting (here: off)
     expect(seen.mcpConfig.mcpServers.shop).toMatchObject({ command: "npx", args: ["shop"] });
   });
@@ -694,7 +694,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(seen.mcpConfig.mcpServers.motion.env.OMB_GATE_BUDGET).toBe("40000");
+    expect(seen.mcpConfig.mcpServers.motion.env.VIETDUO_GATE_BUDGET).toBe("40000");
     expect(seen.mcpConfig.mcpServers.docs).toEqual({ type: "http", url: "https://docs.example.test/mcp", headers: {} });
   });
 
@@ -799,19 +799,19 @@ describe("ClaudeDriver turns (fake CLI)", () => {
         agents: {
           command: process.execPath,
           args: ["/fake/agents-proxy.js"],
-          env: { OMB_HARNESS_URL: "http://127.0.0.1:1", OMB_BOT_ID: "b1", OMB_COMMS_TOKEN: "tok" },
+          env: { VIETDUO_HARNESS_URL: "http://127.0.0.1:1", VIETDUO_BOT_ID: "b1", VIETDUO_COMMS_TOKEN: "tok" },
         },
       },
     });
     await fx.recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
-    expect(JSON.parse(seen.mcpConfig.mcpServers.notes.env.OMB_GATE_UPSTREAM)).toMatchObject({
+    expect(JSON.parse(seen.mcpConfig.mcpServers.notes.env.VIETDUO_GATE_UPSTREAM)).toMatchObject({
       command: "npx",
       args: ["-y", "@x/notes-mcp"],
       env: { NOTES_TOKEN: "tok-notes" },
     });
-    expect(JSON.parse(seen.mcpConfig.mcpServers.constructor.env.OMB_GATE_UPSTREAM)).toMatchObject({ command: "fixture-constructor" });
+    expect(JSON.parse(seen.mcpConfig.mcpServers.constructor.env.VIETDUO_GATE_UPSTREAM)).toMatchObject({ command: "fixture-constructor" });
     const allowed = seen.argv[seen.argv.indexOf("--allowedTools") + 1].split(",");
     expect(allowed).toContain("mcp__agents");
     expect(allowed).not.toContain("mcp__notes");
@@ -854,7 +854,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(noAskSeen.argv[noAskSeen.argv.indexOf("--disallowedTools") + 1].split(",")).not.toContain("AskUserQuestion");
 
     const inherited = join(fx.scratch, "built-ins-inherit.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: inherited, OMB_CLAUDE_INHERIT_USER_CONFIG: "1" });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: inherited, VIETDUO_CLAUDE_INHERIT_USER_CONFIG: "1" });
     await fx.instance.adapter.sendTurn({ threadId: "t-built-ins-inherit", text: "hi" });
     await fx.recorder.until((event) => event.type === "turn.completed");
     expect(JSON.parse(readFileSync(inherited, "utf8")).argv).not.toContain("--disallowedTools");
@@ -866,14 +866,14 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     setNativeSkillEnabled("bot-skills-off", "hatch-pet", false);
     try {
       const dump = join(fx.scratch, "skills-off.json");
-      await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_CLAUDE_INHERIT_USER_CONFIG: "1" });
+      await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, VIETDUO_CLAUDE_INHERIT_USER_CONFIG: "1" });
       await fx.instance.adapter.sendTurn({ threadId: "t-skills-off", botId: "bot-skills-off", text: "hi" });
       await fx.recorder.until((event) => event.type === "turn.completed");
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       expect(seen.argv[seen.argv.indexOf("--disallowedTools") + 1].split(",")).toEqual(["Skill(hatch-pet)", "Skill(pdf)"]);
 
       const other = join(fx.scratch, "skills-other.json");
-      await fx.create(undefined, { FAKE_CLAUDE_DUMP: other, OMB_CLAUDE_INHERIT_USER_CONFIG: "1" });
+      await fx.create(undefined, { FAKE_CLAUDE_DUMP: other, VIETDUO_CLAUDE_INHERIT_USER_CONFIG: "1" });
       await fx.instance.adapter.sendTurn({ threadId: "t-skills-other", botId: "bot-skills-on", text: "hi" });
       await fx.recorder.until((event) => event.type === "turn.completed");
       expect(JSON.parse(readFileSync(other, "utf8")).argv).not.toContain("--disallowedTools");

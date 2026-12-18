@@ -31,7 +31,7 @@ describe("a place's command grant", () => {
   const grantsIn = (dataDir: string) => createLinkGrants({ dataDir });
 
   it("ends at once when revoking it could not be written down, and a restart brings back no grant", () => {
-    dir = mkdtempSync(join(tmpdir(), "omb-grants-"));
+    dir = mkdtempSync(join(tmpdir(), "vd-grants-"));
     const grants = grantsIn(dir);
     grants.set(PEER, true);
     grants.set(OTHER, true);
@@ -47,7 +47,7 @@ describe("a place's command grant", () => {
   });
 
   it("revokes it for good once the write succeeds", () => {
-    dir = mkdtempSync(join(tmpdir(), "omb-grants-"));
+    dir = mkdtempSync(join(tmpdir(), "vd-grants-"));
     const grants = grantsIn(dir);
     grants.set(PEER, true);
     grants.forget(PEER);

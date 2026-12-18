@@ -13,7 +13,7 @@ let receipt: string;
 let close: (() => void) | undefined;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "mausbot-live-codex-test-"));
+  dir = mkdtempSync(join(tmpdir(), "vietduo-live-codex-test-"));
   receipt = join(dir, "requests.ndjson");
 });
 

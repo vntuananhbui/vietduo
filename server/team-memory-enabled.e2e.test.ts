@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerEnvironment } from "../scripts/control-vietduo.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const TEAM_FACT_DETAIL = "TEAM_MEMORY_SECRET_FACT_42";
@@ -24,7 +24,7 @@ async function readJsonWhenReady<T>(path: string, timeoutMs = 15_000): Promise<T
 }
 
 it("enforces bot.memoryEnabled across team-memory prompt injection, writes, search, and live toggle", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-team-memory-enabled-"));
+  const scratch = mkdtempSync(join(tmpdir(), "vd-team-memory-enabled-"));
   const textFile = join(scratch, "fake-claude-text.txt");
   writeFileSync(textFile, "ok");
 
@@ -61,7 +61,7 @@ it("enforces bot.memoryEnabled across team-memory prompt injection, writes, sear
       stdio: ["ignore", log, log],
       env: {
         ...verificationServerEnvironment(extraEnv, fixture.info.dataDir, port),
-        OMB_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey,
+        VIETDUO_TEST_INTERNAL_CAPABILITY_KEY: capabilityKey,
       },
     });
     closeSync(log);
@@ -136,7 +136,7 @@ it("enforces bot.memoryEnabled across team-memory prompt injection, writes, sear
     const mintToken = async (botId: string, threadId: string): Promise<string> => {
       const minted = await fetch(fixture.info.url + "/api/testing/internal-capability", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-openmausbot-test-capability": capabilityKey },
+        headers: { "content-type": "application/json", "x-vietduo-test-capability": capabilityKey },
         body: JSON.stringify({ botId, threadId, kind: "agents" }),
       });
       expect(minted.status).toBe(201);

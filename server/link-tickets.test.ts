@@ -12,19 +12,19 @@ let clock: number;
 let sessions: SessionRegistry;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-link-tickets-"));
+  dir = mkdtempSync(join(tmpdir(), "vd-link-tickets-"));
   clock = 1_700_000_000_000;
   sessions = new SessionRegistry({ file: join(dir, "sessions.json"), now: () => clock });
 });
 afterEach(() => { sessions.close(); rmSync(dir, { recursive: true, force: true }); });
 
-const mausbot = () => sessions.issue({ label: "MausBot (Chrome)", scopes: ["client"], installation: INSTALLATION }).session;
+const vietduo = () => sessions.issue({ label: "VietDuo (Chrome)", scopes: ["client"], installation: INSTALLATION }).session;
 
 describe("tickets by purpose", () => {
   it("a link ticket opens only a link, carries its installation, and is spent once", () => {
-    const { id } = mausbot();
+    const { id } = vietduo();
     const { ticket, expiresAt } = sessions.issueTicket(id, "extension-link", { installation: INSTALLATION });
-    expect(ticket).toMatch(/^omb_link_/);
+    expect(ticket).toMatch(/^vd_link_/);
     expect(expiresAt).toBe(clock + LINK_LIMITS.ticketMs);
     expect(sessions.redeemTicket(ticket, "events")).toBeNull();
     expect(sessions.redeemStreamTicket(ticket)).toBeNull();
@@ -34,14 +34,14 @@ describe("tickets by purpose", () => {
   });
 
   it("a stream ticket opens no link", () => {
-    const { id } = mausbot();
+    const { id } = vietduo();
     const { ticket } = sessions.issueStreamTicket(id);
     expect(sessions.redeemTicket(ticket, "extension-link")).toBeNull();
     expect(sessions.redeemStreamTicket(ticket)?.id).toBe(id);
   });
 
   it("lasts 60 seconds, two at a time per session, without renewing the session", () => {
-    const { id } = mausbot();
+    const { id } = vietduo();
     const before = sessions.record(id)!.expiresAt;
     const first = sessions.issueTicket(id, "extension-link").ticket;
     const second = sessions.issueTicket(id, "extension-link").ticket;
@@ -54,7 +54,7 @@ describe("tickets by purpose", () => {
   });
 
   it("says why a link ticket's session ended, and nothing for one whose session is live", () => {
-    const { id } = mausbot();
+    const { id } = vietduo();
     const live = sessions.issueTicket(id, "extension-link").ticket;
     expect(sessions.ticketEnd(live, "extension-link")).toBeNull();
     const revoked = sessions.issueTicket(id, "extension-link").ticket;
@@ -63,7 +63,7 @@ describe("tickets by purpose", () => {
     expect(sessions.ticketEnd(revoked, "extension-link")).toBe("session_revoked");
     expect(sessions.ticketEnd(revoked, "extension-link")).toBeNull();
 
-    const removed = mausbot();
+    const removed = vietduo();
     const ticket = sessions.issueTicket(removed.id, "extension-link").ticket;
     sessions.revokeInstallation(INSTALLATION);
     expect(sessions.ticketEnd(ticket, "extension-link")).toBe("installation_removed");
@@ -72,7 +72,7 @@ describe("tickets by purpose", () => {
   it("tells each listener when a session ends, and why", () => {
     const ended: Array<[string, string]> = [];
     sessions.onSessionRevoked((id, reason) => ended.push([id, reason]));
-    const one = mausbot(), two = mausbot();
+    const one = vietduo(), two = vietduo();
     sessions.revoke(one.id);
     sessions.revokeInstallation(INSTALLATION);
     expect(ended).toEqual([[one.id, "session_revoked"], [two.id, "installation_removed"]]);

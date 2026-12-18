@@ -1,4 +1,4 @@
-// A bot folder on an external drive, card or network share. macOS asks the person before OpenMausBot opens files there, and
+// A bot folder on an external drive, card or network share. macOS asks the person before VietDuo opens files there, and
 // it holds every process that touches the drive until they answer. Each git, engine and shell a turn starts there raised a
 // prompt of its own, dozens stacked up, and a synchronous read froze the server meanwhile. So a turn asks first: one read
 // of the drive per drive at a time, off the main thread, before anything else touches it.
@@ -68,8 +68,8 @@ export function createDriveAccess({ platform = process.platform, probe = openDri
         let timer: NodeJS.Timeout | undefined;
         const late = new Promise<"late">((done) => { timer = setTimeout(() => done("late"), waitMs); timer.unref?.(); });
         const answer = await Promise.race([ask(drive), late]).finally(() => clearTimeout(timer));
-        if (answer === "late") return `macOS is waiting for your answer before OpenMausBot can open files on "${name(drive)}". Click Allow on its prompt, then send again.`;
-        if (answer === "denied") return `macOS doesn't let OpenMausBot open files on "${name(drive)}". Turn on OpenMausBot under Removable Volumes (or Network Volumes) in System Settings › Privacy & Security › Files & Folders, then send again.`;
+        if (answer === "late") return `macOS is waiting for your answer before VietDuo can open files on "${name(drive)}". Click Allow on its prompt, then send again.`;
+        if (answer === "denied") return `macOS doesn't let VietDuo open files on "${name(drive)}". Turn on VietDuo under Removable Volumes (or Network Volumes) in System Settings › Privacy & Security › Files & Folders, then send again.`;
       }
       return null;
     },

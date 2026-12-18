@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function routes() {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-workspace-skills-route-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "vd-workspace-skills-route-"));
   dirs.push(dataDir);
   return createWorkspaceSkillsRoutes({ store: { bots: () => [], bot: () => undefined } as never, team: false, localAvailable: true, dataDir });
 }

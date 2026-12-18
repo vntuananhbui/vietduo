@@ -8,7 +8,7 @@ import { LINK_STATE_FILES, linkStateFile } from "./workspace-backup-policy.ts";
 
 const PASSWORD = "correct horse battery staple";
 const scratch: string[] = [];
-const directory = () => { const path = mkdtempSync(join(tmpdir(), "omb-backup-link-state-")); scratch.push(path); return path; };
+const directory = () => { const path = mkdtempSync(join(tmpdir(), "vd-backup-link-state-")); scratch.push(path); return path; };
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
   for (const name of LINK_STATE_FILES) EXCLUDED.add(name);
@@ -116,7 +116,7 @@ describe("a place's link to the person's other places in a workspace backup", ()
   });
 });
 
-describe("the MausBot MCP link in a workspace backup", () => {
+describe("the VietDuo MCP link in a workspace backup", () => {
   it("carries the addresses of links turned off, never the secret, and a restore keeps the destination's own secret", async () => {
     expect(omittedFromWorkspaceBackup("grok-connector-key")).toBe(true);
     expect(omittedFromWorkspaceBackup("grok-connector-ended.json")).toBe(false);

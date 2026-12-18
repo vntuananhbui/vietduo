@@ -76,7 +76,7 @@ afterAll(() => {
 
 describe("an automation's line in the chat", () => {
   it("lets Advanced mode hide routine updates and open the bot's run history", async () => {
-    localStorage.setItem("omb-advanced-mode", "1");
+    localStorage.setItem("vd-advanced-mode", "1");
     try {
       await draw(transcript([
         { id: "routine", parentId: "m2", role: "bot", kind: "text", text: "No new calls.", at: at(3), automation: line("run-1") },
@@ -98,7 +98,7 @@ describe("an automation's line in the chat", () => {
       expect(document.querySelector('[data-mid="routine"]')).toBeNull();
       expect(document.querySelector('[data-mid="approval"]')?.textContent).toContain("Please confirm.");
       expect(document.querySelector('[data-mid="m2"]')?.textContent).toContain("Here is the draft.");
-      expect(localStorage.getItem("omb-advanced-chat-automation")).toBe("hide");
+      expect(localStorage.getItem("vd-advanced-chat-automation")).toBe("hide");
       const tools = document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showTools") + '"]')!;
       expect(tools.getAttribute("aria-checked")).toBe("true");
       expect(document.querySelector('[data-mid="resolved-tool"]')).not.toBeNull();
@@ -118,9 +118,9 @@ describe("an automation's line in the chat", () => {
       flushSync(() => document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="' + t("chat.automation.showInChat") + '"]')!.click());
       expect(document.querySelector('[data-mid="routine"]')?.textContent).toContain("No new calls.");
     } finally {
-      localStorage.removeItem("omb-advanced-mode");
-      localStorage.removeItem("omb-advanced-chat-automation");
-      localStorage.removeItem("omb-advanced-chat-tools");
+      localStorage.removeItem("vd-advanced-mode");
+      localStorage.removeItem("vd-advanced-chat-automation");
+      localStorage.removeItem("vd-advanced-chat-tools");
     }
   });
 

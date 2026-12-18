@@ -6,7 +6,7 @@ Please **do not open a public issue** for security problems.
 
 - **Email** **soni.mil2001@gmail.com** with the details.
 - **Or, if it is enabled on this repository,** use GitHub's private vulnerability reporting:
-  <https://github.com/milind-soni/OpenMausBot/security/advisories/new>. The report stays visible
+  <https://github.com/vntuananhbui/vietduo/security/advisories/new>. The report stays visible
   only to you and the maintainers until a fix is published.
 
 You'll get a response as soon as possible, normally within a few days.
@@ -23,21 +23,21 @@ You'll get a response as soon as possible, normally within a few days.
   (`server/request-auth.ts`); reaching an admin route or approving a card that way is a
   vulnerability. The Slack worker's five mutation routes (open a thread, the guarded send, stopping
   a request, withdrawing a queued line, declining a card) can also be put behind a relay token only
-  the worker holds: with `OMB_SLACK_RELAY_TOKEN` set on the server, a session-less loopback caller
-  reaches them only with the matching `x-openmausbot-relay-token` header, and the server removes the
+  the worker holds: with `VIETDUO_SLACK_RELAY_TOKEN` set on the server, a session-less loopback caller
+  reaches them only with the matching `x-vietduo-relay-token` header, and the server removes the
   variable from its own environment after reading it so engines it starts do not inherit it. It is
   off by default and changes nothing until set; the worker must be updated to send the header before
   the server enables it, or its calls start answering 403. Without it, those routes stay open to
   that caller: a bot's shell can post into an existing Full-access thread, or open one while shared
   Full access is on, and get Full-access work done without a card.
-- `openmausbot login` asks through `POST /api/auth/cli-login`, which needs no session and grants
+- `vietduo login` asks through `POST /api/auth/cli-login`, which needs no session and grants
   nothing: only Allow in the owner's or an admin's window (an admin route behind the same gate)
   mints a session, and the terminal collects it once with a secret only it holds. A way to get a
   session from that route without a person pressing Allow is a vulnerability. Any program here,
   a bot's shell included, can ask, so the matching code on the card is the person's check. The
   saved session is in the macOS Keychain or a 0600 file, which a bot with Full access, running as
   the person, can read like any of their files.
-- API keys live in `~/.openmausbot/config.json` and are write-only through the API (`configured`
+- API keys live in `~/.vietduo/config.json` and are write-only through the API (`configured`
   booleans out, never values). The packaged desktop app keeps AI provider and service keys in an
   OS-encrypted store (`credentials.bin`) instead; OpenCode provider keys, per-engine `environment`
   or `key` values and MCP env and header values stay plaintext on every install,

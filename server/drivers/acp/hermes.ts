@@ -20,19 +20,19 @@ import { selectAdvertisedMode } from "./session-modes.ts";
 
 const EMPTY: ModelCatalog = { default: "", options: [] };
 
-export const HERMES_OPENMAUS_SCREENSHOT_COMPAT = "HERMES_OPENMAUS_SCREENSHOT_COMPAT";
-export const HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL = "HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL";
+export const HERMES_OPENDUO_SCREENSHOT_COMPAT = "HERMES_OPENDUO_SCREENSHOT_COMPAT";
+export const HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL = "HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL";
 
 export function bindHermesScreenshotCompat(
   env: Record<string, string | undefined>,
   modelId: string | null | undefined,
 ): void {
-  delete env[HERMES_OPENMAUS_SCREENSHOT_COMPAT];
-  delete env[HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL];
+  delete env[HERMES_OPENDUO_SCREENSHOT_COMPAT];
+  delete env[HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL];
   const inject = decodeInjectId(modelId);
   if (!inject) return;
-  env[HERMES_OPENMAUS_SCREENSHOT_COMPAT] = "1";
-  env[HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL] = inject.model;
+  env[HERMES_OPENDUO_SCREENSHOT_COMPAT] = "1";
+  env[HERMES_OPENDUO_SCREENSHOT_COMPAT_MODEL] = inject.model;
 }
 
 function quoteYaml(value: string): string {
@@ -578,7 +578,7 @@ const baseDriver = createAcpDriver(support);
 
 function existingHermesHome(profileHome: string, cli: string): string {
   const uid = process.getuid?.();
-  if (!uid || engineHomes.active() || hostedWorkspaceConfigured() || process.env.OMB_CLOUD_ROLE) {
+  if (!uid || engineHomes.active() || hostedWorkspaceConfigured() || process.env.VIETDUO_CLOUD_ROLE) {
     throw new Error("An existing Hermes profile is supported on personal Unix hosts running both apps as the same non-root user.");
   }
   try {
@@ -597,7 +597,7 @@ function existingHermesHome(profileHome: string, cli: string): string {
     accessSync(home, constants.R_OK | constants.W_OK | constants.X_OK);
     accessSync(config, constants.R_OK);
   } catch {
-    throw new Error("The existing Hermes profile must contain a readable config.yaml and be owned and writable by the MausBot service user. No replacement profile was created.");
+    throw new Error("The existing Hermes profile must contain a readable config.yaml and be owned and writable by the VietDuo service user. No replacement profile was created.");
   }
   if (botBox.enabled() && privateBoxPath(home)) {
     throw new Error("The existing Hermes profile is in a path private to the bot box. Select a profile in the service user’s home, outside the box’s private paths. No replacement profile was created.");
@@ -644,13 +644,13 @@ export const HermesAgentDriver: ProviderDriver<HermesConfig> = {
       resolveTurnModel(model, env) {
         bindHermesScreenshotCompat(env, undefined);
         if (model && model !== HERMES_CONFIG_MODEL_ID) {
-          throw new Error("Select the existing Hermes profile's configured model. MausBot does not override an attached profile's model.");
+          throw new Error("Select the existing Hermes profile's configured model. VietDuo does not override an attached profile's model.");
         }
         return model;
       },
       resolveCommand: async () => {
         if (existingHermesHome(profileHome, cli) !== home) {
-          throw new Error("The configured Hermes profile changed location. Restart MausBot to select it explicitly.");
+          throw new Error("The configured Hermes profile changed location. Restart VietDuo to select it explicitly.");
         }
         return { command: cli };
       },

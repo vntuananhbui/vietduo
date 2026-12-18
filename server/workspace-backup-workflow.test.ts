@@ -3,7 +3,7 @@ import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, r
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-vietduo.ts";
 import { verifyWorkspaceBackup } from "../scripts/verify-workspace-backup.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { commitPendingWorkspaceRestore, createWorkspaceBackup, stageWorkspaceBackup } from "./workspace-backup.ts";
@@ -11,7 +11,7 @@ import { readRestoreSetAside, RESTORE_ATTEMPTS_FILE, RESTORE_START_LIMIT } from 
 
 it("starts the server with the original workspace after an interrupted restore preparation", async () => {
   const fixture = await launchVerificationServer({});
-  const source = mkdtempSync(join(tmpdir(), "omb-restore-prepare-"));
+  const source = mkdtempSync(join(tmpdir(), "vd-restore-prepare-"));
   let restarted: ChildProcess | undefined;
   try {
     await waitForExit(fixture.child, { signal: "SIGTERM" });
@@ -24,7 +24,7 @@ it("starts the server with the original workspace after an interrupted restore p
     commitPendingWorkspaceRestore(target, staged.id);
     mkdirSync(join(target, ".backups", `safety-${staged.id}`, "data"), { recursive: true });
     const env = verificationServerEnvironment({}, join(source, "home"), Number(new URL(fixture.info.url).port));
-    env.OMB_DATA_DIR = target;
+    env.VIETDUO_DATA_DIR = target;
     mkdirSync(env.TMPDIR!, { recursive: true });
     const log = openSync(fixture.info.logPath, "a", 0o600);
     try {
@@ -39,7 +39,7 @@ it("starts the server with the original workspace after an interrupted restore p
     }, { timeout: 20_000 }).toBe(true);
     const response = await fetch(`${fixture.info.url}/api/health`);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ app: "openmausbot", pid: restarted.pid });
+    expect(await response.json()).toMatchObject({ app: "vietduo", pid: restarted.pid });
     expect(readFileSync(join(target, "note.txt"), "utf8")).toBe("original workspace");
     expect(existsSync(join(target, ".backups", "pending-restore.json"))).toBe(false);
   } finally {
@@ -51,7 +51,7 @@ it("starts the server with the original workspace after an interrupted restore p
 
 it("starts the server with the original workspace once a restore's starts ran out, and sets the restore aside", async () => {
   const fixture = await launchVerificationServer({});
-  const source = mkdtempSync(join(tmpdir(), "omb-restore-starts-"));
+  const source = mkdtempSync(join(tmpdir(), "vd-restore-starts-"));
   let restarted: ChildProcess | undefined;
   try {
     await waitForExit(fixture.child, { signal: "SIGTERM" });
@@ -64,7 +64,7 @@ it("starts the server with the original workspace once a restore's starts ran ou
     commitPendingWorkspaceRestore(target, staged.id);
     writeFileSync(join(target, ".backups", RESTORE_ATTEMPTS_FILE), JSON.stringify({ id: staged.id, starts: RESTORE_START_LIMIT, startedAt: new Date().toISOString(), checked: true }));
     const env = verificationServerEnvironment({}, join(source, "home"), Number(new URL(fixture.info.url).port));
-    env.OMB_DATA_DIR = target;
+    env.VIETDUO_DATA_DIR = target;
     mkdirSync(env.TMPDIR!, { recursive: true });
     const log = openSync(fixture.info.logPath, "a", 0o600);
     try {

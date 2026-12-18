@@ -1,6 +1,6 @@
 # Licensing
 
-OpenMausBot is open source under the [Apache License 2.0](LICENSE). There is a
+VietDuo is open source under the [Apache License 2.0](LICENSE). There is a
 single edition: the server reports `{"edition":"oss"}`, and nothing in it is
 gated behind a license key.
 
@@ -15,8 +15,8 @@ gated behind a license key.
 
 Bundled third-party software keeps its own licenses; notices, license texts,
 source locations and the SBOM are listed in [NOTICE](NOTICE) and
-[`third_party/`](third_party/). The OpenMausBot and MausBot names and the
-mascot are trademarks of Supamaus Software Private Limited; the Apache License
+[`third_party/`](third_party/). The VietDuo and VietDuo names and the
+mascot are trademarks of VietDuo Software Private Limited; the Apache License
 does not grant trademark rights (section 6),
-so a product built on OpenMausBot needs its own name unless a partner agreement
+so a product built on VietDuo needs its own name unless a partner agreement
 says otherwise.

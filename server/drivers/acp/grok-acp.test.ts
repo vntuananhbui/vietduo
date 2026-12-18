@@ -56,7 +56,7 @@ describe("Grok CLI turns (fake CLI)", () => {
   beforeEach(() => {
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-grok-acp-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "vd-grok-acp-test-"));
   });
 
   afterEach(async () => {

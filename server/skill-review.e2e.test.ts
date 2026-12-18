@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../scripts/control-vietduo.ts";
 import type { WireBot, WireMessage } from "../shared/wire.ts";
 import { SKILL_REVIEW_MARKER } from "./skill-review.ts";
 
@@ -21,7 +21,7 @@ function reviewApi(url: string) {
 }
 
 it("settles automatic skill review decisions without a turn waiting to resume", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-routine-review-"));
+  const scratch = mkdtempSync(join(tmpdir(), "vd-routine-review-"));
   const routes = join(scratch, "routes.json");
   const fixture = await launchVerificationServer({
     ...process.env,
@@ -74,7 +74,7 @@ it("settles automatic skill review decisions without a turn waiting to resume", 
 }, 90_000);
 
 it("reviews a conversation in the background once its tool steps reach the threshold", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-skill-review-"));
+  const scratch = mkdtempSync(join(tmpdir(), "vd-skill-review-"));
   const routes = join(scratch, "routes.json");
   writeFileSync(routes, JSON.stringify({
     [SKILL_REVIEW_MARKER]: JSON.stringify({ changes: [{ action: "create", skill_md: SKILL_MD, gist: "Five-bullet weekly report." }], note: "one lesson" }),
@@ -123,9 +123,9 @@ it("reviews a conversation in the background once its tool steps reach the thres
   }
 }, 90_000);
 
-// On Codex, OMB's default engine, the review is Codex's own tool-free `codex exec` call.
+// On Codex, VietDuo's default engine, the review is Codex's own tool-free `codex exec` call.
 it("reviews a Codex bot's conversation through Codex's own background call", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-skill-review-codex-"));
+  const scratch = mkdtempSync(join(tmpdir(), "vd-skill-review-codex-"));
   const routes = join(scratch, "routes.json");
   const textLog = join(scratch, "codex-exec.jsonl");
   writeFileSync(routes, JSON.stringify({

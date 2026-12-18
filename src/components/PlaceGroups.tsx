@@ -39,7 +39,7 @@ export interface PlaceList {
   icons: boolean;
   /** Main took the window's rail away because this list holds every place it had: the place switcher goes with it. */
   coversRail: boolean;
-  /** This page's own MausBot is drawn where it is with one place: there are no headers. */
+  /** This page's own VietDuo is drawn where it is with one place: there are no headers. */
   chiefAsBefore: boolean;
   collapsed(id: string): boolean;
   toggle?(id: string): void;

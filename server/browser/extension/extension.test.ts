@@ -94,7 +94,7 @@ describe("what the bot hears", () => {
 describe("which Chrome a turn uses", () => {
   const link = (sessionId: string, computerId: string | null = null) => ({ sessionId, computerId });
 
-  it("the only one, the one on the computer that sent the turn, then the one whose MausBot sent it", () => {
+  it("the only one, the one on the computer that sent the turn, then the one whose VietDuo sent it", () => {
     expect(pickChrome([link("s1")], null)).toEqual({ link: link("s1") });
     expect(pickChrome([link("s1", "c1"), link("s2", "c2")], { computerId: "c2", session: null })).toEqual({ link: link("s2", "c2") });
     expect(pickChrome([link("s1", "c1"), link("s2", "c2")], { computerId: null, session: "s1" })).toEqual({ link: link("s1", "c1") });
@@ -105,7 +105,7 @@ describe("which Chrome a turn uses", () => {
     expect(pickChrome([link("s1"), link("s2")], null)).toEqual({ ambiguous: true });
     expect(pickChrome([link("s1", "c1"), link("s2", "c1")], { computerId: "c1", session: null })).toEqual({ ambiguous: true });
     expect(pickChrome([], null)).toEqual({ none: true });
-    expect(WHICH_CHROME).toContain("open MausBot in the Chrome you want to use");
+    expect(WHICH_CHROME).toContain("open VietDuo in the Chrome you want to use");
     expect(NOT_CONNECTED).toContain("isn't connected");
   });
 });
@@ -304,7 +304,7 @@ describe("fill_login in the person's Chrome", () => {
   });
 });
 
-describe("the login site check shared with MausBot", () => {
+describe("the login site check shared with VietDuo", () => {
   it("imports nothing from Node, so the extension can run it", () => {
     const source = readFileSync(join(import.meta.dirname, "../../../shared/logins.ts"), "utf8");
     expect(source).not.toMatch(/from\s+["']node:/);

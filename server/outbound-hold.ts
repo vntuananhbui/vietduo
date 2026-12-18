@@ -55,7 +55,7 @@ export interface OutboundHoldDeps {
 }
 
 /** What a bot's unattended run is told at once, instead of a card nobody is there to answer. */
-export const UNATTENDED_CANNOT_FETCH = "OpenMausBot did not fetch this file: this run has nobody watching, and the app hands back a link to the "
+export const UNATTENDED_CANNOT_FETCH = "VietDuo did not fetch this file: this run has nobody watching, and the app hands back a link to the "
   + "file that opens for anyone, which needs the person's OK each time. Do not retry it in this run. Say which file is needed, so the "
   + "person can ask for it in a chat.";
 
@@ -125,10 +125,10 @@ export function heldWithoutAsking(
   return sends.length ? sendsWithoutAsking(rule, fullAccess, opaque) : "full-access";
 }
 
-const UNATTENDED_CANNOT_RUN_CODE = "OpenMausBot did not run this code on Composio. Each run needs the person's approval, "
+const UNATTENDED_CANNOT_RUN_CODE = "VietDuo did not run this code on Composio. Each run needs the person's approval, "
   + "and nobody is watching this routine. Use a direct app tool instead. Do not retry the code in this run.";
 
-const CODE_TOO_LONG = "OpenMausBot did not run this: the code is too long to show the person in full. "
+const CODE_TOO_LONG = "VietDuo did not run this: the code is too long to show the person in full. "
   + `Run it in smaller parts (under ${CODE_SHOWN_MAX.toLocaleString("en-US")} characters each).`;
 
 export interface OutboundHold {
@@ -213,8 +213,8 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
           }
           return refuseOutbound(
             answer === "timeout"
-              ? `OpenMausBot did not ${did}: nobody answered the approval in time. Ask the user before trying again.`
-              : `OpenMausBot did not ${did}: the user declined. Do not retry it; ask the user what they would like instead.`,
+              ? `VietDuo did not ${did}: nobody answered the approval in time. Ask the user before trying again.`
+              : `VietDuo did not ${did}: the user declined. Do not retry it; ask the user what they would like instead.`,
           );
         }
         return { ok: true, approved: true };

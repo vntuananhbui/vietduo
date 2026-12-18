@@ -19,16 +19,16 @@ import { FAKE_CLOUD } from "./testing/fake-google-relay.ts";
 import { withFreeSignInPort } from "./testing/ports.ts";
 import { USER_ERROR } from "./user-errors.ts";
 
-// MausBot's own Google app, only on a personal MausBot Cloud, through the Cloud Admin's sign-in relay
+// VietDuo's own Google app, only on a personal VietDuo Cloud, through the Cloud Admin's sign-in relay
 // (server/google-sign-in-relay.ts): a Web client whose secret only the relay holds. The fake relay
 // (testing/fake-google-relay.ts) answers only requests signed with the fake Cloud's bootstrap secret, and sends the browser on
 // to that Cloud's own public callback.
 
-const BUILT_IN = { clientId: "mausbot.apps.googleusercontent.com", clientSecret: "GOCSPX-only-on-the-admin" };
+const BUILT_IN = { clientId: "vietduo.apps.googleusercontent.com", clientSecret: "GOCSPX-only-on-the-admin" };
 const OWN = { clientId: "own-app.apps.googleusercontent.com", clientSecret: "GOCSPX-own-secret" };
 const known = GOOGLE_SERVICES.map((service) => service.id);
-const CLOUD_ENV = { OMB_CLOUD_ROLE: "home", OMB_CLOUD_MACHINE_ID: FAKE_CLOUD.machineId, OMB_CLOUD_ADMIN_URL: "https://cloud.openmausbot.example", OMB_PUBLIC_URL: FAKE_CLOUD.origin };
-const SECRETS = { OMB_CLOUD_BOOTSTRAP_SECRET: FAKE_CLOUD.secret };
+const CLOUD_ENV = { VIETDUO_CLOUD_ROLE: "home", VIETDUO_CLOUD_MACHINE_ID: FAKE_CLOUD.machineId, VIETDUO_CLOUD_ADMIN_URL: "https://cloud.vietduo.example", VIETDUO_PUBLIC_URL: FAKE_CLOUD.origin };
+const SECRETS = { VIETDUO_CLOUD_BOOTSTRAP_SECRET: FAKE_CLOUD.secret };
 
 let dir: string;
 let google: FakeGoogle;
@@ -90,7 +90,7 @@ async function browse(url: string): Promise<URL> {
   throw new Error("too many redirects");
 }
 
-/** Turn services on with MausBot's own app and approve; the browser lands on the Cloud's own public callback. */
+/** Turn services on with VietDuo's own app and approve; the browser lands on the Cloud's own public callback. */
 async function connect(ids: string[], on = manager) {
   const chosen = await connection.choose(ids, undefined);
   if (!chosen.ok) throw new Error(chosen.error);
@@ -112,16 +112,16 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("who may use MausBot's own Google app", () => {
+describe("who may use VietDuo's own Google app", () => {
   it("is a personal Cloud only, and its secret comes from the launcher's pipe, never the environment", () => {
-    expect(cloudRelayAccess(CLOUD_ENV, SECRETS)).toEqual({ admin: "https://cloud.openmausbot.example", publicOrigin: FAKE_CLOUD.origin, machineId: FAKE_CLOUD.machineId, secret: FAKE_CLOUD.secret });
+    expect(cloudRelayAccess(CLOUD_ENV, SECRETS)).toEqual({ admin: "https://cloud.vietduo.example", publicOrigin: FAKE_CLOUD.origin, machineId: FAKE_CLOUD.machineId, secret: FAKE_CLOUD.secret });
     // The desktop app and a self-hosted server: no Cloud settings at all.
     expect(cloudRelayAccess({}, {})).toBeNull();
     // A Team Cloud.
-    expect(cloudRelayAccess({ ...CLOUD_ENV, OMB_CLOUD_ROLE: "team", OMB_CLOUD_TEAM_ID: "team-1", OMB_CLOUD_TEAM_NAME: "Acme" }, SECRETS)).toBeNull();
+    expect(cloudRelayAccess({ ...CLOUD_ENV, VIETDUO_CLOUD_ROLE: "team", VIETDUO_CLOUD_TEAM_ID: "team-1", VIETDUO_CLOUD_TEAM_NAME: "Acme" }, SECRETS)).toBeNull();
     // Reading it puts nothing in this process's environment, and no Cloud setting ever reaches a bot's box.
-    expect(process.env.OMB_CLOUD_BOOTSTRAP_SECRET).toBeUndefined();
-    expect(BOX_ENV_NEVER_PREFIXES).toContain("OMB_CLOUD_");
+    expect(process.env.VIETDUO_CLOUD_BOOTSTRAP_SECRET).toBeUndefined();
+    expect(BOX_ENV_NEVER_PREFIXES).toContain("VIETDUO_CLOUD_");
   });
 
   it("is never asked about off a personal Cloud: the card shows only the own-app setup", async () => {
@@ -144,7 +144,7 @@ describe("who may use MausBot's own Google app", () => {
     await setup();
     expect((await connection.choose(["drive"], undefined)).ok).toBe(true);
     google.relay.cloud = "inactive";
-    await expect(manager.start("google-drive", service("drive").url)).rejects.toThrow(/^The Cloud's plan doesn't include MausBot's Google app right now/);
+    await expect(manager.start("google-drive", service("drive").url)).rejects.toThrow(/^The Cloud's plan doesn't include VietDuo's Google app right now/);
     expect(signIn.builtIn.current()).toBeNull();
     google.relay.cloud = "team";
     const team = createBuiltInGoogleSource({ access: () => ({ admin: google.origin, publicOrigin: FAKE_CLOUD.origin, machineId: FAKE_CLOUD.machineId, secret: FAKE_CLOUD.secret }), known });
@@ -177,8 +177,8 @@ describe("the relay's config", () => {
     const file = join(dir, "google-sign-in.json");
     const source = createBuiltInGoogleSource({ access, file, known, fetch: fetcher as never, now: () => clock });
     expect((await source.fresh())?.clientId).toBe(BUILT_IN.clientId);
-    expect(seen[0]!.get("x-omb-cloud-machine")).toBe(FAKE_CLOUD.machineId);
-    expect(seen[0]!.get("x-omb-cloud-signature")).toMatch(/^v1=[A-Za-z0-9_-]{43}$/);
+    expect(seen[0]!.get("x-vd-cloud-machine")).toBe(FAKE_CLOUD.machineId);
+    expect(seen[0]!.get("x-vd-cloud-signature")).toMatch(/^v1=[A-Za-z0-9_-]{43}$/);
     expect(seen[0]!.has("origin")).toBe(false);
     expect(readFileSync(file, "utf8")).not.toContain(FAKE_CLOUD.secret);
     next = () => { throw new TypeError("fetch failed"); };
@@ -195,7 +195,7 @@ describe("the relay's config", () => {
     expect((await notReady.fresh())?.clientId).toBe(BUILT_IN.clientId);
     expect(notReady.refused()).toBe(false);
     // A stale copy whose signature the relay no longer accepts, or the relay's word that this Cloud can't use it: Connect
-    // goes away, and the card says MausBot's Google app isn't available right now.
+    // goes away, and the card says VietDuo's Google app isn't available right now.
     for (const [status, error] of [[401, "cloud_signature_invalid"], [503, "not_set_up"], [402, "subscription_inactive"], [403, "not_eligible"]] as const) {
       const cleared = createBuiltInGoogleSource({ access, file, known, fetch: (async () => answer(status, { error })) as never, now: () => clock });
       expect(await cleared.fresh()).toBeNull();
@@ -207,7 +207,7 @@ describe("the relay's config", () => {
   });
 });
 
-describe("signing in on a personal Cloud with MausBot's own Google app", () => {
+describe("signing in on a personal Cloud with VietDuo's own Google app", () => {
   it("starts at the relay, lands on the Cloud's own callback, and exchanges the code there, all signed and without the secret", async () => {
     await setup();
     expect((await connection.load()).app).toEqual({ source: "built-in" });
@@ -333,7 +333,7 @@ describe("signing in on a personal Cloud with MausBot's own Google app", () => {
     await setup();
     await connect(["calendar"]);
     google.relay.failToken = { status: 400, error: "invalid_scope" };
-    await expect(connect(["calendar", "tasks"])).resolves.toMatchObject({ phase: "failed", message: expect.stringMatching(/^This sign-in included something MausBot's Google app isn't approved for\. Remove MausBot at myaccount\.google\.com\/permissions/) });
+    await expect(connect(["calendar", "tasks"])).resolves.toMatchObject({ phase: "failed", message: expect.stringMatching(/^This sign-in included something VietDuo's Google app isn't approved for\. Remove VietDuo at myaccount\.google\.com\/permissions/) });
     expect(manager.authState("google-calendar", service("calendar").url)).toBe("signed-in");
     google.relay.failToken = null;
     expect((await connection.disconnect()).revokeFailed).toBeUndefined();
@@ -382,7 +382,7 @@ describe("what a signed request may reach", () => {
       expect(manager.adopt("docs", "https://docs.example/mcp", { url: "https://docs.example/mcp", state: "signed-in", clientId: "docs-app", tokenEndpoint: evilToken, tokens: { access: "a", refresh: "r", expiresAt: Date.now() - 1000 } })).toBe("adopted");
       expect(await manager.accessToken("docs", "https://docs.example/mcp")).toBeNull();
       expect(seen).toHaveLength(1);
-      expect(Object.keys(seen[0]!).filter((header) => header.startsWith("x-omb-cloud"))).toEqual([]);
+      expect(Object.keys(seen[0]!).filter((header) => header.startsWith("x-vd-cloud"))).toEqual([]);
       expect(isRelayEndpoint(signIn, evilToken)).toBe(false);
       expect(isRelayRecord(signIn, "docs", { tokenEndpoint: `${google.origin}/api/google-sign-in/token` })).toBe(false);
       expect(isRelayRecord(signIn, GOOGLE_ACCOUNT_KEY, { tokenEndpoint: `${google.origin}/api/google-sign-in/token` })).toBe(true);
@@ -401,9 +401,9 @@ describe("what a signed request may reach", () => {
     expect(new URL(started.authorizationUrl!).pathname).toBe("/o/oauth2/v2/auth");
   });
 
-  it("says MausBot Cloud is busy when the Admin isn't ready for this Cloud", async () => {
+  it("says VietDuo Cloud is busy when the Admin isn't ready for this Cloud", async () => {
     await setup();
-    expect(USER_ERROR[relayRefusal(503, "temporarily_unavailable")]).toBe("MausBot Cloud is busy. Wait a minute and try again.");
+    expect(USER_ERROR[relayRefusal(503, "temporarily_unavailable")]).toBe("VietDuo Cloud is busy. Wait a minute and try again.");
     expect(USER_ERROR[relayRefusal(502, "temporarily_unavailable")]).toMatch(/can't reach Google/);
   });
 });
@@ -438,7 +438,7 @@ describe("a dropped connection to the relay", () => {
 
 describe("labels", () => {
   it("sign each route under its own", () => {
-    expect(GOOGLE_SIGN_IN_LABELS).toEqual({ config: "omb-google-sign-in-config-v1", start: "omb-google-sign-in-start-v1", token: "omb-google-sign-in-token-v1" });
+    expect(GOOGLE_SIGN_IN_LABELS).toEqual({ config: "vd-google-sign-in-config-v1", start: "vd-google-sign-in-start-v1", token: "vd-google-sign-in-token-v1" });
   });
 });
 

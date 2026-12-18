@@ -20,7 +20,7 @@
 //   reached, and after the app starts again.
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/vietduo/environment";
 const PAIR = "/api/bot-link/pair";
 const DIAL = "/api/bot-link/dial";
 /** A server or a Cloud that refused is asked again after this long (or when the switch is turned on again). */

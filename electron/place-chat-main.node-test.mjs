@@ -5,7 +5,7 @@ import { createPlaceChatMain, PLACE_CHAT_LABEL } from "./place-chat-main.mjs";
 import { createPlacesTogether, installPlacesTogether } from "./places-together.mjs";
 
 const CLOUD = "https://mine.cloud.test";
-const TOKEN = "omb_sess_abcdefghijklmnop";
+const TOKEN = "vd_sess_abcdefghijklmnop";
 const answer = (status, body) => ({ ok: status < 400, status, json: async () => body, body: { cancel: async () => {} } });
 const settle = () => new Promise((done) => setImmediate(done));
 
@@ -32,7 +32,7 @@ test("nothing is opened at My Cloud until a row is clicked; the click opens one 
   assert.equal(url, `${CLOUD}/api/auth/pair`);
   assert.equal(init.credentials, "omit");
   assert.deepEqual(JSON.parse(init.body), { code: "code-1", label: PLACE_CHAT_LABEL });
-  assert.deepEqual(f.told, [{ type: "openmausbot:place-session", place: "cloud", origin: CLOUD, token: TOKEN }]);
+  assert.deepEqual(f.told, [{ type: "vietduo:place-session", place: "cloud", origin: CLOUD, token: TOKEN }]);
   // The next click reuses it, and tells the server again (it may have restarted since).
   assert.deepEqual(await f.chat.ensure(), { ok: true });
   assert.equal(f.grants, 1);
@@ -64,7 +64,7 @@ test("the session is signed out at My Cloud and dropped from the server when let
   assert.equal(f.asked.length, 1);
   assert.equal(f.asked[0][0], `${CLOUD}/api/auth/logout`);
   assert.equal(f.asked[0][1].headers.authorization, `Bearer ${TOKEN}`);
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: "cloud", token: null });
+  assert.deepEqual(f.told.at(-1), { type: "vietduo:place-session", place: "cloud", token: null });
   assert.equal(f.chat.open(), false);
   await f.chat.ensure();
   f.cloud = { ...f.cloud, account: "acct-b" };
@@ -137,7 +137,7 @@ test("the server is told which bot is open, after the session and over the priva
   assert.deepEqual(f.told, []);
   await f.chat.ensure();
   assert.equal(f.chat.openBot("scout"), true);
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-bot", place: "cloud", bot: "scout" });
+  assert.deepEqual(f.told.at(-1), { type: "vietduo:place-bot", place: "cloud", bot: "scout" });
 });
 
 test("the row says My Cloud is waking while the click readies it, and the session goes with the lists", async () => {

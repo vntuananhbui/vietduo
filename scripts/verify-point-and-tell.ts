@@ -4,18 +4,18 @@ import { createRequire } from "node:module";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "./control-vietduo.ts";
 import { mountPreview } from "./testing/preview-fixture.ts";
 import { removeTempDir, waitForExit } from "../server/testing/cleanup.ts";
 
 const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
-const evidence = join(process.cwd(), ".omb-scratch", "point-verification");
+const evidence = join(process.cwd(), ".vd-scratch", "point-verification");
 mkdirSync(evidence, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), "omb-point-ui-"));
+const profile = mkdtempSync(join(tmpdir(), "vd-point-ui-"));
 let preview: Awaited<ReturnType<typeof mountPreview>> | undefined;
 let child: ReturnType<typeof spawn> | undefined;
 try {
-  const made = await runControlOmb(["new-bot", "--name", "Point fixture"], { env: { OPENMAUSBOT_URL: fixture.info.url } }) as { bot: { id: string } };
+  const made = await runControlOmb(["new-bot", "--name", "Point fixture"], { env: { VIETDUO_URL: fixture.info.url } }) as { bot: { id: string } };
   writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [made.bot.id]: { steps: [], reply: "The selected review card is ready." } }));
   preview = await mountPreview(fixture, { entry: "/scripts/testing/point-preview.tsx", route: "/__point.html", title: "Isolated Show and tell", logLevel: "silent" });
   child = spawn(createRequire(import.meta.url)("electron"), ["scripts/testing/point-ui-smoke.cjs", `${preview.previewUrl}?bot=${made.bot.id}`, evidence, profile], { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"] });

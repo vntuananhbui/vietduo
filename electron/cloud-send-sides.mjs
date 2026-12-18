@@ -2,7 +2,7 @@
 // call recorded. Shared by cloud-send-move.node-test.mjs and cloud-copy-send.node-test.mjs.
 import { EMPTY, itemKey } from "./cloud-send-parts.mjs";
 
-export const CLOUD = "https://omb-u-1.fly.dev";
+export const CLOUD = "https://vd-u-1.fly.dev";
 export const LOCAL = "http://127.0.0.1:4100";
 export const summary = (items, extra = {}) => ({ v: 1, appVersion: "0.1.120", items, chats: 1, ...extra });
 export const bot = (id, parts) => ({ key: itemKey.bot(id), kind: "bot", label: id, id, parts });
@@ -24,7 +24,7 @@ export function sides({ here = [], bots = {}, there = [], connections = [], secr
       calls.push(`${method} ${route}`);
       const intercepted = await onCall(method, route, body, cloud);
       if (intercepted) return intercepted;
-      if (route === "/.well-known/openmausbot/environment") return reply(200, { capabilities: takesMove ? { cloudHome: true, move: 1, ...(knowsCopy ? { copyChief: 1 } : {}) } : { cloudHome: true } });
+      if (route === "/.well-known/vietduo/environment") return reply(200, { capabilities: takesMove ? { cloudHome: true, move: 1, ...(knowsCopy ? { copyChief: 1 } : {}) } : { cloudHome: true } });
       if (route.startsWith("/api/cloud-send?item=")) {
         const key = decodeURIComponent(route.slice("/api/cloud-send?item=".length).replace(/&move=1$/u, ""));
         return reply(200, summary([...cloud.values()].filter((item) => item.key === key || (item.kind === "skill" && key === itemKey.bot(item.bot)))));
@@ -59,14 +59,14 @@ export function sides({ here = [], bots = {}, there = [], connections = [], secr
       if (route.startsWith("/api/cloud-send/memory?bot=")) return json({ v: 1, files: [], journal: [] });
       if (route === "/api/cloud-send/memory") return json({ v: 1, about: { learned: [], removed: [] }, teams: [] });
       if (route === "/api/cloud-send/files") return json({ v: 1, files: [] });
-      if (route.startsWith("/api/cloud-send/kind?key=")) return json({ v: 1, dataDir: "/desk/.openmausbot", record: route.includes("routine") ? { enabled: true } : route.includes("app-event") ? { enabled: false } : {} });
-      if (route === "/api/cloud-send/chats?attachments=1") return json({ v: 1, dataDir: "/desk/.openmausbot", conversations, attachments: [] });
+      if (route.startsWith("/api/cloud-send/kind?key=")) return json({ v: 1, dataDir: "/desk/.vietduo", record: route.includes("routine") ? { enabled: true } : route.includes("app-event") ? { enabled: false } : {} });
+      if (route === "/api/cloud-send/chats?attachments=1") return json({ v: 1, dataDir: "/desk/.vietduo", conversations, attachments: [] });
       if (route === "/api/bots?messages=0") return json({ bots: Object.entries(bots).map(([id, fields]) => ({ id, threadId: `t-${id}`, name: id, ...fields })) });
       if (/^\/api\/bots\/[\w-]+\/skills$/u.test(route)) return json({ skills: [] });
       if (/^\/api\/bots\/[\w-]+\/memory$/u.test(route)) return json({ topics: [] });
       if (route.includes("/memory/file")) return json({ exists: false, text: "" });
       if (route === "/api/cloud-connections") return json({ computer: { environmentId: "env-desk", label: "Amit's Mac" }, connections, engines: [], commands: [] });
-      if (route === "/api/cloud-send/chats") return json({ v: 1, dataDir: "/desk/.openmausbot", conversations });
+      if (route === "/api/cloud-send/chats") return json({ v: 1, dataDir: "/desk/.vietduo", conversations });
       const listed = /^\/api\/cloud-send\/chats\/ids\?thread=([\w-]+)&from=(\d+)$/u.exec(route);
       if (listed) {
         const all = Array.from({ length: rowIds[listed[1]] ?? 1 }, (_, i) => `${listed[1]}-${i + 1}`), from = Number(listed[2]);

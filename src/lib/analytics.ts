@@ -113,8 +113,8 @@ function start(posthog: PostHog) {
   client = posthog;
   const platform = pagePlatform();
   posthog.register({ app_version: appVersion(), surface: analyticsSurface(), platform });
-  if (!localStorage.getItem("omb-installed")) {
-    localStorage.setItem("omb-installed", new Date().toISOString());
+  if (!localStorage.getItem("vd-installed")) {
+    localStorage.setItem("vd-installed", new Date().toISOString());
     posthog.capture("app_first_open", { platform });
   }
   posthog.capture("app_opened", { platform });
@@ -180,7 +180,7 @@ export function track(event: string, props?: Record<string, unknown>) {
   whenReady((ph) => ph.capture(event, props));
 }
 
-const GATE_KEY = "omb-email-gate";
+const GATE_KEY = "vd-email-gate";
 export function emailGateDone(): boolean {
   return Boolean(localStorage.getItem(GATE_KEY));
 }

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../control-omb.ts";
+import { launchVerificationServer, runControlOmb } from "../control-vietduo.ts";
 import { composeMessage } from "../../src/lib/composer-attachments.js";
 import { pointDelivery, sendPoint } from "../../src/lib/point-chat.js";
 import type { ScreenPick } from "../../shared/screen-pick.ts";
@@ -22,7 +22,7 @@ it("retries an accepted popup message once with the same identity and image rece
   transport.url = fixture.info.url; transport.loseReceipt = true; transport.sends = [];
   const evidence: unknown[] = [];
   try {
-    const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: fixture.info.url } }) as Promise<any>;
+    const cli = (...args: string[]) => runControlOmb(args, { env: { VIETDUO_URL: fixture.info.url } }) as Promise<any>;
     const api = async (path: string, body?: unknown) => {
       const res = await fetch(`${fixture.info.url}${path}`, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       const answer = await res.json() as any;

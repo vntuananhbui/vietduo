@@ -1,9 +1,9 @@
-// Which of the person's Chromes a turn uses: the one on the computer that sent the turn, then the one whose MausBot sent
+// Which of the person's Chromes a turn uses: the one on the computer that sent the turn, then the one whose VietDuo sent
 // it, then the only one connected. Two at the same rank are never guessed between.
 import { routeRank, type DeviceRoutePreference } from "../../device-links.ts";
 
-export const NOT_CONNECTED = "MausBot isn't connected to this place in the person's Chrome right now. Ask them in chat to open MausBot in Chrome and sign in to this place, then try again.";
-export const WHICH_CHROME = "The person has MausBot open in more than one Chrome. Ask them in chat to open MausBot in the Chrome you want to use, then try again.";
+export const NOT_CONNECTED = "VietDuo isn't connected to this place in the person's Chrome right now. Ask them in chat to open VietDuo in Chrome and sign in to this place, then try again.";
+export const WHICH_CHROME = "The person has VietDuo open in more than one Chrome. Ask them in chat to open VietDuo in the Chrome you want to use, then try again.";
 
 export type ChromePick<L> = { link: L } | { ambiguous: true } | { none: true };
 

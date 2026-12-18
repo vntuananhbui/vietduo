@@ -8,13 +8,13 @@ import { expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { removeTempDir, waitForExit } from "../../server/testing/cleanup.ts";
-import { runControlOmb } from "../control-omb.ts";
-import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-omb-ui.ts";
+import { runControlOmb } from "../control-vietduo.ts";
+import { agentBrowser, sessionEnv, UI_TOOLS_DIR, type UiHandle } from "./control-vd-ui.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const forced = process.env.OMB_UI_E2E === "1";
+const forced = process.env.VIETDUO_UI_E2E === "1";
 const enabled = forced || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
-if (!enabled) console.log("skipping Page highlight UI e2e: set OMB_UI_E2E=1 to install the pinned browser");
+if (!enabled) console.log("skipping Page highlight UI e2e: set VIETDUO_UI_E2E=1 to install the pinned browser");
 const LAUNCH_TIMEOUT = forced ? 600_000 : 180_000;
 
 const PAGE = `<!DOCTYPE html><html><head><style>
@@ -31,7 +31,7 @@ window.addEventListener('pointermove', function (event) {
 setInterval(function () {
   var phrase = document.querySelector('#phrase').getBoundingClientRect();
   var pin = document.querySelector('#pin').getBoundingClientRect();
-  var highlights = CSS.highlights && CSS.highlights.get('mausbot-point-selection');
+  var highlights = CSS.highlights && CSS.highlights.get('vietduo-point-selection');
   var y = phrase.top + phrase.height / 2;
   parent.postMessage({ fixture: 'point-highlight',
     phrase: { left: phrase.left, right: phrase.right, top: phrase.top, height: phrase.height },
@@ -39,7 +39,7 @@ setInterval(function () {
     hits: [document.elementFromPoint(phrase.left + 1, y)?.id, document.elementFromPoint(phrase.right - 1, y)?.id],
     moves: moves, selected: String(document.getSelection()), cursor: document.documentElement.style.cursor, theme: document.documentElement.dataset.theme,
     highlights: highlights ? Array.from(highlights, function (range) { return range.toString(); }) : null,
-    marks: Array.from(document.querySelectorAll('[data-mausbot-point=mark]'), function (mark) {
+    marks: Array.from(document.querySelectorAll('[data-vietduo-point=mark]'), function (mark) {
       return { number: mark.textContent, display: mark.style.display };
     })
   }, '*');
@@ -59,12 +59,12 @@ type Report = {
 };
 
 (enabled ? it : it.skip)("highlights a native text selection with a note and points at an element", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-point-highlight-"));
+  const scratch = mkdtempSync(join(tmpdir(), "vd-point-highlight-"));
   let child: ChildProcess | undefined;
   try {
     const calls = join(scratch, "tool-calls.json");
     writeFileSync(calls, JSON.stringify([{ name: "show_html", server: "agents", input: { title: "Evidence", html: PAGE } }]));
-    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-omb.ts"), "ui", "launch"], {
+    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-vietduo.ts"), "ui", "launch"], {
       cwd: ROOT, env: { ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls }, stdio: ["ignore", "pipe", "pipe"],
     });
     let stdout = "", stderr = "";
@@ -141,8 +141,8 @@ type Report = {
     await expect.poll(async () => (await report()).marks, { timeout: 10_000 }).toEqual([
       { number: "1", display: "block" }, { number: "2", display: "block" },
     ]);
-    if (process.env.OMB_POINT_EVIDENCE_DIR) {
-      const evidence = resolve(ROOT, process.env.OMB_POINT_EVIDENCE_DIR);
+    if (process.env.VIETDUO_POINT_EVIDENCE_DIR) {
+      const evidence = resolve(ROOT, process.env.VIETDUO_POINT_EVIDENCE_DIR);
       await ui("click", "--name", "Write a note on “Selected phrase”");
       await expect.poll(() => evaluate(`document.querySelector('[data-pointed-note]')?.value`)).toBe("Check this evidence");
       for (const [skin, theme] of [["daylight", "light"], ["midnight", "dark"]] as const) {

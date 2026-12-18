@@ -2,7 +2,7 @@ import { useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 
-export const THREAD_DRAG_TYPE = "application/x-openmausbot-thread";
+export const THREAD_DRAG_TYPE = "application/x-vietduo-thread";
 
 /** A folder's id, or null for the bot's threads outside any folder. */
 type Landing = string | null;

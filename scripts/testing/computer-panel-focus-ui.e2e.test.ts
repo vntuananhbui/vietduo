@@ -6,17 +6,17 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { runControlOmb } from "../control-omb.ts";
-import { ENABLE_ADVANCED_UI, UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { runControlOmb } from "../control-vietduo.ts";
+import { ENABLE_ADVANCED_UI, UI_TOOLS_DIR } from "./control-vd-ui.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
-const enabled = process.env.OMB_UI_E2E === "1" || Boolean(binary);
-if (!enabled) console.info("skipping computer panel focus UI e2e: set OMB_UI_E2E=1 to install the pinned browser");
+const enabled = process.env.VIETDUO_UI_E2E === "1" || Boolean(binary);
+if (!enabled) console.info("skipping computer panel focus UI e2e: set VIETDUO_UI_E2E=1 to install the pinned browser");
 
 const ENABLE_SIMPLE_UI = `(() => {
-  localStorage.setItem("omb-advanced-mode", "0");
-  window.dispatchEvent(new StorageEvent("storage", { key: "omb-advanced-mode", storageArea: localStorage }));
+  localStorage.setItem("vd-advanced-mode", "0");
+  window.dispatchEvent(new StorageEvent("storage", { key: "vd-advanced-mode", storageArea: localStorage }));
   return true;
 })()`;
 
@@ -25,7 +25,7 @@ const ENABLE_SIMPLE_UI = `(() => {
   let info: { ui: string } | undefined;
   try {
     let stdout = "", stderr = "";
-    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-omb.ts"), "ui", "launch"], {
+    child = spawn(process.execPath, ["--experimental-strip-types", join(ROOT, "scripts/control-vietduo.ts"), "ui", "launch"], {
       cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"],
     });
     child.stdout!.on("data", (chunk: Buffer) => { stdout += String(chunk); });

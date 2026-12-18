@@ -1,7 +1,7 @@
 // Per-department people roster, default group markers, and inter-department coordination policy.
 // Pure data types & helpers shared across server, desktop/web frontend, and phone protocol.
 
-import type { MausColor } from "./wire.ts";
+import type { DuoColor } from "./wire.ts";
 
 export interface DepartmentPerson {
   /** Stable identifier: lowercased email when present, otherwise a normalized id/slug. */
@@ -19,14 +19,14 @@ export interface DepartmentPerson {
 export type DepartmentCoordinationMode = "all" | "chiefs";
 
 /** How bots in different departments reach each other on their own: every bot, only through each department's Chief, or
- * not at all. A person's own messages, the rooms people make and a person's own MausBot are never limited by it. */
+ * not at all. A person's own messages, the rooms people make and a person's own VietDuo are never limited by it. */
 export type DepartmentReach = "open" | "chiefs" | "closed";
 export const DEPARTMENT_REACHES: readonly DepartmentReach[] = ["open", "chiefs", "closed"];
 
 export interface DepartmentCoordination {
   /** Absent: "open", which is how every team worked before departments could be walled. */
   reach?: DepartmentReach;
-  /** The Chief coordinates: on top of `reach`, a bot hands work only to a Chief of Staff or a person's own MausBot, and those
+  /** The Chief coordinates: on top of `reach`, a bot hands work only to a Chief of Staff or a person's own VietDuo, and those
    * to any bot, inside a department and outside any. Absent: off. An app that does not know it shows `reach` alone. */
   coordinator?: boolean;
   /** When true, bots in linked departments can coordinate across department boundaries even when departments have different audiences/people. */
@@ -59,8 +59,8 @@ export interface DepartmentMetaSnapshot {
   coordination: DepartmentCoordination;
   /** Per-department defaults inherited by newly created bots, keyed by department name. */
   defaults?: Record<string, DepartmentBotDefaults>;
-  /** Each coloured department's colour, a name from the bot palette (MAUS_COLOR_NAMES), keyed by department name. Absent from older servers. */
-  colors?: Record<string, MausColor>;
+  /** Each coloured department's colour, a name from the bot palette (DUO_COLOR_NAMES), keyed by department name. Absent from older servers. */
+  colors?: Record<string, DuoColor>;
   /** The strictest department rule the team's admin portal allows; the team runs the stricter of it and `coordination.reach`. */
   ruleFloor?: "chiefs" | "closed";
   /** The team deleted its "Everyone" room: the sidebar stops offering it until someone opens it again on purpose. */
