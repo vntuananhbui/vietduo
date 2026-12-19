@@ -11,10 +11,12 @@ import { api, ApiError } from "@/state/api";
 import type { AppState } from "@/state/store";
 import { TOOL_PAGE_TITLE, ToolPage, ToolPageHeader } from "../ToolPageShell";
 import { PublishedAppCard, type DeleteProblem } from "./PublishedAppCard";
-import { chatOfApp, LocalAppsSection, openAppWindow, SECTION_TITLE } from "./LocalAppsSection";
+import { APP_GRID, chatOfApp, LocalAppsSection, openAppWindow, SECTION_TITLE } from "./LocalAppsSection";
 import { LocalAppView } from "./LocalAppView";
 import { openLocalApp, useLocalApps, useOpenLocalApp } from "@/lib/local-apps";
+import { installSiteApp, isSiteInstalled, openSiteWindow, readSitesInstalled, tidySitesInstalled, uninstallSiteApp, useSiteInstall } from "@/lib/site-app-install";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { DesktopAppsSection } from "./DesktopAppsSection";
 
 const DELETE_PROBLEMS: Record<PublishedAppDeleteRefusal, LocaleKey> = {
   gone: "publishedApps.delete.failed", failed: "publishedApps.delete.failed", forbidden: "publishedApps.delete.forbidden",
@@ -57,6 +59,7 @@ function AppsList() {
   const [failed, setFailed] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   const loading = useRef<AbortController | null>(null);
+  const siteInstall = useSiteInstall();
 
   const load = useCallback(async () => {
     loading.current?.abort();
@@ -69,11 +72,13 @@ function AppsList() {
       setApps(list.apps);
       setIncluded(list.included);
       setFailed(false);
+      void tidySitesInstalled(list.apps.map((app) => app.id));
     } catch {
       if (!controller.signal.aborted) setFailed(true);
     }
   }, []);
   useEffect(() => { void load(); return () => loading.current?.abort(); }, [load]);
+  useEffect(() => { void readSitesInstalled(); }, []);
   useEffect(() => { back.current?.focus({ preventScroll: true }); }, []);
 
   const openUrl = (url: string) => void openExternalLink(url).catch(() => undefined);
@@ -98,6 +103,13 @@ function AppsList() {
     void load();
     return null;
   };
+  // Only a shareable, live app gets a launcher: an owner-only or team-login page, or one taken down or not yet
+  // live, would otherwise install a shortcut that opens straight into a sign-in page or nothing at all.
+  const installEligible = (app: PublishedApp) => !app.status && (app.access === "public" || app.access === "link");
+  const toggleInstall = (app: PublishedApp) => {
+    if (isSiteInstalled(app.id)) void uninstallSiteApp(app.id).catch(() => undefined);
+    else void installSiteApp(app).catch(() => undefined);
+  };
 
   return (
     <ToolPage label={t("publishedApps.title")}>
@@ -107,6 +119,7 @@ function AppsList() {
       <div className="min-h-0 flex-1 overflow-y-auto" data-published-apps={apps ? apps.length : "loading"}>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 p-4 sm:p-6">
           <LocalAppsSection place={state.cloudHome ? "cloud" : "computer"} alone={apps?.length === 0} />
+          <DesktopAppsSection />
           {!nothingYet && <section aria-labelledby="published-apps-title">
           <h2 id="published-apps-title" className={`${SECTION_TITLE} mb-3`}>{t("publishedApps.section.published")}</h2>
           {apps && included && <p data-included-apps={`${included.used}/${included.max}`} className="mb-3 text-[13px] text-ink-secondary">{t("publishedApps.included.used", included)}</p>}
@@ -122,10 +135,12 @@ function AppsList() {
               <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-ink-secondary">{t("publishedApps.empty.body")}</p>
             </section>
           ) : apps ? (
-            <ul aria-label={t("publishedApps.title")} className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-4">
+            <ul aria-label={t("publishedApps.title")} className={APP_GRID}>
               {apps.map((app) => (
                 <PublishedAppCard key={app.id} app={app} onOpen={openUrl} onPreview={() => preview(app)}
-                  onAsk={app.bot.name && chatFor(app, state) ? () => void openChat(app) : undefined} onDelete={() => remove(app)} />
+                  onAsk={app.bot.name && chatFor(app, state) ? () => void openChat(app) : undefined} onDelete={() => remove(app)}
+                  onOpenWindow={siteInstall ? () => void openSiteWindow(app.id) : undefined}
+                  install={siteInstall && installEligible(app) ? { installed: isSiteInstalled(app.id), run: () => toggleInstall(app) } : undefined} />
               ))}
             </ul>
           ) : null}

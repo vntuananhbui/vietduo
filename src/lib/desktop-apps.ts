@@ -1,0 +1,67 @@
+// Native apps a bot registered for this computer (register_desktop_app): the Desktop Apps page's own data. Null
+// outside the desktop app, since window.ogb.desktopApps is absent there.
+import { useSyncExternalStore } from "react";
+
+export interface DesktopAppView {
+  key: string;
+  botId: string;
+  name: string;
+  description?: string;
+  version?: string;
+  path: string;
+  notes?: string;
+  addedAt: number;
+  missing: boolean;
+}
+
+let state: DesktopAppView[] | null = null;
+const listeners = new Set<() => void>();
+
+const bridge = () => (typeof window === "undefined" ? undefined : window.ogb?.desktopApps);
+
+function changed(next: DesktopAppView[] | null): void {
+  state = next;
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+/** null outside the desktop app, and until the first read. */
+export function useDesktopApps(): DesktopAppView[] | null {
+  return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+export async function readDesktopApps(): Promise<void> {
+  const apps = bridge();
+  if (!apps) return;
+  try {
+    changed(await apps.list());
+  } catch {
+    changed([]);
+  }
+}
+
+export async function openDesktopApp(key: string): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const apps = bridge();
+  if (!apps) return { ok: false, reason: "unavailable" };
+  return apps.open(key);
+}
+
+export async function revealDesktopApp(key: string): Promise<void> {
+  await bridge()?.reveal(key);
+}
+
+export async function forgetDesktopApp(key: string): Promise<void> {
+  const apps = bridge();
+  if (!apps) return;
+  await apps.forget(key);
+  changed((state ?? []).filter((app) => app.key !== key));
+}
+
+/** Test seam. */
+export function resetDesktopApps(next: DesktopAppView[] | null = null): void {
+  changed(next);
+}

@@ -1,0 +1,32 @@
+{
+  "id": "native-app-delivery",
+  "name": "Native App Delivery",
+  "version": "1.0.0",
+  "description": "Publish a short intro/download page for a compiled, native app (desktop installer, CLI wrapper) when the person wants to share it or keep a link to redownload it.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "native app",
+    "desktop app",
+    "mac app",
+    "macos app",
+    "windows app",
+    "build an app",
+    "build me an app",
+    "make an app",
+    "make me an app",
+    "a .dmg",
+    "dmg file",
+    "an installer",
+    "an executable",
+    "yt-dlp",
+    "ffmpeg",
+    "download videos",
+    "download video",
+    "cli tool",
+    "command line tool",
+    "package this app",
+    "build a mac app",
+    "build a windows app"
+  ],
+  "requiredCapabilities": []
+}

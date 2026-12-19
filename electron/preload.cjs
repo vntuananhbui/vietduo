@@ -464,6 +464,20 @@ const bridge = {
     openWindow: (id) => ipcRenderer.invoke("local-apps:open-window", id),
     openChat: (link) => ipcRenderer.invoke("local-apps:open-chat", link),
   },
+  /** A published app's own window, with no bridge of any kind to that page — see site-app-windows.mjs. `id` is the
+   * published app's own id; main derives the launcher's key from it, never the other way around. */
+  siteApps: {
+    openWindow: (id) => ipcRenderer.invoke("site-apps:open-window", id),
+  },
+  /** Native apps a bot registered for this computer (server/desktop-apps-store.ts, register_desktop_app): this
+   * app's own page only (never REMOTE_SAFE). A bot writes a record through its own tool, never through here; this
+   * page only ever lists, opens, reveals or forgets one. */
+  desktopApps: {
+    list: () => ipcRenderer.invoke("desktop-apps:list"),
+    open: (key) => ipcRenderer.invoke("desktop-apps:open", key),
+    reveal: (key) => ipcRenderer.invoke("desktop-apps:reveal", key),
+    forget: (key) => ipcRenderer.invoke("desktop-apps:forget", key),
+  },
   setUnreadCount: (count) => ipcRenderer.send("desktop:unread-count", count),
   desktopViewer: {
     open: (url, title, contextId) => ipcRenderer.invoke("desktop-viewer:open", url, title, contextId),
@@ -595,6 +609,17 @@ const bridge = {
     removeFromDesktop: (id) => ipcRenderer.invoke("app-install:remove-from-desktop", id),
     list: () => ipcRenderer.invoke("app-install:list"),
     cleanup: (ids) => ipcRenderer.invoke("app-install:cleanup", Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : null),
+  },
+
+  /** Published apps as launchers on this computer: this app's own page only (never REMOTE_SAFE; main checks the
+   * sender again). The page names only the id it already has; the real url and title always come from main's own
+   * fresh read of /api/published-apps, never from this call (site-ipc.mjs). `install({ id, iconPng? })`,
+   * `uninstall(id)`, `list()`, `cleanup(ids)` (every published app's id this page's server still lists). */
+  siteInstall: {
+    install: (input) => ipcRenderer.invoke("site-install:install", { id: input?.id, iconPng: iconBytes(input?.iconPng) }),
+    uninstall: (id) => ipcRenderer.invoke("site-install:uninstall", id),
+    list: () => ipcRenderer.invoke("site-install:list"),
+    cleanup: (ids) => ipcRenderer.invoke("site-install:cleanup", Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : null),
   },
 
   /** A remote page may read the list but never change where this window goes. */
