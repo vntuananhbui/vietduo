@@ -19,7 +19,8 @@ export const CONTACT_FIELDS = ["contactEmail", "contact"] as const;
 
 export interface DevsReportPayload {
   installId: string;
-  source: "bot";
+  /** "bot": an @devs report from a chat (a Bug on the team's board); "feedback": the app's Send feedback form (a Task). */
+  source: "bot" | "feedback";
   description: string;
   appVersion: string;
   platform: string;
@@ -177,4 +178,38 @@ export function buildDevsReport(input: DevsReportInput, secrets: readonly string
 export function withoutContact(payload: DevsReportPayload): DevsReportPayload {
   const { contactEmail: _email, contact: _contact, ...rest } = payload;
   return rest;
+}
+
+export const FEEDBACK_LIMITS = { message: 5_000 } as const;
+
+export interface FeedbackInput {
+  installId: string;
+  appVersion: string;
+  platform: string;
+  /** The operating system's name, release and architecture. */
+  os: string;
+  language?: string;
+  now: number;
+  /** What the person wrote in Send feedback. */
+  message: string;
+  contactEmail?: string;
+}
+
+/** Send feedback's payload: the person's words and a few lines on the app, all through redactReportText. No log, no chat. */
+export function buildFeedbackReport(input: FeedbackInput, secrets: readonly string[] = environmentSecrets()): DevsReportPayload {
+  const redact = (text: string) => redactReportText(text, secrets);
+  const contact = contactAddress(input.contactEmail);
+  const diagnostics = [
+    "VietDuo feedback", `Sent: ${iso(input.now)}`, `App version: ${input.appVersion}`, `OS: ${input.os}`,
+    ...(input.language ? [`Language: ${input.language}`] : []), `Install: ${input.installId}`,
+  ].join("\n");
+  return {
+    installId: input.installId,
+    source: "feedback",
+    description: clip(redact(input.message.trim()), FEEDBACK_LIMITS.message),
+    appVersion: singleLine(input.appVersion),
+    platform: singleLine(input.platform),
+    diagnostics: redact(diagnostics),
+    ...(contact ? Object.fromEntries(CONTACT_FIELDS.map((name) => [name, contact])) : {}),
+  };
 }
