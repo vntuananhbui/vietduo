@@ -70,7 +70,7 @@ describe("a bot's collapsed chat folders", () => {
     await remount();
     expect(host.textContent).not.toContain("Filed chat");
     expect(host.textContent).toContain("Trip chat");
-    expect(saved()).toEqual(["duo\nfolder"]);
+    expect(saved()).toEqual(["vietduo\nfolder"]);
 
     await click("Expand Taxes threads");
     await remount();
@@ -92,7 +92,7 @@ describe("a bot's collapsed chat folders", () => {
     const tasks = inFolder.tasks!.map(task => task.threadId === "filed" ? { ...task, projectId: "other" } : task);
     await refresh({ ...inFolder, tasks });
     expect(host.textContent).toContain("Filed chat");
-    expect(saved()).toEqual(["duo\nfolder"]);
+    expect(saved()).toEqual(["vietduo\nfolder"]);
     await unmount();
   });
 
@@ -108,11 +108,11 @@ describe("a bot's collapsed chat folders", () => {
     openThread(dispatch, target, state, true, "preserve");
     await refresh();
     expect(state.bots[0]?.switchingTo).toBe("filed");
-    expect(saved()).toEqual(["duo\nfolder"]);
+    expect(saved()).toEqual(["vietduo\nfolder"]);
     dispatch({ type: "taskSwitched", bot: inFolder });
     await refresh();
     expect(state.bots[0]?.threadId).toBe("filed");
-    expect(saved()).toEqual(["duo\nfolder"]);
+    expect(saved()).toEqual(["vietduo\nfolder"]);
     expect(host.textContent).not.toContain("Filed chat");
     openThread(dispatch, target, state, true);
     await refresh();
