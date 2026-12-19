@@ -11,7 +11,7 @@ const bots = [
 ];
 const pages: Record<string, string> = {
   ada: "https://www.github.com/acme/private-repo?token=secret#readme",
-  ben: "http://localhost:5199/settings",
+  ben: "http://localhost:5299/settings",
   cy: "about:blank",
   dee: "https://example.com/",
   eve: "https://news.example.org/",
@@ -29,7 +29,7 @@ async function request(handler: ReturnType<typeof createComputerBrowsingRoutes>,
 describe("the site each working bot's browser is on", () => {
   it("keeps only a web page's host, never its path, query or a non-web page", () => {
     expect(siteOf("https://www.github.com/acme/private-repo?token=secret#readme")).toBe("github.com");
-    expect(siteOf("http://localhost:5199/settings")).toBe("localhost");
+    expect(siteOf("http://localhost:5299/settings")).toBe("localhost");
     expect(siteOf("about:blank")).toBeNull();
     expect(siteOf("chrome://newtab/")).toBeNull();
     expect(siteOf("file:///home/me/notes.txt")).toBeNull();

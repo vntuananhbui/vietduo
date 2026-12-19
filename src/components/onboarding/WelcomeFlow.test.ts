@@ -36,7 +36,7 @@ const freeOpenCode: InstanceInfo = {
 const notInstalledOpenCode = { ...freeOpenCode, snapshot: { state: "unavailable" }, aiTest: undefined,
   install: { docsUrl: "https://example.test", server: { standalone: { version: "1", downloadBytes: 1 } } } } as InstanceInfo;
 const signIn = (): InstanceInfo => ({ ...claude(false), snapshot: { state: "available", authenticated: false }, authentication: { method: "paste-code" } } as InstanceInfo);
-const duo = { id: "duo", threadId: "t", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome", unread: false,
+const duo = { id: "vietduo", threadId: "t", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome", unread: false,
   modelSelection: { instanceId: "claude", model: "m" }, messages: [], defaultBot: {}, chiefOfStaff: true };
 const whatsNew = [WHATS_NEW_NOTICE, ...WHATS_NEW_COVERS];
 
@@ -85,9 +85,9 @@ describe("a new install with an AI working", () => {
     await show();
     for (const gone of ["Meet VietDuo", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
     expect(host.querySelector("h1, [role=dialog], [data-demo-composer]")).toBeNull();
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
-    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "duo", patch: { welcomed: true } });
-    expect(introStaged("duo"), "its first messages arrive one at a time").toBe(true);
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
+    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "vietduo", patch: { welcomed: true } });
+    expect(introStaged("vietduo"), "its first messages arrive one at a time").toBe(true);
     expect(f.checks, "nothing is sent to the AI").toEqual([]);
     expect(completed()).toEqual([{ reason: "completed", at: "chat", replay: false }]);
     await act(async () => {});
@@ -97,7 +97,7 @@ describe("a new install with an AI working", () => {
   it("makes VietDuo the Chief where there is none, and puts it back in the sidebar", async () => {
     f.state = { ...f.state, bots: [{ ...duo, chiefOfStaff: false, sidebarHidden: true }] };
     await show();
-    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "duo", patch: { welcomed: true, sidebarHidden: false, chiefOfStaff: true } });
+    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "vietduo", patch: { welcomed: true, sidebarHidden: false, chiefOfStaff: true } });
   });
 
   it("waits for the bots, the AIs and who is signed in before it decides anything", async () => {
@@ -109,7 +109,7 @@ describe("a new install with an AI working", () => {
     expect(host.querySelector("[data-welcome]")?.getAttribute("data-welcome"), "an empty cover while it waits").toBe("waiting");
     f.state = { ...f.state, instances: [claude(true)] };
     await show();
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
   });
 
   it("opens the chat that is there where VietDuo met the person already, another bot is the Chief, or there is no VietDuo", async () => {
@@ -218,8 +218,8 @@ describe("with no AI working yet", () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     await press("Set up later");
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
-    expect(introStaged("duo")).toBe(true);
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
+    expect(introStaged("vietduo")).toBe(true);
     expect(completed()).toEqual([{ reason: "skipped", at: "meet", replay: false }]);
   });
 
@@ -231,7 +231,7 @@ describe("with no AI working yet", () => {
     await show();
     await act(async () => {});
     expect(f.checks).toEqual(["/api/instances/claude/check"]);
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
     expect(completed()).toEqual([{ reason: "completed", at: "meet", replay: false }]);
   });
 
@@ -267,7 +267,7 @@ describe("with no AI working yet", () => {
     await show();
     await act(async () => {});
     expect(f.checks).toEqual(["/api/instances/opencodeGo/check"]);
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
   });
 
   it("uses an OpenCode that already works only once its pill is pressed", async () => {
@@ -276,7 +276,7 @@ describe("with no AI working yet", () => {
     expect(f.onDone).not.toHaveBeenCalled();
     await press("Connect OpenCode");
     await act(async () => {});
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
   });
 
   it("Escape sets up later, and Enter presses the first pill, never past an AI still to connect", async () => {
@@ -288,7 +288,7 @@ describe("with no AI working yet", () => {
     await act(async () => { host.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect(f.onDone, "Escape closed the dialog only").not.toHaveBeenCalled();
     await key("Escape");
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("duo");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("vietduo");
   });
 });
 

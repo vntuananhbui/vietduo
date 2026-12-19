@@ -38,7 +38,7 @@ const codex = {
   models: { default: "gpt-5.6", options: [{ id: "gpt-5.6", label: "GPT-5.6" }] },
 } as unknown as InstanceInfo;
 const busyBot = {
-  id: "duo", threadId: "thread-1", name: "Duo", title: "", description: "", notifications: true, color: "green", unread: false,
+  id: "vietduo", threadId: "thread-1", name: "Duo", title: "", description: "", notifications: true, color: "green", unread: false,
   busy: true, modelSelection: { instanceId: "opencodeGo", model: "free" }, messages: [],
 } as unknown as Bot;
 
@@ -78,13 +78,13 @@ afterEach(() => {
 describe("the header model chip and Switch AI", () => {
   it("stays shut while the bot works, until Switch AI asks for it", () => {
     expect(trigger().disabled).toBe(true);
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
     expect(trigger().disabled).toBe(false);
     expect(document.querySelector("[data-model-picker-content]")).not.toBeNull();
   });
 
   it("stops that turn, not the store's model, when another AI is picked", () => {
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
     // Codex sits on the rail as its sign-in family, OpenAI.
     act(() => buttonNamed("OpenAI")!.click());
     act(() => buttonNamed("GPT-5.6")!.click());
@@ -96,7 +96,7 @@ describe("the header model chip and Switch AI", () => {
     fixture.advanced = false;
     fixture.instances = [{ ...opencode, capabilities: { effortLevels: ["low", "high"] } }, codex];
     act(() => root.render(createElement(ModelPicker, { bot: busyBot, threadId: "thread-1", contained: true })));
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
     expect(document.querySelector("[data-model-picker-content]")).not.toBeNull();
     expect(document.querySelector("[data-simple-effort]")).toBeNull();
   });
@@ -106,7 +106,7 @@ describe("the header model chip and Switch AI", () => {
     fixture.instances = [{ ...opencode, capabilities: { effortLevels: ["low", "high"] } }, codex];
     const show = (bot: Bot) => act(() => root.render(createElement(ModelPicker, { bot, threadId: "thread-1" })));
     show(busyBot);
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
     expect(document.querySelector("[data-model-picker-content]")).not.toBeNull();
     expect(document.querySelector("[data-simple-effort]")).toBeNull();
     show({ ...busyBot, busy: false });
@@ -142,7 +142,7 @@ describe("the header model chip and Switch AI", () => {
       async midTurn() {
         noteRuntimeTurn({ type: "turn.started", threadId: "thread-1", turnId: "turn-1" });
         show(busyBot);
-        act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+        act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
         pickCodex();
         await wait(0);
         noteRuntimeTurn({ type: "turn.completed", threadId: "thread-1", turnId: "turn-1" });
@@ -152,7 +152,7 @@ describe("the header model chip and Switch AI", () => {
       /** Picks GPT-5.6 after the turn has ended. */
       async idle() {
         show({ ...busyBot, busy: false });
-        act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+        act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
         pickCodex();
         await wait(0);
       },
@@ -162,7 +162,7 @@ describe("the header model chip and Switch AI", () => {
   const server = (refusal?: { status: number; message: string }) => api.mockImplementation((path: string, init?: { body?: string }) => {
     if (path.endsWith("/interrupt")) return Promise.resolve({ ok: true });
     if (refusal && JSON.parse(init?.body ?? "{}").updateBotDefault) return Promise.reject(Object.assign(new Error(refusal.message), { status: refusal.status }));
-    return Promise.resolve({ bot: { id: "duo", threadId: "thread-1" } });
+    return Promise.resolve({ bot: { id: "vietduo", threadId: "thread-1" } });
   });
   const saved = () => api.mock.calls.filter(([path]) => String(path).includes("/tasks/")).map(([, init]) => JSON.parse(init.body));
   const actions = (type: string) => vi.mocked(fixture.dispatch).mock.calls.map(([action]) => action as { type: string }).filter((action) => action.type === type);
@@ -172,7 +172,7 @@ describe("the header model chip and Switch AI", () => {
     fixture.advanced = false;
     const { ModelRows } = await import("./bot-panel/DetailsTab");
     act(() => root.render(createElement(ModelRows, { bot: { ...busyBot, busy: false }, show: "model" })));
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
     pickCodex();
     // Through the store, as any pick: shown at once, and a message sent next waits for the save.
     expect(saved()).toEqual([]);
@@ -187,7 +187,7 @@ describe("the header model chip and Switch AI", () => {
     const bot = { ...busyBot, busy: false, approvalMode: "custom", tasks: [{ threadId: "thread-1", approvalMode: "ask" }] } as unknown as Bot;
     fixture.bots = [bot];
     act(() => root.render(createElement(ModelRows, { bot, show: "model" })));
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
     pickCodex();
     act(() => buttonNamed("Switch with Ask")!.click());
     expect(actions("setModel")).toEqual([expect.objectContaining({ updateBotDefault: true, resetApprovalToAsk: true, orChatAlone: { ask: false, name: "Duo" } })]);
@@ -234,7 +234,7 @@ describe("the header model chip and Switch AI", () => {
   });
 
   it("ignores an intent for another place", () => {
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "panel" }));
     expect(trigger().disabled).toBe(true);
   });
 });
@@ -256,7 +256,7 @@ describe("a picker that opens before its engine has listed its models", () => {
   };
 
   it.each([
-    ["Switch AI", () => act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }))],
+    ["Switch AI", () => act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }))],
     ["the model chip", () => {
       act(() => root.render(createElement(ModelPicker, { bot: { ...onClaude, busy: false }, threadId: "thread-1" })));
       act(() => trigger().click());
@@ -279,7 +279,7 @@ describe("a picker that opens before its engine has listed its models", () => {
     fixture.instances = [claude([]), codex];
     readList([]);
     act(() => root.render(createElement(ModelPicker, { bot: onClaude, threadId: "thread-1" })));
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
     await act(async () => arrive());
     expect(text()).toContain("No local models found");
     expect(text()).not.toContain("Loading Claude models");
@@ -293,7 +293,7 @@ describe("a picker that opens before its engine has listed its models", () => {
     act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     act(() => root.render(createElement(ModelPicker, { bot: onClaude, threadId: "thread-1" })));
-    act(() => requestAiSwitch({ botId: "duo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
+    act(() => requestAiSwitch({ botId: "vietduo", threadId: "thread-1", turnId: "turn-1", place: "header" }));
     expect(text()).toContain("Claude Sonnet 5");
     expect(text()).not.toContain("GPT-5.6");
   });

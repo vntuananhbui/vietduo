@@ -300,7 +300,7 @@ jobs:
           relay=$(rand43)
           # A built Cloud registers with the real connected-apps service; this one is pointed at a closed port instead.
           contract=(-e VIETDUO_CLOUD_ROLE=home -e VIETDUO_CLOUD_MACHINE_ID=3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93 -e VIETDUO_CLOUD_ADMIN_URL=https://cloud.example.test
-            -e "VIETDUO_PUBLIC_URL=https://$host" -e "VIETDUO_CLOUD_BOOTSTRAP_SECRET=$secret" -e "VIETDUO_CLOUD_BOAT_TOKEN=box_omb_$relay"
+            -e "VIETDUO_PUBLIC_URL=https://$host" -e "VIETDUO_CLOUD_BOOTSTRAP_SECRET=$secret" -e "VIETDUO_CLOUD_BOAT_TOKEN=box_vd_$relay"
             -e VIETDUO_COMPOSIO_BROKER_URL=http://127.0.0.1:9)
           # An incomplete contract exits instead of serving.
           if timeout 60 docker run --name home-bad -e VIETDUO_CLOUD_ROLE=home vd-cloud-home:ci; then echo "an incomplete contract served"; exit 1; fi
@@ -340,7 +340,7 @@ jobs:
           test "$(docker exec home cat "/proc/$spid/oom_score_adj")" = -800
           epid=$(docker exec home sh -c 'for p in /proc/[0-9]*; do case "$(tr "\0" " " < "$p/cmdline" 2>/dev/null)" in *"caddy r""un"*) echo "${p#/proc/}";; esac; done')
           test "$(docker exec home cat "/proc/$epid/oom_score_adj")" = -900
-          for value in "$secret" "box_omb_$relay"; do
+          for value in "$secret" "box_vd_$relay"; do
             if docker exec -u duo home grep -qaF -- "$value" "/proc/$spid/environ"; then echo "a secret is in the server's environment"; exit 1; fi
           done
           # The root launcher runs only code duo cannot change; duo owns only the volume.

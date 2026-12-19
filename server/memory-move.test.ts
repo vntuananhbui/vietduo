@@ -20,22 +20,22 @@ describe("moving one memory layer's notes into another", () => {
   });
 
   it("moves the notes, topics, logs and journal, merging with what is there, and leaves an empty memory behind", async () => {
-    ensureWorkspace("duo");
-    put("duo", "MEMORY.md", "# Memory\n\n- old note\n");
-    put("duo", "memory/people.md", "- Ada likes tea\n");
-    put("duo", "memory/log/2026-11-01.md", "- talked about tea\n");
+    ensureWorkspace("vietduo");
+    put("vietduo", "MEMORY.md", "# Memory\n\n- old note\n");
+    put("vietduo", "memory/people.md", "- Ada likes tea\n");
+    put("vietduo", "memory/log/2026-11-01.md", "- talked about tea\n");
     put("duo--member-p", "MEMORY.md", "# Memory\n\n- her own note\n");
     put("duo--member-p", "memory/people.md", "- Ada is in Lisbon\n");
     mkdirSync(JOURNAL_DIR, { recursive: true });
-    writeFileSync(journalFile("duo"), `${JSON.stringify({ id: "j1", botId: "duo", at: 1, path: "MEMORY.md", before: "x", canRevert: true })}\n`);
+    writeFileSync(journalFile("vietduo"), `${JSON.stringify({ id: "j1", botId: "vietduo", at: 1, path: "MEMORY.md", before: "x", canRevert: true })}\n`);
 
-    expect(await moveMemoryLayer("duo", "duo--member-p")).toBe(true);
+    expect(await moveMemoryLayer("vietduo", "duo--member-p")).toBe(true);
     expect(readFileSync(at("duo--member-p", "MEMORY.md"), "utf8")).toMatch(/her own note[\s\S]*old note/);
     expect(readFileSync(at("duo--member-p", "memory/people.md"), "utf8")).toMatch(/Lisbon[\s\S]*tea/);
     expect(readFileSync(at("duo--member-p", "memory/log/2026-11-01.md"), "utf8")).toContain("talked about tea");
-    expect(isMemorySeed(readFileSync(at("duo", "MEMORY.md"), "utf8"))).toBe(true);
-    expect(existsSync(at("duo", "memory/people.md"))).toBe(false);
-    expect(existsSync(journalFile("duo"))).toBe(false);
+    expect(isMemorySeed(readFileSync(at("vietduo", "MEMORY.md"), "utf8"))).toBe(true);
+    expect(existsSync(at("vietduo", "memory/people.md"))).toBe(false);
+    expect(existsSync(journalFile("vietduo"))).toBe(false);
     const row = JSON.parse(readFileSync(journalFile("duo--member-p"), "utf8").trim());
     expect(row).toMatchObject({ id: "j1", botId: "duo--member-p", before: null, canRevert: false });
   });

@@ -1215,7 +1215,7 @@ describe("persistent routine results destinations", () => {
 
   it("does not route webhook or room-goal executions through bot results tasks", async () => {
     const h = resultsHarness();
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "Hook", prompt: "Incoming", botId: "duo-1", runOn: "duo", deliveryId: "delivery", receivedAt: Date.now() });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "Hook", prompt: "Incoming", botId: "duo-1", runOn: "vietduo", deliveryId: "delivery", receivedAt: Date.now() });
     const goal = h.manager.create({ ...input(), target: "room-goal", groupId: "room" });
     h.manager.runNow(goal.id);
     await h.manager.tick();
@@ -1341,7 +1341,7 @@ describe("RoutineManager", () => {
       webhookName: "Lead",
       prompt: "Qualify it",
       botId: "duo-1",
-      runOn: "duo",
+      runOn: "vietduo",
       deliveryId: "evt-1",
       receivedAt: Date.now(),
     })).toThrow(expect.objectContaining({ status: 503 }));
@@ -2373,7 +2373,7 @@ describe("RoutineManager", () => {
       webhookName: "Incoming delivery",
       prompt: "Handle the delivery",
       botId: "duo-webhook",
-      runOn: "duo",
+      runOn: "vietduo",
       deliveryId: "delivery-exact",
       receivedAt: start,
     });
@@ -2426,7 +2426,7 @@ describe("RoutineManager", () => {
       webhookName: "Capacity check",
       prompt: "Keep active receipts",
       botId: "duo-capacity",
-      runOn: "duo",
+      runOn: "vietduo",
       deliveryId: "delivery-capacity",
       receivedAt: 2_001,
     });
@@ -2921,12 +2921,12 @@ describe("RoutineManager", () => {
       name: "Local review",
       prompt: "Review this",
       botId: "duo-local",
-      runOn: "duo",
+      runOn: "vietduo",
       schedule: { type: "daily", time: "09:00", weekdays: [1] },
       attachments: [attachment],
     });
     expect(() => h.manager.update(local.id, { runOn: "cloud" })).toThrow(/cloud file staging/i);
-    expect(h.manager.listRoutines()[0]).toMatchObject({ runOn: "duo", attachments: [attachment] });
+    expect(h.manager.listRoutines()[0]).toMatchObject({ runOn: "vietduo", attachments: [attachment] });
   });
 
   it("keeps room goals local and attachment-free", () => {
@@ -2960,7 +2960,7 @@ describe("RoutineManager", () => {
     expect(() => h.manager.create({ ...base, groupId: null })).toThrow(/Choose a room/);
     expect(() => h.manager.create({ ...base, runOn: "cloud" })).toThrow(/only run on this computer/i);
     expect(() => h.manager.create({ ...base, attachments: [{ id: "brief", kind: "file", name: "brief.txt", path: "/tmp/brief.txt", size: 10 }] })).toThrow(/do not support attachments/i);
-    expect(h.manager.create(base)).toMatchObject({ target: "room-message", groupId: "room-1", runOn: "duo" });
+    expect(h.manager.create(base)).toMatchObject({ target: "room-message", groupId: "room-1", runOn: "vietduo" });
   });
 
   it("keeps a scheduled message's picked bots and hands them to its start, until its words change", async () => {
@@ -3088,14 +3088,14 @@ describe("RoutineManager", () => {
     });
     h.setNow(routine.nextRunAt!);
     await h.manager.tick();
-    h.manager.update(routine.id, { runOn: "duo" });
+    h.manager.update(routine.id, { runOn: "vietduo" });
 
     h.setBot("ready");
     await h.manager.tick();
 
     expect(h.runOns).toEqual(["cloud"]);
     expect(h.manager.listRuns()[0]).toMatchObject({ runOn: "cloud" });
-    expect(h.manager.listRoutines()[0]).toMatchObject({ runOn: "duo" });
+    expect(h.manager.listRoutines()[0]).toMatchObject({ runOn: "vietduo" });
   });
 
   it("opens webhook jobs in the assigned bot's live chat", async () => {
@@ -3135,7 +3135,7 @@ describe("RoutineManager", () => {
       webhookName: "Busy gate",
       prompt: "Handle after the turn",
       botId: "duo-1",
-      runOn: "duo",
+      runOn: "vietduo",
       deliveryId: "delivery-busy",
       receivedAt: new Date(2026, 7, 17, 8, 2).getTime(),
     });
@@ -4321,7 +4321,7 @@ describe("turning a schedule back on, and a deleted bot's schedules", () => {
     expect(h.manager.nextDueAt()).toBeNull();
     h.setNow(start + 60_000);
     await h.manager.tick();
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "d1", receivedAt: start });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "d1", receivedAt: start });
     await h.manager.tick();
     expect([h.taskTitles, h.started]).toEqual([[], []]);
     expect(h.manager.listRuns().map((run) => [run.status, run.error])).toEqual([["failed", "Ada is paused, so it takes no new work."], ["failed", "Ada is paused, so it takes no new work."]]);
@@ -4339,7 +4339,7 @@ describe("turning a schedule back on, and a deleted bot's schedules", () => {
     const routine = h.manager.create(once(start + 60_000));
     h.setNow(start + 60_000);
     await h.manager.tick();
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "d1", receivedAt: start });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "d1", receivedAt: start });
     await h.manager.tick();
     expect(h.manager.listRuns().map((run) => [run.status, run.error])).toEqual([["cancelled", paused], ["cancelled", paused]]);
     expect([h.taskTitles, h.started, h.failed]).toEqual([[], [], []]);
@@ -4356,8 +4356,8 @@ describe("an app-event run its automation refuses as it starts", () => {
     const h = harness();
     const refused = "Its bot may no longer use this account, so this event's run did not start";
     h.options.pausedText = (_botId, run) => (run?.eventSource === "app" && run.webhookId === "trigger-1" ? refused : null);
-    h.manager.enqueueWebhook({ webhookId: "trigger-1", webhookName: "Sales mail", prompt: "Draft a reply.", botId: "duo-1", runOn: "duo", deliveryId: "msg_1", receivedAt: Date.now(), eventSource: "app" });
-    h.manager.enqueueWebhook({ webhookId: "trigger-2", webhookName: "Support mail", prompt: "Draft a reply.", botId: "duo-1", runOn: "duo", deliveryId: "msg_2", receivedAt: Date.now(), eventSource: "app" });
+    h.manager.enqueueWebhook({ webhookId: "trigger-1", webhookName: "Sales mail", prompt: "Draft a reply.", botId: "duo-1", runOn: "vietduo", deliveryId: "msg_1", receivedAt: Date.now(), eventSource: "app" });
+    h.manager.enqueueWebhook({ webhookId: "trigger-2", webhookName: "Support mail", prompt: "Draft a reply.", botId: "duo-1", runOn: "vietduo", deliveryId: "msg_2", receivedAt: Date.now(), eventSource: "app" });
     await h.manager.tick();
     expect(h.started).toHaveLength(1);
     expect(h.manager.listRuns().map((run) => [run.webhookId, run.status, run.error])).toEqual(expect.arrayContaining([["trigger-1", "failed", refused], ["trigger-2", "running", undefined]]));
@@ -4387,7 +4387,7 @@ describe("a reached usage cap", () => {
     expect([h.started, h.failed, h.taskTitles]).toEqual([[], [], []]);
 
     // A webhook's run that was already queued is let go with the line, quietly; one started by hand runs.
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "d1", receivedAt: start + 3 * HOUR });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "d1", receivedAt: start + 3 * HOUR });
     await h.manager.tick();
     expect(h.manager.listRuns().find((run) => run.webhookId === "hook")).toMatchObject({ status: "cancelled", error: "Not started: the cap is reached" });
     expect([h.started, h.failed]).toEqual([[], []]);
@@ -4469,8 +4469,8 @@ describe("a reached usage cap", () => {
   it("lets a person's own Run now of a webhook start while capped, and lets an outside delivery go", async () => {
     const h = await cappedHarness();
     h.at(start + HOUR);
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "test-1", receivedAt: start + HOUR, byPerson: true });
-    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "outside-1", receivedAt: start + HOUR });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "test-1", receivedAt: start + HOUR, byPerson: true });
+    h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "outside-1", receivedAt: start + HOUR });
     await h.manager.tick();
     const runs = h.manager.listRuns();
     expect(runs.find((run) => run.deliveryId === "test-1")).toMatchObject({ status: "running", byPerson: true });
@@ -4506,7 +4506,7 @@ describe("runs that report into a chat", () => {
   it("sends an outside event's run to report where the bot's chat is, in a fresh conversation of its own", async () => {
     const h = harness();
     h.options.eventResultsThread = ({ botId, webhookId }) => `${botId}:${webhookId}:main`;
-    const queued = h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId: "d1", receivedAt: Date.now() });
+    const queued = h.manager.enqueueWebhook({ webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId: "d1", receivedAt: Date.now() });
     await h.manager.tick();
     expect(h.manager.listRuns().find((run) => run.id === queued.id)).toMatchObject({ resultsThreadId: "duo-1:hook:main", threadId: "thread-1", status: "running" });
     expect(h.taskTitles).toHaveLength(1);
@@ -4517,7 +4517,7 @@ describe("runs that report into a chat", () => {
     h.options.eventResultsThread = () => "main";
     h.options.joinConversation = (run) => run.eventSource === "wait" ? run.resultsThreadId ?? null : null;
     const queued = h.manager.enqueueWebhook({ webhookId: "wait:w1", webhookName: "the build", prompt: "[Wait finished: the build] Deploy.", botId: "duo-1",
-      runOn: "duo", deliveryId: "w1", receivedAt: Date.now(), eventSource: "wait", resultsThreadId: "chat-1" });
+      runOn: "vietduo", deliveryId: "w1", receivedAt: Date.now(), eventSource: "wait", resultsThreadId: "chat-1" });
     await h.manager.tick();
     expect(h.manager.listRuns().find((run) => run.id === queued.id)).toMatchObject({ eventSource: "wait", resultsThreadId: "chat-1", threadId: "chat-1", status: "running" });
     expect(h.taskTitles).toHaveLength(0);
@@ -4527,7 +4527,7 @@ describe("runs that report into a chat", () => {
     const h = harness();
     const asked: unknown[] = [];
     h.options.eventResultsThread = (event) => { asked.push(event); return "results"; };
-    const event = { prompt: "[Wait finished: the build] Deploy.", botId: "duo-1", runOn: "duo" as const, receivedAt: Date.now() };
+    const event = { prompt: "[Wait finished: the build] Deploy.", botId: "duo-1", runOn: "vietduo" as const, receivedAt: Date.now() };
     const owners = h.manager.enqueueWebhook({ ...event, webhookId: "wait:w1", webhookName: "the build", deliveryId: "w1", eventSource: "wait", waitSetBy: "owner" });
     const unknown = h.manager.enqueueWebhook({ ...event, webhookId: "wait:w2", webhookName: "the tests", deliveryId: "w2", eventSource: "wait" });
     const app = h.manager.enqueueWebhook({ ...event, webhookId: "trigger-1", webhookName: "Mail", deliveryId: "m1", eventSource: "app", waitSetBy: "owner" });
@@ -4542,7 +4542,7 @@ describe("runs that report into a chat", () => {
 
   it("keeps that a wait's follow-up may use the lent computer only on a wait's run", () => {
     const h = harness();
-    const event = { prompt: "[Wait finished: the build] Deploy.", botId: "duo-1", runOn: "duo" as const, receivedAt: Date.now() };
+    const event = { prompt: "[Wait finished: the build] Deploy.", botId: "duo-1", runOn: "vietduo" as const, receivedAt: Date.now() };
     const lent = h.manager.enqueueWebhook({ ...event, webhookId: "wait:w1", webhookName: "the build", deliveryId: "w1", eventSource: "wait", waitLends: true });
     const app = h.manager.enqueueWebhook({ ...event, webhookId: "trigger-1", webhookName: "Mail", deliveryId: "m1", eventSource: "app", waitLends: true });
     const hook = h.manager.enqueueWebhook({ ...event, webhookId: "hook", webhookName: "Hook", deliveryId: "d1", waitLends: true });
@@ -4617,7 +4617,7 @@ describe("the scheduler wakes only when work is due", () => {
 
 describe("event automations that keep one conversation", () => {
   const event = (h: ReturnType<typeof harness>, deliveryId: string, sameConversation = true) => h.manager.enqueueWebhook({
-    webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "duo", deliveryId, receivedAt: Date.now(),
+    webhookId: "hook", webhookName: "New lead", prompt: "Handle it", botId: "duo-1", runOn: "vietduo", deliveryId, receivedAt: Date.now(),
     ...(sameConversation ? { sameConversation } : {}),
   });
   const done = (h: ReturnType<typeof harness>, threadId: string) => h.manager.handleRuntimeEvent({
@@ -4734,7 +4734,7 @@ describe("schedule automations that keep one conversation", () => {
   it("turns it on once for routines saved before it was the default, and a routine turned off afterwards stays off", () => {
     const file = tempFile(), at = new Date(2026, 7, 17, 8, 0, 0).getTime();
     const saved = (id: string, extra: Record<string, unknown> = {}) => ({
-      id, name: id, prompt: "Write the brief", target: "bot", botId: "duo-1", runOn: "duo", enabled: true, schedule: daily.schedule,
+      id, name: id, prompt: "Write the brief", target: "bot", botId: "duo-1", runOn: "vietduo", enabled: true, schedule: daily.schedule,
       durationMinutes: 30, attachments: [], nextRunAt: at + 3_600_000, createdAt: at - 1000, updatedAt: at - 1000, ...extra,
     });
     writeFileSync(file, JSON.stringify({ version: 1, routines: [

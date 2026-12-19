@@ -316,7 +316,7 @@ describe("switch on: one list", () => {
     resetPlacesTogetherForTest(); resetPlaceRowsForTest();
     root = createRoot(host);
     answer = async () => said({ here: "cloud", home: "computer", arranged, other: { home: "computer", state: "ready", sections: ["Finance"], bots: [row("git", { home: "computer" }), row("ledger", { home: "computer" }), row("finn", { home: "computer", section: "Finance" })] } });
-    await render([bot("duo", { chiefOfStaff: true }), bot("scout", { title: "Open issues" }), bot("tech")]);
+    await render([bot("vietduo", { chiefOfStaff: true }), bot("scout", { title: "Open issues" }), bot("tech")]);
     expect(drawn()).toEqual(afterDrag);
     // There, this computer's rows stay where this computer keeps them; My Cloud's own bots are moved through main.
     expect(dragHost("computer:git")).toBeNull();
@@ -355,7 +355,7 @@ describe("switch on: one list", () => {
     rowBoxes();
     const stored: ArrangedBot[] = [{ key: "cloud:scout", section: "Finance", after: null }, { key: "cloud:tech", section: "Finance", after: "cloud:scout" }, { key: "cloud:atlas", section: "", after: null }];
     answer = async () => said({ here: "cloud", home: "computer", arranged: stored, other: { home: "computer", state: "loading", bots: [] } });
-    await render([bot("duo", { chiefOfStaff: true }), bot("scout"), bot("tech"), bot("atlas")]);
+    await render([bot("vietduo", { chiefOfStaff: true }), bot("scout"), bot("tech"), bot("atlas")]);
     expect(ids('[data-sidebar-section-id="section:Finance"]')).toEqual(["scout", "tech"]);
     dragBelow("scout", "tech");
     const sent = page.arrange.mock.calls.flatMap(([entries]) => entries);
@@ -367,7 +367,7 @@ describe("switch on: one list", () => {
     window.ogb = { placesTogether: page } as never;
     rowBoxes();
     answer = async () => said({ here: "cloud", home: "computer", other: { home: "computer", state: "ready", bots: [row("git", { home: "computer" })] }, arranged: [{ key: "cloud:scout", section: "", after: null }, { key: "cloud:tech", section: "", after: "cloud:scout" }] });
-    await render([bot("duo", { chiefOfStaff: true }), bot("scout"), bot("tech")]);
+    await render([bot("vietduo", { chiefOfStaff: true }), bot("scout"), bot("tech")]);
     dragOnto("tech", "scout");
     expect(q("[data-section-name-field]")).toBeNull();
     vi.restoreAllMocks();
@@ -448,7 +448,7 @@ describe("switch on: one list", () => {
   });
 
   it("an older app that does not say which place is home leaves My Cloud's page as it was: its own bots only", async () => {
-    const cloudBots = [bot("duo", { chiefOfStaff: true }), bot("scout", { section: "Research" }), bot("atlas")];
+    const cloudBots = [bot("vietduo", { chiefOfStaff: true }), bot("scout", { section: "Research" }), bot("atlas")];
     const browser = await htmlWith(null, cloudBots);
     answer = async () => said({ here: "cloud", other: { home: "computer", state: "ready", bots: [row("git", { home: "computer" }), row("ledger", { home: "computer" })] } });
     const { arrange: _newer, ...older } = page;

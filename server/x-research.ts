@@ -170,7 +170,7 @@ function idOf(...values: unknown[]): string | undefined {
   return undefined;
 }
 
-/** "@duo", "duo" or an x.com profile link (https:// optional) → "duo";
+/** "@duo", "vietduo" or an x.com profile link (https:// optional) → "vietduo";
  * anything else, X's own pages included, → null. */
 export function normalizeHandle(raw: string): string | null {
   let value = raw.trim();

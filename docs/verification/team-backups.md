@@ -26,7 +26,7 @@ remaining members; orphaned direct messages become ordinary rooms. Routines
 whose bot/room/coordinator was deleted are omitted. These cases produce
 explicit notes in the backup, download confirmation and import preview.
 
-Existing `.duoteam.json` and BotMRR Markdown templates remain importable;
+Existing `.vietduoteam.json` and BotMRR Markdown templates remain importable;
 they contain setup only, not conversation history. Every template import adds
 a new section named after the team, with its new bots and any imported rooms
 inside. Existing sections are left alone; importing again numbers the new

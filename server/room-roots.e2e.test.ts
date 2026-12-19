@@ -682,7 +682,7 @@ it.each(["direct", "routine", "stop", "held credential"])("a %s one-on-one goal 
   try {
     if (mode === "routine") {
       const created = await f.api("POST", "/api/routines", { name: "Review", prompt, target: "room-goal", botId: lead.id,
-        runOn: "duo", schedule: { type: "once", at: Date.now() + 60_000 }, durationMinutes: 30 });
+        runOn: "vietduo", schedule: { type: "once", at: Date.now() + 60_000 }, durationMinutes: 30 });
       const started = await f.api("POST", `/api/routines/${created.body.routine.id}/run`);
       runId = started.body.run.id;
       await expect.poll(async () => (await run()).threadId).toBeTruthy();

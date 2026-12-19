@@ -739,7 +739,7 @@ describe("post_to_room", () => {
     expect((await post(one.id, one.threadId, room.id, "third")).status).toBe(429);
 
     const created = await api("POST", "/api/routines", {
-      name: "Room check", prompt: "Morning check", target: "room-message", groupId: room.id, botId: one.id, runOn: "duo",
+      name: "Room check", prompt: "Morning check", target: "room-message", groupId: room.id, botId: one.id, runOn: "vietduo",
       schedule: { type: "once", at: Date.now() + 86_400_000 },
     });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
@@ -840,7 +840,7 @@ describe("post_to_room", () => {
       name: "Nightly",
       prompt: "Handle the incoming event",
       botId: automated.id,
-      runOn: "duo",
+      runOn: "vietduo",
     });
     expect(hook.status).toBe(201);
     const delivered = await fetch(str(field(hook.body, "credential", "url")), {

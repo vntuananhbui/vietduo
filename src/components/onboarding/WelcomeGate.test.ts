@@ -84,10 +84,10 @@ describe("who gets the welcome flow", () => {
 
   it("lands in the chat with the VietDuo the first run introduced", () => {
     vi.stubGlobal("window", LOCAL_PAGE);
-    store.state = { ...store.state, bots: [{ id: "research", chiefOfStaff: true }, { id: "duo" }] };
+    store.state = { ...store.state, bots: [{ id: "research", chiefOfStaff: true }, { id: "vietduo" }] };
     const { tree } = gate(LOCAL_VIEWER);
-    tree!.props.onDone!("duo");
-    expect(store.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "select", id: "duo" });
+    tree!.props.onDone!("vietduo");
+    expect(store.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "select", id: "vietduo" });
     expect(gate(LOCAL_VIEWER).tree, "and is gone").toBeNull();
   });
 

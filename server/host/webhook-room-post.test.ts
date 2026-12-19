@@ -19,7 +19,7 @@ const trigger = {
   name: "Ops brief",
   prompt: "",
   botId: "duo-1",
-  runOn: "duo",
+  runOn: "vietduo",
   delivery: "post",
   groupId: "room-1",
   enabled: true,

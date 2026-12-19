@@ -8,7 +8,7 @@ import type { LimitResetRepeat } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
 import type { RoutineScript } from "./routines.ts";
 
-export type RoutineRequestRunOn = "duo" | "cloud";
+export type RoutineRequestRunOn = "vietduo" | "cloud";
 
 export interface RoutineRequestIntervalWindow {
   start: string;
@@ -16,6 +16,7 @@ export interface RoutineRequestIntervalWindow {
 }
 
 export type RoutineRequestSchedule =
+  | { type: "event" }
   | { type: "once"; at: number }
   /** The time is the engine's, derived when the routine is saved. */
   | { type: "limit_reset"; engine: string; repeat: LimitResetRepeat }

@@ -92,7 +92,7 @@ describe("a create button with no room, on an older server that caps Starter's b
   });
 
   it("leaves the VietDuo out of the count, as the server does", async () => {
-    await mount([botNamed("duo", { defaultBot: {} } as never), ...five().slice(1)], STARTER);
+    await mount([botNamed("vietduo", { defaultBot: {} } as never), ...five().slice(1)], STARTER);
     created = () => json({ bot: botNamed("new") }, 201);
     await send({ type: "newBot" });
     await vi.waitFor(() => expect(creates).toBe(1));

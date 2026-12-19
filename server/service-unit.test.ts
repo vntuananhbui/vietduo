@@ -10,7 +10,7 @@ const spec: ServiceSpec = {
   script: "/usr/lib/node_modules/vietduo/cli.js",
   serveArgs: ["--port", "8799", "--data-dir", "/home/duo/.vietduo", "--domain", "duo.example.com", "--no-pair"],
   dataDir: "/home/duo/.vietduo",
-  user: "duo",
+  user: "vietduo",
   home: "/home/duo",
   bindsLowPorts: true,
   label: "agentada",

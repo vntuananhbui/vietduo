@@ -94,7 +94,7 @@ const teamFileSchema = z.object({
     enabled: z.boolean().optional(),
     overlap: z.enum(["skip", "queue"]).optional(),
     sameConversation: z.boolean().optional(),
-    runOn: z.enum(["duo", "cloud"]).optional(),
+    runOn: z.enum(["vietduo", "cloud"]).optional(),
     timeoutMinutes: z.number().int().min(ROUTINE_RUN_LIMIT_MIN_MINUTES).max(ROUTINE_RUN_LIMIT_MAX_MINUTES).optional(),
   }).strict()).optional(),
 }).strict();
@@ -134,7 +134,7 @@ export interface DesiredRoutine {
   enabled?: boolean;
   overlap?: "skip" | "queue";
   sameConversation?: boolean;
-  runOn?: "duo" | "cloud";
+  runOn?: "vietduo" | "cloud";
   timeoutMinutes?: number;
 }
 export interface DesiredTeam { name: string; brief?: string; prune: boolean }

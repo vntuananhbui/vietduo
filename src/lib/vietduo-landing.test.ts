@@ -41,7 +41,7 @@ function sidebar() {
   const from = document.createElement("span");
   place(from, 584, 160, 112, 112);
   document.body.append(list, from);
-  const duo = row("duo", 100);
+  const duo = row("vietduo", 100);
   const commit = vi.fn(() => {
     list.prepend(duo);
     place(ada, 8, 140, 280, 40);
@@ -54,7 +54,7 @@ function sidebar() {
 describe("VietDuo landing in the sidebar", () => {
   it("glides the rows already there down by its height, flies the avatar into the new top slot and shows the row as it lands", () => {
     const s = sidebar();
-    landInSidebar({ from: s.from, botId: "duo", reduced: false, commit: s.commit });
+    landInSidebar({ from: s.from, botId: "vietduo", reduced: false, commit: s.commit });
     expect(s.commit).toHaveBeenCalledOnce();
     for (const shifted of [s.ada, s.bea]) {
       const glide = played.find((entry) => entry.el === shifted)!;
@@ -79,7 +79,7 @@ describe("VietDuo landing in the sidebar", () => {
 
   it("only fades the row in when motion is reduced", () => {
     const s = sidebar();
-    landInSidebar({ from: s.from, botId: "duo", reduced: true, commit: s.commit });
+    landInSidebar({ from: s.from, botId: "vietduo", reduced: true, commit: s.commit });
     expect(played.map((entry) => [entry.el, entry.keyframes])).toEqual([[s.duo, [{ opacity: 0 }, { opacity: 1 }]]]);
     expect(s.from.style.visibility).toBe("");
   });
@@ -87,7 +87,7 @@ describe("VietDuo landing in the sidebar", () => {
   it("just adds it when the sidebar is hidden", () => {
     const s = sidebar();
     const commit = vi.fn();
-    landInSidebar({ from: s.from, botId: "duo", reduced: false, commit });
+    landInSidebar({ from: s.from, botId: "vietduo", reduced: false, commit });
     expect(commit).toHaveBeenCalledOnce();
     expect(played).toEqual([]);
   });

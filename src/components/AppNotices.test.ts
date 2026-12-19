@@ -819,7 +819,7 @@ describe("the product-updates question after the update", () => {
 
   it("waits while VietDuo's first-launch card is due, then follows it in the same launch once it closes", async () => {
     f.viewerEmail = null;
-    f.state.bots = [{ ...structuredClone(FIRST_REPLY[0]), id: "duo", defaultBot: {} }];
+    f.state.bots = [{ ...structuredClone(FIRST_REPLY[0]), id: "vietduo", defaultBot: {} }];
     expect(await launch(), "the card is due: the question waits for it").not.toContain(QUESTION);
     markLaunchDialog("vietduo"); f.state.bots[0].welcomed = true;
     const after = await launch();
@@ -1441,7 +1441,7 @@ describe("What's new for everyone once more: your own server, the sponsor's, the
 
   it("never in the launch VietDuo's first-launch card took", async () => {
     f.viewerEmail = null;
-    f.state.bots = [{ ...structuredClone(FIRST_REPLY[0]), id: "duo", defaultBot: {} }];
+    f.state.bots = [{ ...structuredClone(FIRST_REPLY[0]), id: "vietduo", defaultBot: {} }];
     expect(await launch(), "the card is due").not.toContain(SERVER);
     markLaunchDialog("vietduo"); f.state.bots[0].welcomed = true;
     expect(await settle(), "the card closed in this launch").not.toContain(SERVER);

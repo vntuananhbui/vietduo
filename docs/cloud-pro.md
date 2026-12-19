@@ -1176,15 +1176,15 @@ Nothing is removed. A later cleanup may remove, on a home with the switch on:
 `NODE_COMPILE_CACHE`, which keeps every Node version's entries).
 
 At boot the launcher, running as root, hands the volume's mount point to the
-`duo` user, locks the volume for as long as it runs (`flock` on the volume's
+`vietduo` user, locks the volume for as long as it runs (`flock` on the volume's
 root: a second home on a volume a live home holds refuses to start, which
 Docker on your own server does not prevent by itself), binds the volume to
-this machine as `duo` (`/data/.vd-cloud-home.json`; another machine's
+this machine as `vietduo` (`/data/.vd-cloud-home.json`; another machine's
 volume, or an unmarked volume with data on it, is refused), clears the
 data-directory lease records another machine or container left on it (a home
 killed uncleanly leaves one, and on one Docker host every container shares the
 boot id while its pids start again from 1, so the lease names its pid
-namespace and its process's start time too), and runs two children as `duo`: the
+namespace and its process's start time too), and runs two children as `vietduo`: the
 server on `127.0.0.1:8799` (webhooks on `127.0.0.1:8800`) and Caddy on
 `:8080`. It stays a small root supervisor: if either child exits, both stop
 and Fly restarts the machine. Two exceptions (`server/restart.ts`): after a restore
@@ -1208,14 +1208,14 @@ what the image sets and the parts of the boot contract that are not secret
 (`serverEnvironmentAllowed`). Anything else, a secret the platform adds
 later included, never reaches it; the launcher logs the names it left out,
 never their values. The launcher's own environment and memory belong to
-root, out of `duo`'s reach. A server started without the pipe (tests,
+root, out of `vietduo`'s reach. A server started without the pipe (tests,
 development) reads them from its environment and says so in its log.
 
-The launcher runs and trusts only code `duo` cannot change: the image
+The launcher runs and trusts only code `vietduo` cannot change: the image
 makes `/app` root's and not writable by anyone else, and the launcher
 refuses to start if Node, itself, the server's entry point, Caddy or its
 config (or any folder above them) is not root's, is writable by others, or
-is on the volume. Only the `/data` volume is `duo`'s.
+is on the volume. Only the `/data` volume is `vietduo`'s.
 
 `HOME=/data`, so `~/.claude`, `~/.codex` and VietDuo's own
 data (`/data/.vietduo`) persist on the volume.
@@ -1445,7 +1445,7 @@ so a client's own `X-Forwarded-For` or `Cf-Connecting-IP` changes nothing.
 `VIETDUO_PUBLIC_URL` and `VIETDUO_CLOUD_TUNNEL_TOKEN`. The home then runs the pinned
 `cloudflared` from its image (`/usr/local/bin/cloudflared`, the release
 `scripts/prepare-cloudflared.mjs` checks) as its own user, `vd-tunnel`: the
-token rides that process's environment, which `duo`, and so no bot or engine,
+token rides that process's environment, which `vietduo`, and so no bot or engine,
 can read. If it stops, the launcher starts it again after 5 s, doubling to
 5 minutes. The control plane points every tunnel at `127.0.0.1:8812`, where
 the edge (`deploy/fly/Caddyfile.tunnel`) listens on loopback only and believes
@@ -1522,7 +1522,7 @@ For each service the Admin has configured, it also sets:
 | Variable | Fly | Value |
 | --- | --- | --- |
 | `VIETDUO_CLOUD_BOAT_URL` | env | `https://cloud.vietduo.vn/api/cloud/services/boat/api/box/v1`, the Admin's Boat relay. The app speaks Boat's public API v1 (`/sandboxes`, `sandbox` envelopes); this relay still serves Boat's retired box API (`/boxes`, `box` envelopes), so for a base ending in `/api/box/v1` the app translates paths and answers in one place, `server/boat-relay.ts`. A base ending in `/api/v1` gets v1 as it is. Bots use it only for cloud computers, as a tool on their own engine; no turn runs on Boat's own agent, so nothing calls its `/prompt`, `/events`, `/prompts/{id}` or `/interrupt` routes. |
-| `VIETDUO_CLOUD_BOAT_TOKEN` | secret | This machine's Boat relay token (`box_omb_…`). It is not a Boat key and works only through the relay. |
+| `VIETDUO_CLOUD_BOAT_TOKEN` | secret | This machine's Boat relay token (`box_vd_…`). It is not a Boat key and works only through the relay. |
 | `VIETDUO_CLOUD_VOICE_URL` | env | `https://cloud.vietduo.vn/api/cloud/services/voice/v1`, the Admin's voice relay. |
 | `VIETDUO_CLOUD_VOICE_TOKEN` | secret | This machine's voice relay token (`vd_voice_…`). |
 | `VIETDUO_TTS_DEFAULT_VOICE` | env | An ElevenLabs voice id, used until the person picks a voice or another speech provider in Settings. |
@@ -1607,7 +1607,7 @@ computers belong to this machine on every request.
   starts inherits them, including tools that copy its environment as it is
   (the browser, docker, ssh, MCP bridges), and no process finds them in the
   server's `/proc/<pid>/environ`. They are still in the server's memory, and
-  that is the remaining exposure: the server runs as `duo`, like every
+  that is the remaining exposure: the server runs as `vietduo`, like every
   engine, so a process running as the same user that may trace it (the
   kernel's ptrace policy, `kernel.yama.ptrace_scope`, decides) could read
   them there. That is why a guest's turn gets no shell (above); the complete
@@ -2179,8 +2179,10 @@ the last resume (noticed as a jump of the clock, by the tick or by a request).
 its kind as a fixed code by path alone (`events` the page's stream, `version`
 the desktop's version check, `sync`, `lending`, `phone`, `presence`, `session`,
 `pair`, `admin`, `health`, `webhook`, `sign-in`, `api`, `page`) and whether it
-was a background one; `null` otherwise. The Admin counts it for a wake by
-Fly's proxy, to tell which app reaches a sleeping home.
+was a background one; `null` otherwise. A health check that reached the edge
+by address rather than by the home's name (Fly's own machine check, which the
+edge marks for the server and no client can) is never taken for it. The Admin
+counts it for a wake by Fly's proxy, to tell which app reaches a sleeping home.
 
 **`POST /api/cloud/machines/woke`** on the Admin (additive, sent by the home,
 signed with its machine secret over `{"v":1,"wokeAt":<ms>}`, as

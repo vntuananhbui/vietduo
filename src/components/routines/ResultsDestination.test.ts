@@ -58,7 +58,7 @@ describe("routine result destination", () => {
     const quotes = { id: "quotes", threadId: "mine", mainThreadId: "main", tasks: [
       { threadId: "main", title: "Shared chat", sharedChat: true }, { threadId: "mine", title: "Salary talk", private: true }, { threadId: "run", title: "A run", routineRunId: "run-1" },
     ] } as Bot;
-    const duo = { id: "duo", threadId: "inbox", defaultBot: { person: "rui@acme.test" }, tasks: [{ threadId: "inbox", title: "Inbox", private: true }] } as Bot;
+    const duo = { id: "vietduo", threadId: "inbox", defaultBot: { person: "rui@acme.test" }, tasks: [{ threadId: "inbox", title: "Inbox", private: true }] } as Bot;
     const place = (fields: Partial<RoutinePlace>, bot: Bot = quotes): RoutinePlace => ({ activeView: "chat", selectedId: bot.id, bots: [bot, duo], config: { team: { name: "Acme" } }, ...fields });
     const line = (bot: Bot, value: string | null | undefined, madeIn?: string) => renderToStaticMarkup(createElement(RoutineAudience, { team: { name: "Acme" }, bot, value, madeIn }));
 
@@ -67,9 +67,9 @@ describe("routine result destination", () => {
       expect(resultsOfPlace(place({}, { ...quotes, threadId: "main" }), "quotes"), "from the shared chat").toBe("main");
       expect(resultsOfPlace(place({}, { ...quotes, threadId: "run" }), "quotes"), "a run's own conversation is no place to share from").toBe("just-me");
       expect(resultsOfPlace(place({ activeView: "routines" }, { ...quotes, threadId: "main" }), "quotes"), "the Automations page is no chat").toBe("just-me");
-      expect(resultsOfPlace(place({ selectedId: "duo" }, { ...quotes, threadId: "main" }), "quotes"), "another bot's chat on screen").toBe("just-me");
+      expect(resultsOfPlace(place({ selectedId: "vietduo" }, { ...quotes, threadId: "main" }), "quotes"), "another bot's chat on screen").toBe("just-me");
       expect(resultsOfPlace(place({}), undefined), "no bot chosen yet").toBe("just-me");
-      expect(resultsOfPlace(place({}), "duo"), "their own VietDuo is theirs already").toBeNull();
+      expect(resultsOfPlace(place({}), "vietduo"), "their own VietDuo is theirs already").toBeNull();
       expect(resultsOfPlace(place({ config: {} }), "quotes"), "off a team").toBeUndefined();
     });
 

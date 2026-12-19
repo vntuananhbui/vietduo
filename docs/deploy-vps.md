@@ -134,7 +134,7 @@ ssh root@YOUR_SERVER_IP
 ```
 
 For paths A and C, use the same unprivileged Linux account for setup and the
-running service. The examples below use `duo` with home `/home/duo`. From an
+running service. The examples below use `vietduo` with home `/home/duo`. From an
 administrator shell, create it if it does not already exist, then switch to it:
 
 ```sh
@@ -145,7 +145,7 @@ sudo -iu duo
 The login shell also changes into `/home/duo`; run setup there, not from `/root`.
 Run the `npx` commands and engine sign-ins below in this account. Keep a separate
 administrator shell for system packages and systemd. If you already signed in as
-root, sign in again as `duo`; those accounts have different homes and credentials.
+root, sign in again as `vietduo`; those accounts have different homes and credentials.
 
 ## Path A: a public address with one command
 
@@ -173,7 +173,7 @@ One container for the server plus Caddy for HTTPS at `https://duo.example.com`.
 
 The [installer](#quick-start-one-command-on-your-own-domain) does these steps for you on Ubuntu. Do them by hand on another system, to build your own image with `ENGINES`, or to see what it does.
 
-1. **Point a name at the server.** In your DNS provider add an **A record** (name `duo`, value the server's public IP). After a few minutes `ping duo.example.com` should answer with that IP. Ports 80 and 443 must be open; most providers open them by default.
+1. **Point a name at the server.** In your DNS provider add an **A record** (name `vietduo`, value the server's public IP). After a few minutes `ping duo.example.com` should answer with that IP. Ports 80 and 443 must be open; most providers open them by default.
 2. **Install Docker:**
 
    ```sh
@@ -209,7 +209,7 @@ docker compose exec vietduo vietduo pair --label "My MacBook"
 
 ## Path C: only your Tailscale network
 
-From the administrator shell, install Tailscale on the server and sign in (`curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up`). Enable HTTPS certificates for your tailnet once at https://login.tailscale.com/admin/dns (HTTPS Certificates), then run this from the `duo` shell:
+From the administrator shell, install Tailscale on the server and sign in (`curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up`). Enable HTTPS certificates for your tailnet once at https://login.tailscale.com/admin/dns (HTTPS Certificates), then run this from the `vietduo` shell:
 
 ```sh
 npx vietduo serve --tailscale
@@ -227,7 +227,7 @@ administrator shell:
 sudo -H npx --yes vietduo browser install --with-deps
 ```
 
-Then install the browser in the service account's home, from the `duo` shell:
+Then install the browser in the service account's home, from the `vietduo` shell:
 
 ```sh
 npx --yes vietduo browser install
@@ -246,7 +246,7 @@ gets its own isolated session whose logins persist across restarts.
 
 The npm VietDuo package does not install model engine CLIs. For paths A and C,
 install the engine you use in the service account, then sign it in. For example,
-from the `duo` shell, for Claude:
+from the `vietduo` shell, for Claude:
 
 ```sh
 npm install --global --prefix "$HOME/.local" @anthropic-ai/claude-code
@@ -298,7 +298,7 @@ npx vietduo account status                # the address others use, and whether 
 ## Keep it running
 
 `npx vietduo serve` is a plain foreground process. `npx vietduo service install --tunnel` (or `--tailscale`) writes a unit like the one below for you, with a copy of the release it runs beside your data. To write it by hand for systemd (paths A and C),
-install a chosen release first, from the `duo` shell. Replace `X.Y.Z` with the
+install a chosen release first, from the `vietduo` shell. Replace `X.Y.Z` with the
 published version you want to run:
 
 ```sh
@@ -820,7 +820,7 @@ Environment=AGENT_BROWSER_EXECUTABLE_PATH=/opt/vietduo-browser/chrome-VERSION/ch
 ```
 
 For a foreground server, export `AGENT_BROWSER_EXECUTABLE_PATH` to that same
-path in the `duo` shell before starting `serve`. After a Chrome update, copy the
+path in the `vietduo` shell before starting `serve`. After a Chrome update, copy the
 new version and update both the AppArmor profile and service environment; the
 root-owned copy is not updated by the browser installer. Keep
 `kernel.apparmor_restrict_unprivileged_userns=1`.

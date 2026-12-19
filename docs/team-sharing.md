@@ -22,7 +22,7 @@ A bot or a whole department can be shared as a **template**: a small folder anyo
 ```
 
 `bot.md` and `team.md` are BotMRR Markdown v2: YAML frontmatter with the template's fields, and a readable body any AI
-agent can follow when the file is pasted in. Older files (BotMRR v1 Markdown, `team.duoteam.json`, package JSON) still
+agent can follow when the file is pasted in. Older files (BotMRR v1 Markdown, `team.vietduoteam.json`, package JSON) still
 import.
 
 Never in a template: chats, memory, keys, passwords, tokens, connection addresses, models, approval levels, folders,
@@ -43,7 +43,7 @@ their interpreter (`python3 scripts/report.py`). Older apps ignore the extra fil
 ## Publishing
 
 **Publish** sends the folder to the VietDuo Admin, which opens a pull request on the community repository
-(`vntuananhbui/vietduo-teams`); nobody needs a GitHub account. The card then has **Copy link**, a GitHub folder link
+(`vntuananhbui/vietduo-digitalworker`); nobody needs a GitHub account. The card then has **Copy link**, a GitHub folder link
 that **Import…** accepts, and **View on GitHub**. Publishing needs a VietDuo sign-in; without one, the card offers
 **Save folder…** and **Upload on GitHub**, the repository's own upload page. The community repository takes each skill's
 SKILL.md alone for now, so a published template leaves its scripts out; the other targets keep them.

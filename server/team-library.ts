@@ -4,8 +4,8 @@ import { PACKAGE_V1_VERSION } from "../shared/package-format.ts";
 import { fetchGithubFolder } from "./share-github.ts";
 import { parseTeamManifest, type ParsedTeamManifest } from "./team-manifest.ts";
 
-export const TEAM_LIBRARY_REPOSITORY = "https://github.com/vntuananhbui/vietduo-teams";
-export const TEAM_LIBRARY_RAW_ROOT = "https://raw.githubusercontent.com/vntuananhbui/vietduo-teams/main";
+export const TEAM_LIBRARY_REPOSITORY = "https://github.com/vntuananhbui/vietduo-digitalworker";
+export const TEAM_LIBRARY_RAW_ROOT = "https://raw.githubusercontent.com/vntuananhbui/vietduo-digitalworker/main";
 export const TEAM_LIBRARY_CATALOG_URL = `${TEAM_LIBRARY_RAW_ROOT}/catalog.json`;
 
 // Templates published from VietDuo are merged into the catalog automatically, so it grows by several a day.
@@ -143,7 +143,7 @@ export function parseTeamCatalog(value: unknown): TeamCatalog {
       ...(raw.package !== undefined
         ? { package: relativeFile(raw.package, `${field}.package`, ".md", "packages/") }
         : {}),
-      manifest: relativeFile(raw.manifest, `${field}.manifest`, ".duoteam.json", prefix),
+      manifest: relativeFile(raw.manifest, `${field}.manifest`, ".vietduoteam.json", prefix),
       ...(raw.folder === `teams/${slug}` ? { folder: `teams/${slug}` } : {}),
       ...(raw.kind === "bot" || raw.kind === "department" ? { kind: raw.kind } : {}),
       ...(avatars ? { avatars } : {}),
@@ -297,10 +297,10 @@ export function githubManifestUrls(input: string): string[] {
       return [
         `https://raw.githubusercontent.com/${owner}/${repo}/main/botmrr.md`,
         `https://raw.githubusercontent.com/${owner}/${repo}/main/team.md`,
-        `https://raw.githubusercontent.com/${owner}/${repo}/main/team.duoteam.json`,
+        `https://raw.githubusercontent.com/${owner}/${repo}/main/team.vietduoteam.json`,
         `https://raw.githubusercontent.com/${owner}/${repo}/master/botmrr.md`,
         `https://raw.githubusercontent.com/${owner}/${repo}/master/team.md`,
-        `https://raw.githubusercontent.com/${owner}/${repo}/master/team.duoteam.json`,
+        `https://raw.githubusercontent.com/${owner}/${repo}/master/team.vietduoteam.json`,
       ];
     }
     if (parts.length >= 5 && (parts[2] === "blob" || parts[2] === "raw")) {

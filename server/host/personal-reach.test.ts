@@ -6,7 +6,7 @@ import { createPersonalReach } from "./personal-reach.ts";
 
 const MIRA = "mira@acme.test";
 const key = (email: string) => `p_${email.replace(/\W/g, "").padEnd(22, "x").slice(0, 22)}`;
-const vietduo: RosterMember = { id: "duo", name: "VietDuo", defaultBot: { person: MIRA }, visibility: { people: [MIRA] } };
+const vietduo: RosterMember = { id: "vietduo", name: "VietDuo", defaultBot: { person: MIRA }, visibility: { people: [MIRA] } };
 const bensDuobot: RosterMember = { id: "ben-duo", name: "VietDuo", defaultBot: { person: "ben@acme.test" }, visibility: { people: ["ben@acme.test"] } };
 const sales: RosterMember = { id: "sales", name: "Sales" };
 const archive: RosterMember = { id: "archive", name: "Archive" };

@@ -3537,6 +3537,17 @@ html[data-cloud-intent-morph] [data-tour="composer"] { view-transition-name: clo
   }
 }
 
+/* The default mascot picture (no avatar or body colour of its own) breathes gently while its bot is doing
+   something, standing in for the procedural CursorAvatar motion a picture replaces. */
+@keyframes mascot-picture-pulse {
+  50% { opacity: 0.72; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-mascot-picture][data-avatar-live] {
+    animation: mascot-picture-pulse 1.6s ease-in-out infinite;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    Filled accent / danger / success surfaces
 

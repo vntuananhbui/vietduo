@@ -42,6 +42,6 @@ export async function startBox(home, name = `vd-ssh-install-e2e-${process.pid}`)
       "",
     ].join("\n"));
     for (let i = 0; i < 30 && !/running|degraded/.test(docker("exec", name, "sh", "-c", "systemctl is-system-running || true")); i++) await sleep(1000);
-    return { name, docker, stop, asDuo: (command) => docker("exec", "-u", "duo", name, "sh", "-c", `XDG_RUNTIME_DIR=/run/user/$(id -u) ${command}`) };
+    return { name, docker, stop, asDuo: (command) => docker("exec", "-u", "vietduo", name, "sh", "-c", `XDG_RUNTIME_DIR=/run/user/$(id -u) ${command}`) };
   } catch (error) { stop(); throw error; }
 }

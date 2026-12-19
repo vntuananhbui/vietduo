@@ -10,7 +10,7 @@ const rooms: RosterMember = { id: "rooms", name: "Rooms", visibility: B };
 const hours: RosterMember = { id: "hours", name: "Staff Hours", visibility: B };
 const books: RosterMember = { id: "books", name: "Bookkeeping", visibility: "admins" };
 const ledger: RosterMember = { id: "ledger", name: "Ledger", visibility: "admins" };
-const vietduo: RosterMember = { id: "duo", name: "VietDuo", visibility: { people: ["olive@acme.test"] }, defaultBot: { person: "olive@acme.test" } };
+const vietduo: RosterMember = { id: "vietduo", name: "VietDuo", visibility: { people: ["olive@acme.test"] }, defaultBot: { person: "olive@acme.test" } };
 const bots = [rooms, hours, books, ledger, vietduo];
 
 const SAID = "Rooms couldn't hand this to Bookkeeping, because they're shared with different people. Nothing was sent.";

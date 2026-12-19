@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { StoreProvider, type Bot } from "@/state/store";
 import { draftOf, VietDuoWelcomeCard, duoBotWelcomeDue, welcomeName, welcomePatch } from "./VietDuoWelcome";
 
-const duo = { id: "duo", threadId: "t1", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome", mascotBody: null,
+const duo = { id: "vietduo", threadId: "t1", name: "VietDuo", title: "", description: "", notifications: true, color: "chrome", mascotBody: null,
   avatarUrl: null, unread: false, modelSelection: { instanceId: "claude", model: "sonnet" }, createdAt: 1, defaultBot: {} } as unknown as Bot;
 
 describe("VietDuo's first-launch welcome", () => {

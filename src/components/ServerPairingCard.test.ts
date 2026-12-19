@@ -106,13 +106,13 @@ describe("pairing devices from a hosted server's settings", () => {
   });
 
   it("says a pairing link works on the same Wi-Fi only when it is a plain http address on this network", () => {
-    expect(sameWifiOnlyLink("http://192.168.1.20:5199/pair#code=ABCD-EFGH-IJKL")).toBe(true);
-    expect(sameWifiOnlyLink("http://10.0.0.5:5199/pair#code=ABCD-EFGH-IJKL")).toBe(true);
-    expect(sameWifiOnlyLink("http://my-pc.local:5199/pair#code=ABCD-EFGH-IJKL")).toBe(true);
+    expect(sameWifiOnlyLink("http://192.168.1.20:5299/pair#code=ABCD-EFGH-IJKL")).toBe(true);
+    expect(sameWifiOnlyLink("http://10.0.0.5:5299/pair#code=ABCD-EFGH-IJKL")).toBe(true);
+    expect(sameWifiOnlyLink("http://my-pc.local:5299/pair#code=ABCD-EFGH-IJKL")).toBe(true);
     expect(sameWifiOnlyLink("https://bots.example.com/pair#code=ABCD-EFGH-IJKL")).toBe(false);
-    expect(sameWifiOnlyLink("http://my-pc.tail1234.ts.net:5199/pair#code=ABCD-EFGH-IJKL")).toBe(false);
-    expect(sameWifiOnlyLink("http://100.101.102.103:5199/pair#code=ABCD-EFGH-IJKL")).toBe(false);
-    expect(sameWifiOnlyLink("http://[fd7a:115c:a1e0::1]:5199/pair#code=ABCD-EFGH-IJKL")).toBe(false);
+    expect(sameWifiOnlyLink("http://my-pc.tail1234.ts.net:5299/pair#code=ABCD-EFGH-IJKL")).toBe(false);
+    expect(sameWifiOnlyLink("http://100.101.102.103:5299/pair#code=ABCD-EFGH-IJKL")).toBe(false);
+    expect(sameWifiOnlyLink("http://[fd7a:115c:a1e0::1]:5299/pair#code=ABCD-EFGH-IJKL")).toBe(false);
     expect(sameWifiOnlyLink("http://bots.example.com/pair#code=ABCD-EFGH-IJKL")).toBe(false);
     expect(sameWifiOnlyLink(null)).toBe(false);
     expect(sameWifiOnlyLink("not a link")).toBe(false);
@@ -124,8 +124,8 @@ describe("pairing devices from a hosted server's settings", () => {
     expect(phoneRefusedHost(`http://homeserver:8799${code}`)).toBe("homeserver:8799");
     expect(phoneRefusedHost(`http://nas.home.arpa:8799${code}`)).toBe("nas.home.arpa:8799");
     expect(phoneRefusedHost(`http://bots.example.com${code}`)).toBe("bots.example.com");
-    for (const origin of ["https://bots.example.com", "https://100.101.102.103:8799", "http://192.168.1.20:5199", "http://10.0.0.5:5199", "http://172.16.0.9:5199",
-      "http://my-pc.local:5199", "http://my-pc.tail1234.ts.net:5199", "http://localhost:8799", "http://[fd00::1]:8799", "http://[fe80::1]:8799"]) {
+    for (const origin of ["https://bots.example.com", "https://100.101.102.103:8799", "http://192.168.1.20:5299", "http://10.0.0.5:5299", "http://172.16.0.9:5299",
+      "http://my-pc.local:5299", "http://my-pc.tail1234.ts.net:5299", "http://localhost:8799", "http://[fd00::1]:8799", "http://[fe80::1]:8799"]) {
       expect(phoneRefusedHost(`${origin}${code}`), origin).toBeNull();
     }
     expect(phoneRefusedHost(null)).toBeNull();

@@ -319,7 +319,7 @@ stable_image() {
   esac
 }
 
-# The image's own user and group (its `duo`): the container runs as them, mapped to this user by keep-id, so the data
+# The image's own user and group (its `vietduo`): the container runs as them, mapped to this user by keep-id, so the data
 # folder stays this user's own on the host. Never a recursive chown (`:U`).
 image_user() {
   RUN_UID=$(podman run --rm --network none --entrypoint id "$IMAGE" -u 2>/dev/null || true)

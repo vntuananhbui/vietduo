@@ -22,7 +22,7 @@ describe("OpenAI-compatible custom headers config & resolution", () => {
         "X-Duo-Bot-ID": "{botId}",
         "X-Duo-Turn-ID": "{turnId}",
         "X-Provider": "{providerInstanceId}",
-        "X-Gateway-Client": "duo",
+        "X-Gateway-Client": "vietduo",
       },
     })).toEqual({
       enabled: true,
@@ -31,7 +31,7 @@ describe("OpenAI-compatible custom headers config & resolution", () => {
         { name: "X-Duo-Bot-ID", value: "{botId}", required: true, secret: false },
         { name: "X-Duo-Turn-ID", value: "{turnId}", required: true, secret: false },
         { name: "X-Provider", value: "{providerInstanceId}", required: true, secret: false },
-        { name: "X-Gateway-Client", value: "duo", required: true, secret: false },
+        { name: "X-Gateway-Client", value: "vietduo", required: true, secret: false },
       ],
     });
 

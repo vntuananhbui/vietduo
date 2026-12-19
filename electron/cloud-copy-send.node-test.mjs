@@ -453,7 +453,7 @@ test("a copy never sends which bot is Chief or what it manages, when a bot first
 });
 
 test("a copy offers the Chief's role only with this computer's own VietDuo arriving for the first time, and only to a Cloud that knows the rule", async () => {
-  const here = [bot("duo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
+  const here = [bot("vietduo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
   const run = async ({ knows = true, there = [], reason = "copy", kept = null, apps = {} } = {}) => {
     const sentFields = [];
     const s = sides({ here, bots: { duo: { soul: "s" }, ember: { soul: "s" } }, there,
@@ -472,25 +472,25 @@ test("a copy offers the Chief's role only with this computer's own VietDuo arriv
     return Object.fromEntries(sentFields.map(({ key, ...rest }) => [key, rest]));
   };
   assert.deepEqual(await run(), {
-    "bot:duo": { chief: true, manages: true, copy: true, first: true, bringing: ["duo"] },
+    "bot:duo": { chief: true, manages: true, copy: true, first: true, bringing: ["vietduo"] },
     "bot:ember": { chief: false, manages: false, copy: true, first: undefined },
   }, "the VietDuo's first arrival carries the Chief's fields and the bots this copy made, for My Cloud to decide; another bot's never does");
   await assert.rejects(run({ knows: false }), (error) => error.code === "outdated" && error.message === OUTDATED,
     "a Cloud that would take the copy for a move is sent nothing: its own VietDuo would stay Chief beside this computer's");
-  assert.deepEqual(await run({ there: [bot("duo", { soul: "s", chief: "c0", pinned: "p0" })] }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } },
+  assert.deepEqual(await run({ there: [bot("vietduo", { soul: "s", chief: "c0", pinned: "p0" })] }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } },
     "already on My Cloud, the VietDuo is not arriving: nothing of the Chief's goes, whatever differs");
   const made = { soul: "starter", chief: "c0", pinned: "p0" }; // read back right after it was made (cloud-send.mjs madeAs): proof
-  assert.deepEqual((await run({ there: [bot("duo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true }, proof: { "bot:duo": made } } }))["bot:duo"],
-    { chief: true, manages: true, copy: true, first: true, bringing: ["duo"] }, "made by a copy that was cut short before its fields went, it is still arriving");
-  assert.deepEqual(await run({ there: [bot("duo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true } } }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } }, "cut short before it was read back: none of its fields goes");
-  assert.deepEqual((await run({ apps: { gmail: { connected: true } } }))["bot:duo"], { chief: true, manages: true, copy: true, first: true, bringing: ["duo"], owned: true },
+  assert.deepEqual((await run({ there: [bot("vietduo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true }, proof: { "bot:duo": made } } }))["bot:duo"],
+    { chief: true, manages: true, copy: true, first: true, bringing: ["vietduo"] }, "made by a copy that was cut short before its fields went, it is still arriving");
+  assert.deepEqual(await run({ there: [bot("vietduo", made)], kept: { sent: { "bot:duo": {} }, created: { "bot:duo": true }, brought: { "bot:duo": true } } }), { "bot:ember": { chief: false, manages: false, copy: true, first: undefined } }, "cut short before it was read back: none of its fields goes");
+  assert.deepEqual((await run({ apps: { gmail: { connected: true } } }))["bot:duo"], { chief: true, manages: true, copy: true, first: true, bringing: ["vietduo"], owned: true },
     "an app the person connected on My Cloud is something done there: My Cloud keeps its Chief");
   assert.deepEqual((await run({ there: [{ key: "setting:profile", kind: "setting", label: "profile", parts: { name: "-", email: "-", about: "habout" } }] }))["bot:duo"]?.owned, true, "so is a profile filled in there");
   assert.deepEqual((await run({ reason: "move" }))["bot:duo"], { chief: true, manages: true, copy: undefined, first: undefined }, "a move is not marked a copy");
 });
 
 test("a copy to a Cloud that takes a move but does not say it knows a copy (every release before copies) writes and records nothing, and says My Cloud needs an update; once it updates, the copy goes as to any Cloud that knows it", async () => {
-  const here = [bot("duo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
+  const here = [bot("vietduo", { soul: "s", chief: "c1", pinned: "p1" }), bot("ember", { soul: "s", chief: "c2" })];
   let knows = false;
   const sentFields = [];
   const s = sides({ here, bots: { duo: { soul: "s" }, ember: { soul: "s" } },

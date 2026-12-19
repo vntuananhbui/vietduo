@@ -146,7 +146,7 @@ describe("a request", () => {
     const errors: string[] = [];
     expect(runServiceCommand({
       action: "install", dataDir, port: 8799, script: join(cachedPackage, "dist-server", "vietduo.js"),
-      node: "/usr/bin/node", platform: "linux", home: root, user: "duo",
+      node: "/usr/bin/node", platform: "linux", home: root, user: "vietduo",
       installCopy: (destination, requested) => {
         expect(destination).toBe(prefix);
         expect(requested).toBe(version ?? "latest");

@@ -11,7 +11,7 @@ import { ServerSetup } from "./ServerSetup";
 let host: HTMLDivElement;
 let root: Root;
 const done = (over: Partial<InstallView> = {}): InstallView => ({
-  status: "done", target: "duo@203.0.113.7", name: "Hetzner box", notes: [], machine: { user: "duo", os: "Linux", arch: "x86_64" },
+  status: "done", target: "duo@203.0.113.7", name: "Hetzner box", notes: [], machine: { user: "vietduo", os: "Linux", arch: "x86_64" },
   steps: { connect: "done", check: "done", install: "done", start: "done", pair: "done" }, result: { id: "hetzner", name: "Hetzner box", version: "0.1.194" }, ...over,
 });
 const settle = async () => { for (let i = 0; i < 8; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); };

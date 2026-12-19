@@ -89,7 +89,7 @@
             "#5b8def",
             "#9b6bff"
           ],
-          "body": "duo"
+          "body": "vietduo"
         }
       },
       {
@@ -107,7 +107,7 @@
           "gradient": [
             "#5b8def"
           ],
-          "body": "duo"
+          "body": "vietduo"
         }
       }
     ]
@@ -293,7 +293,7 @@
               "#5b8def",
               "#9b6bff"
             ],
-            "body": "duo"
+            "body": "vietduo"
           }
         }
       },
@@ -319,7 +319,7 @@
               "#5b8def",
               "#9b6bff"
             ],
-            "body": "duo",
+            "body": "vietduo",
             "line": "Running rm -rf /"
           }
         }
@@ -346,7 +346,7 @@
               "#5b8def",
               "#9b6bff"
             ],
-            "body": "duo",
+            "body": "vietduo",
             "answers": [
               {
                 "label": "Allow"

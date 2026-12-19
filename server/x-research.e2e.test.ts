@@ -13,7 +13,7 @@ interface Seen { method: string; path: string; authorization: string | undefined
 const RELAY_PATH = "/api/cloud/services/x", PLAN_TOKEN = "vd_x_e2e_fixture", OWN_KEY = "treg_e2e_own_key";
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
 const POSTS = { output: { data: { items: [
-  { id: "2107987482155561188", authorUsername: "duo", authorName: "Duo", createdUtc: 1791418354, text: "VietDuo searched X", likeCount: 4, viewCount: 120 },
+  { id: "2107987482155561188", authorUsername: "vietduo", authorName: "Duo", createdUtc: 1791418354, text: "VietDuo searched X", likeCount: 4, viewCount: 120 },
 ], nextCursor: "" } } };
 const USAGE = { calls: 312, max: 5_000, resetsAt: "2026-11-01T00:00:00.000Z" };
 const USED_UP = "Your Pro plan's 5,000 X research calls for October are used up. They reset on 1 November.";

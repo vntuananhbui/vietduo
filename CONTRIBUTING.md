@@ -29,7 +29,7 @@ git clone https://github.com/vntuananhbui/vietduo && cd VietDuo
 pnpm install
 
 pnpm dev:server    # harness server → 127.0.0.1:8799
-pnpm dev           # app → http://127.0.0.1:5199
+pnpm dev           # app → http://127.0.0.1:5299
 pnpm dev:desktop   # Electron shell (macOS/Ubuntu; keep server + Vite running)
 
 pnpm typecheck     # app + server

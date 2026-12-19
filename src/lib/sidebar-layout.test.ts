@@ -134,7 +134,7 @@ describe("sidebar virtual sections", () => {
     expect(partitionSidebarBots([mine, theirs], { viewerEmail: null, searching: true }).sectionedBots).toEqual([mine]);
     const plain = { id: "plain", sidebarHidden: true, section: "C Suite" };
     expect(partitionSidebarBots([plain], { viewerEmail: null }).sectionedBots).toEqual([plain]);
-    const hiddenDuo = { id: "duo", chiefOfStaff: true, sidebarHidden: true, defaultBot: {} };
+    const hiddenDuo = { id: "vietduo", chiefOfStaff: true, sidebarHidden: true, defaultBot: {} };
     const sharedChief = { id: "shared", chiefOfStaff: true };
     const found = partitionSidebarBots([hiddenDuo, sharedChief], { viewerEmail: null, searching: true });
     expect([found.unsectionedChief, ...found.unsectionedBots]).toEqual([hiddenDuo, sharedChief]);

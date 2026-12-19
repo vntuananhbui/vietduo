@@ -31,10 +31,10 @@ const { KeepAwakeCloudLine, MissedRunsLine, resetMissedRunsLineForTest } = await
 const HOUR = 3_600_000;
 const missed = (count: number): RoutineRun => {
   const finishedAt = Date.now() - HOUR, firstAt = finishedAt - 5 * HOUR;
-  return { id: `m${count}`, routineId: "r1", routineName: "Brief", target: "bot", botId: "b1", runOn: "duo", scheduledFor: firstAt, status: "missed", manual: false,
+  return { id: `m${count}`, routineId: "r1", routineName: "Brief", target: "bot", botId: "b1", runOn: "vietduo", scheduledFor: firstAt, status: "missed", manual: false,
     createdAt: finishedAt, finishedAt, errorParams: { count, why: "routines.server.part.computerOff" }, skipped: { count, firstAt, lastAt: finishedAt - HOUR } };
 };
-const ROUTINES = [{ id: "r1", target: "bot" as const, runOn: "duo" as const }] as never[];
+const ROUTINES = [{ id: "r1", target: "bot" as const, runOn: "vietduo" as const }] as never[];
 const BOTS = [{ id: "b1" }];
 const PLAN = { status: "connected", account: { id: "a", email: "person@example.test" }, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: Date.now() + 30 * 24 * HOUR, version: 2 } };
 

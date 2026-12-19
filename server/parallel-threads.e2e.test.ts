@@ -335,7 +335,7 @@ describe.each(["desktop", "team"] as const)("two threads of a bot on the team's 
     await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as AddressInfo).port}`;
     f = new Fixture(role);
-    f.extraEnv = { VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`, VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_fixture", VIETDUO_COMPUTER_CALL_WAIT_MS: "500" };
+    f.extraEnv = { VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`, VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_fixture", VIETDUO_COMPUTER_CALL_WAIT_MS: "500" };
     await f.start();
     const requestId = randomUUID();
     const made = await f.api("POST", "/api/team-computers", { requestId, name: "Ops desktop", acknowledgeCost: true });
@@ -425,7 +425,7 @@ describe("a Starter Cloud", () => {
     await whenStarted(main!);
     f.finish(main!);
     await expect.poll(() => busyThreads(f, botId), { timeout: 20_000, interval: 100 }).toEqual([]);
-    const created = await f.api("POST", "/api/routines", { name: "Slot holder", prompt: "Write the digest.", target: "bot", botId, runOn: "duo", enabled: true, schedule: { type: "daily", time: "23:00" } });
+    const created = await f.api("POST", "/api/routines", { name: "Slot holder", prompt: "Write the digest.", target: "bot", botId, runOn: "vietduo", enabled: true, schedule: { type: "daily", time: "23:00" } });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     const run = (await f.api("POST", `/api/routines/${created.body.routine.id}/run`)).body.run;
     await expect.poll(async () => (await f.api("GET", "/api/routines")).body.runs.find((candidate: any) => candidate.id === run.id)?.status, { timeout: 20_000, interval: 100 }).toBe("running");
@@ -526,7 +526,7 @@ describe("a Starter Cloud", () => {
     await whenStarted(threads[1]!);
     const refused = await f.api("POST", `/api/bots/${botId}/messages/guarded`, { threadId: threads[0], sendId: randomUUID(), text: "From a script", expectedActiveLeafId: null, expectedApprovalMode: "ask" });
     expect(refused.status, JSON.stringify(refused.body)).toBe(409);
-    const created = await f.api("POST", "/api/routines", { name: "Digest", prompt: "Write the digest.", target: "bot", botId, runOn: "duo", enabled: true, schedule: { type: "daily", time: "23:00" } });
+    const created = await f.api("POST", "/api/routines", { name: "Digest", prompt: "Write the digest.", target: "bot", botId, runOn: "vietduo", enabled: true, schedule: { type: "daily", time: "23:00" } });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     const run = (await f.api("POST", `/api/routines/${created.body.routine.id}/run`)).body.run;
     const state = async () => (await f.api("GET", "/api/routines")).body.runs.find((candidate: any) => candidate.id === run.id);
@@ -592,7 +592,7 @@ describe.skipIf(process.platform === "win32")("a refused browser call on a perso
     await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as AddressInfo).port}`;
     f = new Fixture("home");
-    f.extraEnv = { VIETDUO_AGENT_BROWSER_PATH: inertBrowser(f.home), VIETDUO_COMPUTER_CALL_WAIT_MS: "500", VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_fixture" };
+    f.extraEnv = { VIETDUO_AGENT_BROWSER_PATH: inertBrowser(f.home), VIETDUO_COMPUTER_CALL_WAIT_MS: "500", VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_fixture" };
     await f.start();
     const { botId, threads } = await botWithThreads(f, CLAUDE, 2);
     await send(f, botId, threads[0]!, "First job");

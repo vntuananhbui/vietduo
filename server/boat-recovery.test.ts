@@ -112,7 +112,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as { port: number };
   vi.stubEnv("VIETDUO_CLOUD_BOAT_URL", `http://127.0.0.1:${port}/relay/api/box/v1`);
-  vi.stubEnv("VIETDUO_CLOUD_BOAT_TOKEN", "box_omb_synthetic");
+  vi.stubEnv("VIETDUO_CLOUD_BOAT_TOKEN", "box_vd_synthetic");
   const realFetch = globalThis.fetch;
   vi.spyOn(globalThis, "fetch").mockImplementation(async (...args) => {
     inFlight++;

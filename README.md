@@ -32,7 +32,7 @@ engine logged in: the [`claude`](https://claude.com/claude-code) or
 pnpm install
 
 pnpm dev:server    # harness server → 127.0.0.1:8799
-pnpm dev           # app → http://127.0.0.1:5199
+pnpm dev           # app → http://127.0.0.1:5299
 pnpm dev:desktop   # Electron shell; keep the two commands above running
 ```
 

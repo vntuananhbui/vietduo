@@ -17,6 +17,7 @@ export const toolIntervalWindowSchema = z.object({
 }).strict();
 
 export const routineToolScheduleSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("event") }).strict(),
   z.object({ type: z.literal("cron"), expression: z.string().max(256), timeZone: z.string().max(128) }).strict(),
   z.object({ type: z.literal("limit_reset"), engine: z.string().max(128).optional(), repeat: z.enum(["once", "every_reset"]).optional() }).strict(),
   z.object({ type: z.literal("once"), at: z.string().max(64) }).strict(),
@@ -46,7 +47,7 @@ export const routineToolDefinitionSchema = z.object({
   name: z.string().max(80),
   instructions: z.string().max(20_000),
   schedule: routineToolScheduleSchema,
-  runOn: z.enum(["duo", "cloud"]).optional(),
+  runOn: z.enum(["vietduo", "cloud"]).optional(),
   durationMinutes: z.number().optional(),
   timeoutMinutes: z.number().nullable().optional(),
   continuity: z.boolean().optional(),
@@ -81,6 +82,7 @@ export const routineProposalSchema = z.discriminatedUnion("action", [
 ]);
 
 export const storedScheduleSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("event") }).strict(),
   storedCronScheduleSchema,
   z.object({ type: z.literal("limit_reset"), ...storedLimitResetDefinition }).strict(),
   z.object({ type: z.literal("once"), at: z.number().int().nonnegative() }).strict(),
@@ -99,6 +101,7 @@ export const storedScheduleSchema = z.discriminatedUnion("type", [
   }).strict(),
 ]).superRefine((schedule, context) => refineStoredInterval(schedule, context));
 export const storedScheduleChangesSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("event") }).strict(),
   storedCronScheduleSchema,
   z.object({ type: z.literal("limit_reset"), ...storedLimitResetDefinition }).strict(),
   z.object({ type: z.literal("once"), at: z.number().int().nonnegative() }).strict(),
@@ -120,7 +123,7 @@ export const storedDefinitionSchema = z.object({
   name: z.string().trim().min(1).max(80),
   instructions: z.string().trim().min(1).max(20_000),
   schedule: storedScheduleSchema,
-  runOn: z.enum(["duo", "cloud"]),
+  runOn: z.enum(["vietduo", "cloud"]),
   durationMinutes: z.number().int().min(5).max(240),
   timeoutMinutes: z.number().int().min(5).max(1_440).optional(),
   continuity: z.boolean().optional(),
