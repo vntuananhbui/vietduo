@@ -24,7 +24,7 @@ const gateway = {
 // Cloud Pro's included Boat computers, voice and decisions.
 const included = {
   VIETDUO_CLOUD_BOAT_URL: "https://cloud.example.test/api/cloud/services/boat/api/box/v1",
-  VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${randomBytes(24).toString("base64url")}`,
+  VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${randomBytes(24).toString("base64url")}`,
   VIETDUO_CLOUD_VOICE_URL: "https://cloud.example.test/api/cloud/services/voice/v1",
   VIETDUO_CLOUD_VOICE_TOKEN: `vd_voice_${randomBytes(24).toString("base64url")}`,
   VIETDUO_TTS_DEFAULT_VOICE: "preset0voice0id",

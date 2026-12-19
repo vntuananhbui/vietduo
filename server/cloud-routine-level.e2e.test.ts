@@ -100,7 +100,7 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-co
       VIETDUO_CLOUD_SECRETS_FD: "3", ...stall,
       // The run's shared compile cache (server/testing/setup.ts): a restart need not compile the server again.
       ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
-    }, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${randomBytes(32).toString("base64url")}` }, undefined, true);
+    }, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${randomBytes(32).toString("base64url")}` }, undefined, true);
     for (const stream of [child.stdout, child.stderr]) stream?.on("data", (chunk) => { log += chunk; });
     const deadline = Date.now() + 20_000;
     for (;;) {
