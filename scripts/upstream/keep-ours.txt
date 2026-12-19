@@ -1,0 +1,6 @@
+# File VietDuo tự quản: khi xung đột, giữ phần của VietDuo (thay đổi khác của upstream vẫn được lấy)
+README.md
+package.json
+server/data-format-released.json
+src/locales/source-hashes.json
+server/drivers/agents-catalog-goldens/*.json

@@ -147,7 +147,7 @@ function probeLoginShellPath(): void {
   const shell = process.env.SHELL || "/bin/zsh";
   // -l -i: nvm and friends live in .zshrc/.bashrc, which only interactive shells read; a marker isolates $PATH from rc noise.
   // detached: an interactive shell makes its job the terminal's foreground, which stops `vietduo setup` and its sign-in CLI (SIGTTOU).
-  const child = spawn(shell, ["-l", "-i", "-c", 'printf "__OMB_PATH__%s__OMB_END__" "$PATH"'], {
+  const child = spawn(shell, ["-l", "-i", "-c", 'printf "__VIETDUO_PATH__%s__VIETDUO_END__" "$PATH"'], {
     detached: true,
     stdio: ["ignore", "pipe", "ignore"],
   });
@@ -174,7 +174,7 @@ function probeLoginShellPath(): void {
   // background job holding it. Reading stops there, so that job's later output is never part of the answer.
   const applyIfDone = (): void => {
     if (finished || exitCode !== 0) return;
-    const m = /__OMB_PATH__([^\n]*?)__OMB_END__/.exec(stdout);
+    const m = /__VIETDUO_PATH__([^\n]*?)__VIETDUO_END__/.exec(stdout);
     if (!m) return;
     if (m[1] && m[1] !== loginShellPath) {
       loginShellPath = m[1];

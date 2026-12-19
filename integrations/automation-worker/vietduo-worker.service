@@ -1,0 +1,29 @@
+[Unit]
+Description=VietDuo queue worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=vietduo-worker
+Group=vietduo-worker
+StateDirectory=vietduo-worker
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/vietduo-worker
+ExecStart=/usr/bin/python3 -I /opt/vietduo-worker/worker.py /etc/vietduo-worker.json
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

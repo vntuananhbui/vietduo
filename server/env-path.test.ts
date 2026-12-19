@@ -88,7 +88,7 @@ describe("augmentedPath", () => {
   posixIt("keeps the last login-shell PATH available during a rescan", async () => {
     const shell = join(homedir(), "fake-login-shell");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
-    writeFileSync(shell, `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n`);
+    writeFileSync(shell, `#!/bin/sh\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\n`);
     chmodSync(shell, 0o755);
 
     const previousShell = process.env.SHELL;
@@ -116,7 +116,7 @@ describe("augmentedPath", () => {
     const shell = join(homedir(), "fake-login-shell");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
     // Answers only when it leads its own process group, as a detached (setsid) child does; an attached one shares the server's.
-    writeFileSync(shell, `#!/bin/sh\n[ "$(ps -o pgid= -p $$ | tr -d ' ')" = "$$" ] && printf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n`);
+    writeFileSync(shell, `#!/bin/sh\n[ "$(ps -o pgid= -p $$ | tr -d ' ')" = "$$" ] && printf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\n`);
     chmodSync(shell, 0o755);
 
     const saved = { SHELL: process.env.SHELL, VITEST: process.env.VITEST };
@@ -140,7 +140,7 @@ describe("augmentedPath", () => {
     const shell = join(homedir(), "fake-login-shell");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
     const jobPid = join(homedir(), "rc-job.pid");
-    writeFileSync(shell, `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\nsleep 30 &\necho $! > '${jobPid}'\n`);
+    writeFileSync(shell, `#!/bin/sh\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\nsleep 30 &\necho $! > '${jobPid}'\n`);
     chmodSync(shell, 0o755);
 
     const saved = { SHELL: process.env.SHELL, VITEST: process.env.VITEST };
@@ -172,7 +172,7 @@ describe("augmentedPath", () => {
     const finished = join(homedir(), "flood-finished");
     writeFileSync(
       shell,
-      `#!/bin/sh\necho $$ > '${shellPid}'\nprintf '__OMB_PATH__%s__OMB_END__\\n' '${rcOnlyBin}'\nhead -c 2000000 /dev/zero\n: > '${finished}'\n`,
+      `#!/bin/sh\necho $$ > '${shellPid}'\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__\\n' '${rcOnlyBin}'\nhead -c 2000000 /dev/zero\n: > '${finished}'\n`,
     );
     chmodSync(shell, 0o755);
     // /proc/<pid>/stat: a killed process its parent has not reaped yet (state Z) still answers kill(pid, 0).
@@ -231,8 +231,8 @@ describe("augmentedPath", () => {
       [
         "#!/bin/sh",
         `echo $$ > '${shellPid}'`,
-        `printf '__OMB_PATH__%s' '${firstBin}'`,
-        `(i=0; while [ ! -e '${go}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done; printf ':%s__OMB_END__' '${restBin}') &`,
+        `printf '__VIETDUO_PATH__%s' '${firstBin}'`,
+        `(i=0; while [ ! -e '${go}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done; printf ':%s__VIETDUO_END__' '${restBin}') &`,
         "",
       ].join("\n"),
     );
@@ -272,7 +272,7 @@ describe("augmentedPath", () => {
     const jobGo = join(jobDir, "go");
     writeFileSync(
       shell,
-      `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n(i=0; while [ ! -e '${jobGo}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done; head -c 800000 /dev/zero; echo $? > '${jobStatus}') &\n`,
+      `#!/bin/sh\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\n(i=0; while [ ! -e '${jobGo}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done; head -c 800000 /dev/zero; echo $? > '${jobStatus}') &\n`,
     );
     chmodSync(shell, 0o755);
 
@@ -306,7 +306,7 @@ describe("augmentedPath", () => {
     mkdirSync(knownBin, { recursive: true });
     const shell = join(homedir(), "fake-login-shell");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
-    writeFileSync(shell, `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n`);
+    writeFileSync(shell, `#!/bin/sh\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\n`);
     chmodSync(shell, 0o755);
 
     const saved = { PATH: process.env.PATH, SHELL: process.env.SHELL, VITEST: process.env.VITEST };
@@ -342,7 +342,7 @@ describe("augmentedPath", () => {
     const shell = join(homedir(), "fake-login-shell");
     const ran = join(homedir(), "login-shell-ran");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
-    writeFileSync(shell, `#!/bin/sh\n: > '${ran}'\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n`);
+    writeFileSync(shell, `#!/bin/sh\n: > '${ran}'\nprintf '__VIETDUO_PATH__%s__VIETDUO_END__' '${rcOnlyBin}'\n`);
     chmodSync(shell, 0o755);
 
     const saved = { PATH: process.env.PATH, SHELL: process.env.SHELL, VITEST: process.env.VITEST };

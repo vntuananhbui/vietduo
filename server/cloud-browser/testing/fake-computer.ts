@@ -9,7 +9,7 @@ import { WebSocketServer } from "ws";
 import { AGENT_BROWSER_VERSION } from "../../browser-engine-release.ts";
 import { RUNNER_PROTOCOL } from "../runner.ts";
 
-export const RELAY_KEY = "box_omb_relay-test-key";
+export const RELAY_KEY = "box_vd_relay-test-key";
 export const RELAY_TOKEN = "relay-token-123";
 
 type Request = { method: string; path: string; body?: Record<string, unknown> };

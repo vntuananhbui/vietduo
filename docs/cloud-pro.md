@@ -1522,7 +1522,7 @@ For each service the Admin has configured, it also sets:
 | Variable | Fly | Value |
 | --- | --- | --- |
 | `VIETDUO_CLOUD_BOAT_URL` | env | `https://cloud.vietduo.vn/api/cloud/services/boat/api/box/v1`, the Admin's Boat relay. The app speaks Boat's public API v1 (`/sandboxes`, `sandbox` envelopes); this relay still serves Boat's retired box API (`/boxes`, `box` envelopes), so for a base ending in `/api/box/v1` the app translates paths and answers in one place, `server/boat-relay.ts`. A base ending in `/api/v1` gets v1 as it is. Bots use it only for cloud computers, as a tool on their own engine; no turn runs on Boat's own agent, so nothing calls its `/prompt`, `/events`, `/prompts/{id}` or `/interrupt` routes. |
-| `VIETDUO_CLOUD_BOAT_TOKEN` | secret | This machine's Boat relay token (`box_omb_…`). It is not a Boat key and works only through the relay. |
+| `VIETDUO_CLOUD_BOAT_TOKEN` | secret | This machine's Boat relay token (`box_vd_…`). It is not a Boat key and works only through the relay. |
 | `VIETDUO_CLOUD_VOICE_URL` | env | `https://cloud.vietduo.vn/api/cloud/services/voice/v1`, the Admin's voice relay. |
 | `VIETDUO_CLOUD_VOICE_TOKEN` | secret | This machine's voice relay token (`vd_voice_…`). |
 | `VIETDUO_TTS_DEFAULT_VOICE` | env | An ElevenLabs voice id, used until the person picks a voice or another speech provider in Settings. |
@@ -2179,8 +2179,10 @@ the last resume (noticed as a jump of the clock, by the tick or by a request).
 its kind as a fixed code by path alone (`events` the page's stream, `version`
 the desktop's version check, `sync`, `lending`, `phone`, `presence`, `session`,
 `pair`, `admin`, `health`, `webhook`, `sign-in`, `api`, `page`) and whether it
-was a background one; `null` otherwise. The Admin counts it for a wake by
-Fly's proxy, to tell which app reaches a sleeping home.
+was a background one; `null` otherwise. A health check that reached the edge
+by address rather than by the home's name (Fly's own machine check, which the
+edge marks for the server and no client can) is never taken for it. The Admin
+counts it for a wake by Fly's proxy, to tell which app reaches a sleeping home.
 
 **`POST /api/cloud/machines/woke`** on the Admin (additive, sent by the home,
 signed with its machine secret over `{"v":1,"wokeAt":<ms>}`, as

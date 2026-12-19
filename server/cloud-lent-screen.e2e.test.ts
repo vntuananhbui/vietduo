@@ -105,7 +105,7 @@ await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-cl
       VIETDUO_CLOUD_ROLE: "home", VIETDUO_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", VIETDUO_CLOUD_ADMIN_URL: "https://cloud.example.test",
       VIETDUO_PUBLIC_URL: `https://${HOST}`, VIETDUO_CLOUD_BOAT_URL: "https://cloud.example.test/api/cloud/services/boat/api/box/v1",
       VIETDUO_CLOUD_SECRETS_FD: "3",
-    }, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${randomBytes(32).toString("base64url")}` }, undefined, true);
+    }, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${randomBytes(32).toString("base64url")}` }, undefined, true);
     for (const stream of [child.stdout, child.stderr]) stream?.on("data", (chunk) => { log += chunk; });
     const deadline = Date.now() + 20_000;
     for (;;) {
