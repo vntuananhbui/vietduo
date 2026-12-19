@@ -9,7 +9,7 @@ import { createFeedbackRoutes, FEEDBACK_PATH } from "./feedback.ts";
 const owner: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const GITHUB = `ghp_${"b".repeat(36)}`;
 const build = (message: string, contactEmail?: string) => buildFeedbackReport({
-  installId: "install-1", appVersion: "1.0.2", platform: "darwin arm64", os: "darwin 25.3.0 arm64", language: "vi", now: Date.UTC(2026, 11, 19),
+  installId: "install-1", appVersion: "1.0.2", platform: "darwin arm64", os: "darwin 25.3.0 arm64", now: Date.UTC(2026, 11, 19),
   message, ...(contactEmail ? { contactEmail } : {}),
 }, []);
 
@@ -29,7 +29,7 @@ describe("Send feedback's payload", () => {
     expect(payload.contactEmail).toBe("tom@example.com");
     expect(payload.diagnostics).toContain("VietDuo feedback");
     expect(payload.diagnostics).toContain("App version: 1.0.2");
-    expect(payload.diagnostics).not.toMatch(/Conversation|Server warnings/);
+    expect(payload.diagnostics).not.toMatch(/Conversation|Server warnings|Language:|Install:/);
   });
 });
 

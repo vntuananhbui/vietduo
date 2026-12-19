@@ -188,20 +188,19 @@ export interface FeedbackInput {
   platform: string;
   /** The operating system's name, release and architecture. */
   os: string;
-  language?: string;
   now: number;
   /** What the person wrote in Send feedback. */
   message: string;
   contactEmail?: string;
 }
 
-/** Send feedback's payload: the person's words and a few lines on the app, all through redactReportText. No log, no chat. */
+/** Send feedback's payload: the person's words, their email if they gave one, the app version, the OS and the anonymous
+ * install id the payload requires; all through redactReportText. No log, no chat. Keep feedback.privacy in step with it. */
 export function buildFeedbackReport(input: FeedbackInput, secrets: readonly string[] = environmentSecrets()): DevsReportPayload {
   const redact = (text: string) => redactReportText(text, secrets);
   const contact = contactAddress(input.contactEmail);
   const diagnostics = [
     "VietDuo feedback", `Sent: ${iso(input.now)}`, `App version: ${input.appVersion}`, `OS: ${input.os}`,
-    ...(input.language ? [`Language: ${input.language}`] : []), `Install: ${input.installId}`,
   ].join("\n");
   return {
     installId: input.installId,
