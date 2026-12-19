@@ -10,6 +10,8 @@
 #
 # Deliberately artifact-only: the full release workflow is the one place
 # allowed to create a GitHub release.
+#
+# Run it for any branch: gh workflow run package-win.yml --ref <branch>
 name: Package Windows
 
 on:
