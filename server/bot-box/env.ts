@@ -24,7 +24,7 @@ export const BOX_SSH_CONNECTION = "127.0.0.1 0 127.0.0.1 0";
 /** VietDuo's own variables a boxed process reads: what the harness sets for a bot's engine, its hooks and the MCP
  * proxies it starts. Security: no other `VIETDUO_` name passes, whatever the operator set on the server (an SMTP URL, a
  * token); env.test.ts lists every `VIETDUO_` name the server knows, so a new one needs a decision. */
-export const BOX_ENV_OMB_NAMES: ReadonlySet<string> = new Set([
+export const BOX_ENV_VIETDUO_NAMES: ReadonlySet<string> = new Set([
   "VIETDUO_HARNESS_URL", "VIETDUO_BOT_ID", "VIETDUO_THREAD_ID", "VIETDUO_COMMS_TOKEN", "VIETDUO_EXTERNAL_RUNTIME",
   "VIETDUO_CHIEF_OF_STAFF", "VIETDUO_VIETDUO", "VIETDUO_SKILL_AUTHORING_ENABLED", "VIETDUO_SKILL_BURGER", "VIETDUO_MEMORY_ENABLED", "VIETDUO_SHARED_COMPUTERS_ENABLED",
   "VIETDUO_VOICE_NOTES", "VIETDUO_SPEECH", "VIETDUO_X_RESEARCH", "VIETDUO_RESEARCH", "VIETDUO_TEAM_PEOPLE", "VIETDUO_TEAM_BOARD", "VIETDUO_COMPUTER_SELECTION", "VIETDUO_ROOM",
@@ -49,7 +49,7 @@ export const BOX_ENV_OMB_NAMES: ReadonlySet<string> = new Set([
 ]);
 /** Families of the same, one variable per server or kind: a harness MCP server's token, a gated or remote server's config,
  * and a saved Skill Burger's inputs, which its shell steps read as VIETDUO_ARG_<NAME> (set per step, never from the server's own environment). */
-export const BOX_ENV_OMB_PREFIXES: readonly string[] = ["VIETDUO_MCP_TOKEN_", "VIETDUO_GATE_CONFIG_", "VIETDUO_REMOTE_MCP_CONFIG_", "VIETDUO_ARG_"];
+export const BOX_ENV_VIETDUO_PREFIXES: readonly string[] = ["VIETDUO_MCP_TOKEN_", "VIETDUO_GATE_CONFIG_", "VIETDUO_REMOTE_MCP_CONFIG_", "VIETDUO_ARG_"];
 
 /** Prefixes of the engines' own settings and keys (T0b replaces the keys with per-turn broker tokens). */
 export const BOX_ENV_PREFIXES: readonly string[] = [
@@ -81,7 +81,7 @@ export function boxEnvironmentAllows(name: string, deny: ReadonlySet<string> = n
   if (BOX_ENV_NEVER.has(name) || BOX_ENV_NEVER_PREFIXES.some((prefix) => name.startsWith(prefix))) return false;
   if (allow.has(name) && !name.startsWith("VIETDUO_")) return true;
   if (deny.has(name) || BOX_ENV_OWN_ENGINE_ONLY.has(name)) return false;
-  if (name.startsWith("VIETDUO_")) return BOX_ENV_OMB_NAMES.has(name) || BOX_ENV_OMB_PREFIXES.some((prefix) => name.startsWith(prefix));
+  if (name.startsWith("VIETDUO_")) return BOX_ENV_VIETDUO_NAMES.has(name) || BOX_ENV_VIETDUO_PREFIXES.some((prefix) => name.startsWith(prefix));
   return BOX_ENV_NAMES.has(name) || BOX_ENV_PREFIXES.some((prefix) => name.startsWith(prefix));
 }
 

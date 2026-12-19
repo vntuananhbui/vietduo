@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { BOX_ENV_NAMES, BOX_ENV_NEVER, BOX_ENV_OMB_NAMES, BOX_ENV_OMB_PREFIXES, boxEnvironment, boxEnvironmentAllows, instanceEnvNames, spawnAllowEnv } from "./env.ts";
+import { BOX_ENV_NAMES, BOX_ENV_NEVER, BOX_ENV_VIETDUO_NAMES, BOX_ENV_VIETDUO_PREFIXES, boxEnvironment, boxEnvironmentAllows, instanceEnvNames, spawnAllowEnv } from "./env.ts";
 
 /** Every other `VIETDUO_` name the server's code knows: decided to stay on the server, never in a bot's environment. A name
  * ending in `_` is a family (`VIETDUO_CLOUD_*`). */
@@ -76,7 +76,7 @@ const SERVER_ONLY_OMB: ReadonlySet<string> = new Set([
   // Not environment variables at all: plain exported identifiers the scan below cannot tell from one, because before the
   // rename they carried a different, unrelated prefix (MausBot's own `MAUSBOT_`, not `OMB_`) that this scan never
   // matched. Collapsing both onto `VIETDUO_` only means the scan now sees them; nothing reads them as an environment
-  // variable, so they need no entry in BOX_ENV_OMB_NAMES.
+  // variable, so they need no entry in BOX_ENV_VIETDUO_NAMES.
   "VIETDUO_PERSONA", "VIETDUO_APP_MAP", "VIETDUO_ROUTES", "VIETDUO_NEVER", "VIETDUO_LABEL",
   "VIETDUO_BROWSER_SYSTEM_PROMPT", "VIETDUO_TOOL_NAMES", "VIETDUO_TOOL_DEFINITIONS",
   // Real settings, but the desktop app's own (electron), never read inside a bot's box: before the rename these were
@@ -89,7 +89,7 @@ const SERVER_ONLY_OMB: ReadonlySet<string> = new Set([
   "VIETDUO_TRIAL_CREDIT_KEY", "VIETDUO_POSTHOG_KEY", "VIETDUO_PROBE_LOCAL_INJECT", "VIETDUO_READ_ACCOUNT_MODELS",
   // Families of per-provider or per-host credential names generated at runtime (server/drivers/codex-config-provider.ts,
   // server/drivers/local-inject.ts, server/drivers/acp/qwen.ts), previously under the separate `OPENMAUSBOT_` prefix:
-  // that prefix was never added to BOX_ENV_OMB_PREFIXES, so a boxed run has never actually received one of these: the
+  // that prefix was never added to BOX_ENV_VIETDUO_PREFIXES, so a boxed run has never actually received one of these: the
   // rename surfaces the gap but does not create it. Each literal name here is the family's own fixed stem, which the
   // scan captures whole because what follows is generated, not source text.
   "VIETDUO_CODEX_", "VIETDUO_LOCAL_", "VIETDUO_QWEN_",
@@ -192,10 +192,10 @@ describe("the box's environment allow-list", () => {
 
   it("every VIETDUO_ name the server knows has a decision: passed to a bot's box or kept on the server", () => {
     // A name written out in full under a passed prefix (one MCP server's token) is passed with that prefix.
-    const passed = (name: string) => BOX_ENV_OMB_NAMES.has(name) || BOX_ENV_OMB_PREFIXES.some((prefix) => name.startsWith(prefix));
+    const passed = (name: string) => BOX_ENV_VIETDUO_NAMES.has(name) || BOX_ENV_VIETDUO_PREFIXES.some((prefix) => name.startsWith(prefix));
     const undecided = knownOmbNames().filter((name) => !passed(name) && !SERVER_ONLY_OMB.has(name));
-    expect(undecided, "add each to BOX_ENV_OMB_NAMES in env.ts if a bot's engine, hook or MCP proxy reads it, else to SERVER_ONLY_OMB here").toEqual([]);
-    expect([...BOX_ENV_OMB_NAMES].filter((name) => SERVER_ONLY_OMB.has(name))).toEqual([]);
+    expect(undecided, "add each to BOX_ENV_VIETDUO_NAMES in env.ts if a bot's engine, hook or MCP proxy reads it, else to SERVER_ONLY_OMB here").toEqual([]);
+    expect([...BOX_ENV_VIETDUO_NAMES].filter((name) => SERVER_ONLY_OMB.has(name))).toEqual([]);
     for (const name of SERVER_ONLY_OMB) if (!name.endsWith("_")) expect(boxEnvironmentAllows(name), name).toBe(false);
   });
 
