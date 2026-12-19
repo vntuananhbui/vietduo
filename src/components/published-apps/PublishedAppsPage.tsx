@@ -139,8 +139,8 @@ function AppsList() {
               {apps.map((app) => (
                 <PublishedAppCard key={app.id} app={app} onOpen={openUrl} onPreview={() => preview(app)}
                   onAsk={app.bot.name && chatFor(app, state) ? () => void openChat(app) : undefined} onDelete={() => remove(app)}
-                  onOpenWindow={siteInstall ? () => void openSiteWindow(app.id) : undefined}
-                  install={siteInstall && installEligible(app) ? { installed: isSiteInstalled(app.id), run: () => toggleInstall(app) } : undefined} />
+                  onOpenWindow={siteInstall ? () => openSiteWindow(app.id) : undefined}
+                  install={siteInstall?.available && installEligible(app) ? { installed: isSiteInstalled(app.id), run: () => toggleInstall(app) } : undefined} />
               ))}
             </ul>
           ) : null}

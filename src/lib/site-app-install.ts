@@ -73,11 +73,6 @@ export async function openSiteWindow(id: string): Promise<boolean> {
 
 export const isSiteInstalled = (id: string) => Boolean(state?.ids.has(id));
 
-/** The app is gone for good: so is its launcher. */
-export async function afterSiteRemoved(id: string): Promise<void> {
-  if (isSiteInstalled(id)) await uninstallSiteApp(id).catch(() => undefined);
-}
-
 /** Test seam. */
 export function resetSiteInstall(next: SiteInstallState = null): void {
   changed(next);

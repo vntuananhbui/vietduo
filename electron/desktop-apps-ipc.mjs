@@ -3,7 +3,31 @@
 // them for this. Main only ever opens, reveals or forgets an entry — it never writes a new one; that is the server's
 // job alone, since only the server can check a bot's own claim against this computer's allowed install locations.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+
+// Mirrors allowedRoots()/withinRoots() in server/desktop-apps-store.ts: that module only ever lets a bot write a
+// path in one of these places, but this file is read straight off disk, so a record edited by anything else still
+// only ever gets opened or revealed from one of them, never an arbitrary path.
+function allowedRoots(platform, home) {
+  if (platform === "darwin") return ["/Applications", path.join(home, "Applications")];
+  if (platform === "win32") {
+    return [
+      process.env["ProgramFiles"] ?? "C:\\Program Files",
+      process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)",
+      path.join(home, "AppData", "Local", "Programs"),
+    ];
+  }
+  return ["/opt", path.join(home, ".local", "share"), path.join(home, "Applications")];
+}
+
+function withinRoots(target, roots) {
+  const normalized = path.resolve(target);
+  return roots.some((root) => {
+    const base = path.resolve(root);
+    return normalized === base || normalized.startsWith(`${base}/`) || normalized.startsWith(`${base}\\`);
+  });
+}
 
 function readFile(file) {
   try {
@@ -25,8 +49,11 @@ function writeFile(file, data) {
  * `dataDir()`: the same data directory the server was started with; `exists(path)`: defaults to a real file check,
  * overridable for tests.
  */
-export function installDesktopApps({ ipcMain, guard, shell, dataDir, exists = (file) => fs.existsSync(file), log = () => {} }) {
+export function installDesktopApps({
+  ipcMain, guard, shell, dataDir, exists = (file) => fs.existsSync(file), log = () => {}, platform = process.platform, home = os.homedir(),
+}) {
   const file = () => path.join(dataDir(), "desktop-apps", "desktop-apps.json");
+  const allowed = () => allowedRoots(platform, home);
 
   function list() {
     return Object.values(readFile(file()).apps).map((app) => ({ ...app, missing: !exists(app.path) }));
@@ -37,6 +64,7 @@ export function installDesktopApps({ ipcMain, guard, shell, dataDir, exists = (f
   ipcMain.handle("desktop-apps:open", guard("desktop-apps:open", async (_event, key) => {
     const app = readFile(file()).apps[typeof key === "string" ? key : ""];
     if (!app) return { ok: false, reason: "not-found" };
+    if (!withinRoots(app.path, allowed())) return { ok: false, reason: "not-found" };
     if (!exists(app.path)) return { ok: false, reason: "missing" };
     const error = await shell.openPath(app.path);
     if (error) { log(`desktop app open failed: ${error}`); return { ok: false, reason: "failed" }; }
@@ -45,13 +73,13 @@ export function installDesktopApps({ ipcMain, guard, shell, dataDir, exists = (f
 
   ipcMain.handle("desktop-apps:reveal", guard("desktop-apps:reveal", (_event, key) => {
     const app = readFile(file()).apps[typeof key === "string" ? key : ""];
-    if (!app) return false;
+    if (!app || !withinRoots(app.path, allowed())) return false;
     shell.showItemInFolder(app.path);
     return true;
   }));
 
-  // The person may forget any record; a bot may forget only the one it added itself (checked the same way as the
-  // server's own forgetDesktopApp, so both paths agree on ownership).
+  // Only the person's own page calls this, never a bot, so there is no ownership to check here: a bot that wants to
+  // forget a record of its own goes through the server's forgetDesktopApp instead (not yet a tool any bot can call).
   ipcMain.handle("desktop-apps:forget", guard("desktop-apps:forget", (_event, key) => {
     const data = readFile(file());
     if (!data.apps[typeof key === "string" ? key : ""]) return false;

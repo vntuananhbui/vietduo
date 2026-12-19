@@ -1096,8 +1096,8 @@
     ]
   },
   "skills+shared+voice+cloud-home": {
-    "bytes": 75894,
-    "sha256": "0ec7d25bb8d0cde8fbdfca5b109a23e1f715df37c05a0fb913074ae201ace2f0",
+    "bytes": 75025,
+    "sha256": "3e5b264efd971e4e6da5351557d70abea7aee8978b6ca0bf91ff0716e14dba71",
     "tools": [
       "tool_result_read",
       "list_shared_computers",
@@ -1146,7 +1146,6 @@
       "generate_speech",
       "message_person",
       "report_bug",
-      "register_desktop_app",
       "share",
       "memory_update",
       "retry_thread",
@@ -1171,8 +1170,8 @@
     ]
   },
   "skills+shared+voice+non-chief+cloud-home": {
-    "bytes": 66940,
-    "sha256": "43f49e1824ff6802a1a667c23a129094df41048638b0c9553b8196ab5e18209f",
+    "bytes": 66071,
+    "sha256": "59a39fbc437693233ac553a8c65bc655983baef9a6c5ab6a6fef45c1be81d4e6",
     "tools": [
       "tool_result_read",
       "list_shared_computers",
@@ -1215,7 +1214,6 @@
       "generate_speech",
       "message_person",
       "report_bug",
-      "register_desktop_app",
       "share",
       "memory_update",
       "memory_log",

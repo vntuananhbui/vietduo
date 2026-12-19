@@ -28,8 +28,8 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete, onOp
   onAsk?: () => void;
   /** Resolves with what went wrong, or null once the app is deleted. */
   onDelete: () => Promise<DeleteProblem | null>;
-  /** Opens this app in a window of its own, on this computer. Absent outside the desktop app. */
-  onOpenWindow?: () => void;
+  /** Opens this app in a window of its own, on this computer; resolves false when it could not. Absent outside the desktop app. */
+  onOpenWindow?: () => Promise<boolean>;
   /** Present only where this app can be installed as a launcher: this computer, and `public` or `link` access. */
   install?: { installed: boolean; run(): void };
 }) {
@@ -37,6 +37,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete, onOp
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<DeleteProblem | null>(null);
+  const [windowFailed, setWindowFailed] = useState(false);
   const access = ACCESS[app.access];
   const online = !app.status && Boolean(app.url);
   const pill = "inline-block rounded-full max-w-full bg-inset px-2 py-0.5 text-[12px] [overflow-wrap:anywhere]";
@@ -71,7 +72,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete, onOp
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {online && <button type="button" className="ui-button ui-button-md" onClick={onPreview}><Eye size={14} aria-hidden="true" />{t("publishedApps.card.preview")}</button>}
           {online && <button type="button" className="ui-button ui-button-md" onClick={() => onOpen(app.url)}><ArrowUpRight size={14} aria-hidden="true" />{t("chat.page.open")}</button>}
-          {online && onOpenWindow && <button type="button" className="ui-button ui-button-md" onClick={onOpenWindow}><AppWindowMac size={14} aria-hidden="true" />{t("publishedApps.card.openWindow")}</button>}
+          {online && onOpenWindow && <button type="button" className="ui-button ui-button-md" onClick={() => { setWindowFailed(false); void onOpenWindow().then((ok) => setWindowFailed(!ok)); }}><AppWindowMac size={14} aria-hidden="true" />{t("publishedApps.card.openWindow")}</button>}
           {online && install && (
             <button type="button" className="ui-button ui-button-md" onClick={install.run}>
               {install.installed ? <MonitorUp size={14} aria-hidden="true" /> : <MonitorDown size={14} aria-hidden="true" />}
@@ -98,6 +99,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete, onOp
             {problem.manageUrl && <button type="button" className="font-medium underline underline-offset-2" onClick={() => onOpen(problem.manageUrl!)}>{t("publishedApps.card.manage")}</button>}
           </p>
         )}
+        {windowFailed && <p role="alert" className="text-[12px] leading-snug text-danger">{t("publishedApps.card.openWindowFailed")}</p>}
       </div>
       <ConfirmDialog
         open={confirming}

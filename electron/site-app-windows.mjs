@@ -73,7 +73,9 @@ function originOf(url) {
 
 /** The small, local error page a failed load shows: "Retry" renavigates to the real address (the window's own
  * same-origin guard lets it through); "Open in a browser" is a plain link, so it goes through the window-open
- * handler below and always leaves for the system browser, load or no load. Neither needs any bridge back to main. */
+ * handler below and always leaves for the system browser, load or no load. Neither needs any bridge back to main.
+ * English, like every other string the main process writes itself (electron/error-pages.mjs, buildErrorPage): this
+ * runs before any renderer locale is known, and nothing here plumbs a translation catalog into the main process. */
 function errorPageHtml({ url, title }) {
   const esc = (value) => String(value).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
@@ -81,8 +83,8 @@ function errorPageHtml({ url, title }) {
 justify-content:center;margin:0}main{max-width:360px;text-align:center;padding:24px}h1{font-size:15px;margin:0 0 8px}
 p{color:#666;margin:0 0 20px;line-height:1.5}a{display:inline-block;margin:0 6px;padding:8px 14px;border-radius:8px;
 text-decoration:none;color:#fff;background:#1a1a1a}a.ghost{color:#1a1a1a;background:#f0f0f0}</style></head>
-<body><main><h1>${esc(title)} không mở được</h1><p>Có thể do mất mạng hoặc trang đã ngừng hoạt động.</p>
-<a href="${esc(url)}">Thử lại</a><a class="ghost" href="${esc(url)}" target="_blank" rel="noopener">Mở bằng trình duyệt</a>
+<body><main><h1>${esc(title)} couldn't be opened</h1><p>This may be a lost connection, or the site may be offline.</p>
+<a href="${esc(url)}">Retry</a><a class="ghost" href="${esc(url)}" target="_blank" rel="noopener">Open in a browser</a>
 </main></body></html>`;
 }
 
@@ -90,29 +92,35 @@ text-decoration:none;color:#fff;background:#1a1a1a}a.ghost{color:#1a1a1a;backgro
  * `guard(channel, handler)`: who may open one (this computer's page); `senderOrigin(event)`: the server the asking
  * page shows; `webPreferences()`: fixed, no preload, sandboxed — see the module comment; `openExternal(url)`: the
  * person's browser; `resolve(key)`: `{ url, title, icon? } | null`, read synchronously from the saved launcher list
- * (never a network call), so opening an already-installed site never waits on the server being up; `launches`
- * (site-launches.mjs): the sites opened from their launchers, opened once `ready()`; `windowDetails(key)`: on
- * Windows, the installed launcher's taskbar details, or null.
+ * (never a network call), so opening an already-installed site never waits on the server being up; `resolveUnlisted(id)`:
+ * async, a fresh check against the server's own published-apps list for a site not (yet) installed — the page's
+ * "open in its own window" offers this before the person ever installs anything; `launches` (site-launches.mjs): the
+ * sites opened from their launchers, opened once `ready()`, always through `resolve` alone, never this fallback;
+ * `windowDetails(key)`: on Windows, the installed launcher's taskbar details, or null.
  */
 export function installSiteAppWindows({
   ipcMain, guard, BrowserWindow, senderOrigin, webPreferences, openExternal, sizes, workAreas = () => [], background = () => undefined, log = () => {},
-  launches, ready = () => true, resolve, windowDetails = async () => null,
+  launches, ready = () => true, resolve, resolveUnlisted = async () => null, windowDetails = async () => null,
 }) {
   const open = new Map();
 
-  function openWindow(key) {
-    if (!validSiteKey(key)) return false;
+  function focusIfOpen(key) {
     const existing = open.get(key);
-    if (existing && !existing.isDestroyed()) {
-      if (existing.isMinimized()) existing.restore();
-      existing.show();
-      existing.focus();
-      return true;
-    }
-    const entry = resolve(key);
+    if (!existing || existing.isDestroyed()) return false;
+    if (existing.isMinimized()) existing.restore();
+    existing.show();
+    existing.focus();
+    return true;
+  }
+
+  function createWindow(key, entry) {
     const url = entry ? siteWindowUrl(entry.url) : null;
     if (!url) return false;
-    const origin = originOf(url);
+    // The address actually landed on, not just the one first asked for: a redirect taken while the page has never
+    // yet finished loading (apex to www, a host's own http-to-https or locale redirect) updates this instead of
+    // being refused, so the window isn't left blank over something the site itself always does on a cold request.
+    let origin = originOf(url);
+    let settled = false;
     const title = typeof entry.title === "string" && entry.title ? entry.title : origin;
 
     const win = new BrowserWindow({
@@ -134,6 +142,7 @@ export function installSiteAppWindows({
     win.on("close", remember);
     win.once("closed", () => { if (open.get(key) === win) open.delete(key); });
     win.once("ready-to-show", () => { if (!win.isDestroyed()) { win.show(); win.focus(); } });
+    win.webContents.once("did-finish-load", () => { settled = true; });
     void Promise.resolve().then(() => windowDetails(key)).then((details) => {
       if (details && !win.isDestroyed()) win.setAppDetails?.(details);
     }).catch(() => {});
@@ -146,7 +155,9 @@ export function installSiteAppWindows({
     // Staying on the site's own origin is the one thing this window does by itself; anything else goes to the
     // person's browser instead of turning this "app" into a general-purpose one.
     const guardNavigation = (event, target) => {
-      if (originOf(target) === origin) return;
+      const targetOrigin = originOf(target);
+      if (targetOrigin === origin) return;
+      if (!settled) { origin = targetOrigin; return; }
       event.preventDefault();
       if (/^https?:\/\//i.test(target)) void Promise.resolve(openExternal(target)).catch(() => {});
       else log(`site window ${key}: blocked navigation to an invalid address`);
@@ -162,10 +173,22 @@ export function installSiteAppWindows({
     return true;
   }
 
+  /** The launches queue's own opener: installed sites only, resolved synchronously, never the network fallback. */
+  function openWindow(key) {
+    if (!validSiteKey(key)) return false;
+    if (focusIfOpen(key)) return true;
+    return createWindow(key, resolve(key));
+  }
+
   // The page names a published app by its own id, the only thing it knows; the key the launcher and resolve() use
-  // is always derived from it here, never sent across the bridge.
-  ipcMain.handle("site-apps:open-window", guard("site-apps:open-window", (event, id) => {
-    return Boolean(senderOrigin(event)) && typeof id === "string" && openWindow(siteKey(id));
+  // is always derived from it here, never sent across the bridge. Installed or not, this is the one channel the
+  // page's own "open in its own window" uses, so it tries resolveUnlisted when the site has no launcher yet.
+  ipcMain.handle("site-apps:open-window", guard("site-apps:open-window", async (event, id) => {
+    if (!senderOrigin(event) || typeof id !== "string") return false;
+    const key = siteKey(id);
+    if (focusIfOpen(key)) return true;
+    const entry = resolve(key) ?? await resolveUnlisted(id).catch(() => null);
+    return createWindow(key, entry);
   }));
 
   launches?.attach((key) => ready() && openWindow(key));

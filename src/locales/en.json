@@ -8345,6 +8345,7 @@
   "publishedApps.card.ask": "Ask {bot} to change it",
   "publishedApps.card.manage": "Manage on Netlify",
   "publishedApps.card.openWindow": "Open in its own window",
+  "publishedApps.card.openWindowFailed": "Couldn't open that app's window.",
   "publishedApps.card.install": "Install on this computer",
   "publishedApps.card.uninstall": "Uninstall",
   "publishedApps.card.delete": "Delete {name}",

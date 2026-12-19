@@ -6,20 +6,13 @@ import type { Json } from "./agents-client.ts";
 
 export const DESKTOP_TOOL_NAMES: ReadonlySet<string> = new Set(["register_desktop_app"]);
 
-const REASON_TEXT: Record<string, string> = {
-  "invalid-name": "Give the app a name.",
-  "invalid-path": "path must be the app's absolute install path.",
-  "not-found": "Nothing exists at that path.",
-  "not-allowed": "That path is not where a real app install ever puts an app on this computer.",
-};
-
 export async function callDesktopTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   if (name !== "register_desktop_app") return { text: "Unknown tool.", isError: true };
   const { ok, body } = await context.client.apiResponse("/api/internal/desktop-apps/register", {
     method: "POST",
     body: JSON.stringify({ name: args.name, description: args.description, version: args.version, path: args.path, notes: args.notes }),
   });
-  if (!ok) return { text: String(body.error ?? REASON_TEXT[String(body.reason)] ?? "Could not add that app."), isError: true };
+  if (!ok) return { text: String(body.error ?? "Could not add that app."), isError: true };
   return { text: `Added "${String(args.name ?? "")}" to Desktop Apps.` };
 }
 

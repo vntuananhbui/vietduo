@@ -140,6 +140,7 @@ test("stays on the site's own origin; any other address, or a new window, leaves
   const { webContents } = FakeWindow.made[0];
   assert.deepEqual(webContents.opener({ url: "https://example-app.netlify.app/other" }), { action: "deny" });
   assert.deepEqual(webContents.opener({ url: "file:///etc/passwd" }), { action: "deny" });
+  webContents.emit("did-finish-load"); // settled: from here on, only the landed-on origin is allowed
   let prevented = 0;
   const event = { preventDefault: () => { prevented += 1; } };
   webContents.emit("will-navigate", event, "https://example-app.netlify.app/settings");
@@ -176,6 +177,40 @@ test("a launcher's site opens in its own window once the app is ready, never in 
   later.splice(0).forEach((run) => run());
   assert.equal(FakeWindow.made.length, 1);
   assert.equal(FakeWindow.made[0].loaded, URL1);
+});
+
+test("a site with no launcher yet still opens, resolved live from the server", async () => {
+  const live = async (id) => (id === ID2 ? { url: "https://new-app.netlify.app/", title: "New" } : null);
+  const { call } = install({ resolveUnlisted: live });
+  assert.equal(await call("site-apps:open-window", fromMain, ID2), true);
+  assert.equal(FakeWindow.made[0].loaded, "https://new-app.netlify.app/");
+  assert.equal(await call("site-apps:open-window", fromMain, "pa_unknown"), false);
+});
+
+test("an installed site never falls back to the live lookup", async () => {
+  let asked = false;
+  const { call } = install({ resolveUnlisted: async () => { asked = true; return null; } });
+  assert.equal(await call("site-apps:open-window", fromMain, ID1), true);
+  assert.equal(asked, false);
+});
+
+test("a redirect taken before the page ever finishes loading moves the window's origin instead of being blocked", async () => {
+  const { call, external } = install();
+  await call("site-apps:open-window", fromMain, ID1);
+  const { webContents } = FakeWindow.made[0];
+  let prevented = 0;
+  const event = { preventDefault: () => { prevented += 1; } };
+  webContents.emit("will-redirect", event, "https://www.example-app.netlify.app/dash");
+  assert.equal(prevented, 0);
+  assert.equal(external.length, 0);
+  // Now settled: a further redirect to the first address is fine, but anywhere else is refused, like any other page.
+  webContents.emit("will-redirect", event, "https://www.example-app.netlify.app/next");
+  assert.equal(prevented, 0);
+  webContents.emit("did-finish-load");
+  webContents.emit("will-redirect", event, "https://elsewhere.example/");
+  assert.equal(prevented, 1);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(external, ["https://elsewhere.example/"]);
 });
 
 test("on Windows an installed site's window takes its launcher's taskbar details", async () => {

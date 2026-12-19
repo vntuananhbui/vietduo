@@ -27,6 +27,8 @@ function fixture(records = {}, { missingPaths = new Set() } = {}) {
     },
     dataDir: () => dataDir,
     exists: (p) => !missingPaths.has(p),
+    platform: "darwin",
+    home: "/Users/test",
   });
   const call = (channel, event, ...args) => handlers.get(channel)(event, ...args);
   return { dataDir, file, call, refused, shellLog, result };
@@ -62,6 +64,15 @@ test("reveal shows the app's own folder; forget removes only that one record", a
   assert.equal(await call("desktop-apps:forget", fromMain, "abc123"), true);
   assert.equal(await call("desktop-apps:forget", fromMain, "abc123"), false);
   assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(file, "utf8")).apps), ["other"]);
+});
+
+test("refuses to open or reveal a record whose path sits outside this platform's allowed roots", async () => {
+  const outside = { ...RECORD, key: "outside", path: "/tmp/not-an-app.app" };
+  const { call, shellLog } = fixture({ outside });
+  assert.deepEqual(await call("desktop-apps:open", fromMain, "outside"), { ok: false, reason: "not-found" });
+  assert.equal(await call("desktop-apps:reveal", fromMain, "outside"), false);
+  assert.deepEqual(shellLog.opened, []);
+  assert.deepEqual(shellLog.revealed, []);
 });
 
 test("a page the guard turns away reaches none of these channels", async () => {

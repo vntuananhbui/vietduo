@@ -416,8 +416,8 @@
     ]
   },
   "skills+shared+voice+cloud-home": {
-    "bytes": 23864,
-    "sha256": "61ba562d7aa5af8a2a4fc87e6d0e6d65cb600ce23eedeade345aa8decb5edbe9",
+    "bytes": 23842,
+    "sha256": "d0a6bb8e6663b113db9eae8d7d3e75c46c99083ff9a4b9d87081b01d12142301",
     "tools": [
       "tool_result_read",
       "list_room_targets",
@@ -443,8 +443,8 @@
     ]
   },
   "skills+shared+voice+non-chief+cloud-home": {
-    "bytes": 23327,
-    "sha256": "d2377661eadf9869efea3f8ea96f89427bcc2296cd97bf914f02288fe6869d43",
+    "bytes": 23305,
+    "sha256": "e714ad686d6cd54c43c9f509aa1809528c90d36ffc7a979a32314f847b44afb7",
     "tools": [
       "tool_result_read",
       "list_room_targets",
