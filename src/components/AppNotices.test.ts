@@ -228,10 +228,10 @@ describe("the card after the update", () => {
     expect(track).toHaveBeenCalledWith("cloud_card_shown", { variant: "free" });
   });
 
-  it("needs a trial: without one it waits (the star may show), and without money-back from the Admin it says none", async () => {
+  it("needs a trial: without one it waits (and no star card takes its place), and without money-back from the Admin it says none", async () => {
     returning(); offer = { ...PLAIN_OFFER };
     let html = await launch();
-    expect(html).not.toContain(INTRO); expect(html).toContain(STAR);
+    expect(html).not.toContain(INTRO); expect(html).not.toContain(STAR);
     expect(storage.get(`${CLOUD_INTRO}:days`)).toBeUndefined();
     offer = null; expect(await relaunch()).not.toContain(INTRO);
     offer = { ...TRIAL_OFFER, refundDays: undefined, creditUsd: undefined };
@@ -264,7 +264,7 @@ describe("the card after the update", () => {
     f.brand = "default";
     (window.ogb as Record<string, unknown>).organization = { state: async () => ({ status: "connected", organization: { id: "o", name: "Acme" } }), onState: () => () => {} };
     const org = await launch();
-    expect(org).not.toContain(INTRO); expect(org).toContain(STAR);
+    expect(org).not.toContain(INTRO); expect(org).not.toContain(STAR);
   });
 
   it("Start free trial opens the Add a Cloud dialog from the card, and the card is done for good", async () => {
@@ -311,7 +311,7 @@ describe("the card after the update", () => {
     for (let day = 0; day < 3; day++) { now = NOW + day * DAY; expect(await relaunch(), `day ${day}`).toContain(INTRO); }
     now = NOW + 3 * DAY;
     const after = await relaunch();
-    expect(after).not.toContain(INTRO); expect(after).toContain(STAR);
+    expect(after).not.toContain(INTRO); expect(after).not.toContain(STAR);
     storage.clear(); launchCardsSeen(); f.state.config.onboarding.hintsSeen = [...withTourFinished(undefined), "pro-introduction-dismissed-v3"];
     now = NOW + 10 * DAY; expect(await relaunch()).toContain(INTRO);
     now = NOW + 11 * DAY; expect(await relaunch()).not.toContain(INTRO);
@@ -324,7 +324,7 @@ describe("the card after the update", () => {
       for (let day = 0; day < 3; day++) {
         now = NOW + day * DAY;
         const html = await launch();
-        expect(html, `${state.status} day ${day}`).not.toContain(INTRO); expect(html, `${state.status} day ${day}`).toContain(STAR);
+        expect(html, `${state.status} day ${day}`).not.toContain(INTRO); expect(html, `${state.status} day ${day}`).not.toContain(STAR);
       }
     }
     expect(storage.get(`${CLOUD_INTRO}:days`)).toBeUndefined();
@@ -405,16 +405,14 @@ describe("the first conversation after meeting the Chief", () => {
   });
 });
 
-describe("This computer's Cloud sign-in card and the star", () => {
-  it("an ended sign-in on a paid plan asks to sign in again; the star comes last and is for good", async () => {
+describe("This computer's Cloud sign-in card, and no star card", () => {
+  it("an ended sign-in on a paid plan asks to sign in again; no Star on GitHub card follows it", async () => {
     account = { status: "reauth-required", message: "expired", lastPlan: { tier: "pro", active: true } }; returning();
     expect(await launch()).toContain("Sign in again to reach the Cloud");
     press("Sign in again"); await flush();
     expect(bridges.cloud.signInAgain).toHaveBeenCalledOnce();
     account = { ...free }; offer = { ...PLAIN_OFFER };
-    expect(await relaunch()).toContain(STAR);
-    press("Not now");
-    expect(storage.get(STAR_NOTICE)).toBe("1"); expect(await relaunch()).toBe("");
+    expect(await relaunch()).not.toContain(STAR);
   });
 });
 
@@ -614,7 +612,7 @@ describe("What's new after the update", () => {
     expect(slidesOf(await relaunch()), "back online").toEqual(["server", "pro", "team"]);
   });
 
-  it("one promo a launch: What's new first; the star card waits for the next launch, a reload in this one included", async () => {
+  it("one promo a launch: What's new first; nothing after it, and no star card in the next launch", async () => {
     returning(); storage.delete(STAR_NOTICE); storage.set(CLOUD_INTRO, "1"); desk.saved = null; offer = { ...PLAIN_OFFER };
     const first = await launch();
     expect(on(first)).toBe("server"); expect(first).not.toContain(STAR);
@@ -622,8 +620,8 @@ describe("What's new after the update", () => {
     expect(render(), "nothing else after it in this launch").toBe("");
     expect(await launch(), "a reload is the same launch").toBe("");
     const next = await relaunch();
-    expect(on(next)).toBeNull(); expect(next).toContain(STAR);
-    expect(launchNotice()).toBe(STAR_NOTICE);
+    expect(on(next)).toBeNull(); expect(next).not.toContain(STAR);
+    expect(launchNotice()).not.toBe(STAR_NOTICE);
     expect(steps().map(props => props.action)).toEqual(["seen", "not_now"]);
   });
 
@@ -875,8 +873,8 @@ describe("no Use my Mac popup", () => {
     const asked: unknown[] = [];
     desk.handlers.set("cloud-lending:due", async () => true);
     desk.handlers.set("cloud-lending:ask", (_event: unknown, language: unknown) => { asked.push(language); return Promise.resolve(); });
-    returning(); storage.set(CLOUD_INTRO, "1");
-    expect(await launch()).toContain(STAR);
+    returning();
+    expect(await launch()).toContain(INTRO);
     snapshot = { status: "none" }; viewer = { hosted: false, canSave: true, cloudHome: true }; f.state.config.cloudHome = true;
     f.state.config.onboarding.hintsSeen = [...withTourFinished(undefined), "cloud-setup-hidden"]; showWindow(MY_CLOUD);
     await launch();
@@ -1535,12 +1533,12 @@ describe("cards from the announcements file", () => {
   });
 
   it("a card left up keeps the corner: a card that arrives meanwhile waits for it to close", async () => {
-    returning(); storage.delete(STAR_NOTICE); storage.set(CLOUD_INTRO, "1"); feed = [];
-    expect(await launch()).toContain("Enjoying VietDuo?");
+    returning(); feed = [];
+    expect(await launch()).toContain(INTRO);
     feed = [card("phone-app")]; forgetAnnouncementCards();
     const still = await settle();
-    expect(still, "the star took the launch and is still up").toContain("Enjoying VietDuo?"); expect(still).not.toContain("Title of phone-app");
-    press("Not now"); await flush();
+    expect(still, "the Cloud card took the launch and is still up").toContain(INTRO); expect(still).not.toContain("Title of phone-app");
+    press("Sign in to your Cloud plan"); await flush();
     expect(await settle()).toContain("Title of phone-app");
   });
 

@@ -7,7 +7,9 @@ export const PASSKEY_HELP_URL = "https://docs.vietduo.vn/docs/troubleshooting/go
 export const NOTES_CHANGED_HELP_URL = "https://docs.vietduo.vn/docs/troubleshooting/notes-changed-card";
 /** What "Share usage data" and "Daily check-in" send, and every host the app contacts. */
 export const PRIVACY_DOCS_URL = "https://docs.vietduo.vn/docs/security/analytics";
-export const FEEDBACK_URL = "https://discord.gg/9Wb8MEpXRs";
+/** Send feedback opens the in-app form (FeedbackDialog), which files a Task with the VietDuo team through its report
+ * gateway. TODO: turn on once the gateway is live; until then Send feedback is hidden everywhere. */
+export const FEEDBACK_FORM_READY = false;
 export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
 export const PRICING_URL = "https://www.vietduo.vn/pricing";
 /** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
@@ -35,7 +37,8 @@ export function withSource(url: string, source: string): string {
   target.searchParams.set("src", source);
   return target.href;
 }
-export const LICENSE_URL = `${APP_REPOSITORY}/blob/main/LICENSE`;
+/** Shown under the summary in About. TODO: fill in once the owner and wording are decided; empty hides the line. */
+export const COPYRIGHT_NOTICE = "";
 
 export function appVersion(): string {
   return typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";

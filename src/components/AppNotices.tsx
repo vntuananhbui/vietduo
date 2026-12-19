@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Rocket, Star } from "lucide-react";
+import { Rocket } from "lucide-react";
 import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer } from "../../electron/cloud-home.mjs";
 import type { ConfigStatus } from "@/state/config-status";
 import { api } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
-import { APP_REPOSITORY, appVersion } from "@/lib/app-links";
+import { appVersion } from "@/lib/app-links";
 import { track } from "@/lib/analytics";
 import { announcementConditions, announcementPlan, announcementPlatform, announcementSurface, markLaunchAnnouncement, pickAnnouncement, providersRestricted, rememberCardSeen, rememberSponsorDay,
   reportAnnouncement, SPONSOR_CARDS_FOR_TEAM_MEMBERS, useAnnouncementCards, usePromptSwitches, type SeenRecord } from "@/lib/announcements";
@@ -65,16 +65,6 @@ import { TeamsPopup } from "./whats-new/TeamsPopup";
 import { TeamNewsPopup } from "./whats-new/TeamNewsPopup";
 import { teamNewsSlides } from "@/lib/team-news";
 import { WhatsNewPopup } from "./whats-new/WhatsNewPopup";
-
-function StarCard({ onDismiss }: { onDismiss: () => void }) {
-  return <NoticeCard titleId="github-star-title" notice="github-star" icon={Star} title={t("star.title")} onDismiss={onDismiss}>
-    <p className="mb-3 mt-1 text-[13px] text-ink-secondary">{t("star.body")}</p>
-    <div className="flex flex-wrap items-center gap-3">
-      <LinkButton url={APP_REPOSITORY} label={t("star.button")} onOpened={onDismiss} />
-      <NotNowButton onClick={onDismiss} />
-    </div>
-  </NoticeCard>;
-}
 
 function ProductHuntCard({ onDone }: { onDone: (action: "upvote" | "not_now" | "close") => void }) {
   return <NoticeCard titleId="product-hunt-title" notice="product-hunt" icon={Rocket} title={t("productHunt.title")} onDismiss={() => onDone("close")}>
@@ -416,7 +406,8 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     [ADPLUG_CARD_NOTICE]: adplugNow,
     [MODELGO_CARD_NOTICE]: modelgoNow,
     [ANNOUNCEMENT_NOTICE]: announcementNow,
-    [STAR_NOTICE]: !promotions || !bridge || moving || brandStatus().source === "file" || !existing ? false : moving === null ? null : true,
+    // VietDuo is not a public repository, so the "Star on GitHub" card never shows.
+    [STAR_NOTICE]: false,
   }, id => id === TEAMS_NOTICE ? teamsSeen : id === MODELGO_CARD_NOTICE ? modelgoSeen : id === ADPLUG_CARD_NOTICE ? adplugSeen : id === CLOUD_OFFER_NOTICE ? cloudOfferSeen && !cloudOfferOpen : id === CLOUD_INTRO ? stage === "done" && !introOpen
     : id === STAR_NOTICE || id === PRODUCT_HUNT_NOTICE ? noticeSeen(record, id) : false, launch, closed) : null;
 
@@ -597,6 +588,5 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     };
     return <AnnouncementCard key={announcement.id} card={announcement} onDone={done} open={place => dispatch(announcementPlaceAction(place))} />;
   }
-  if (notice === STAR_NOTICE) return <StarCard onDismiss={() => { close(); save(STAR_NOTICE); }} />;
   return null;
 }

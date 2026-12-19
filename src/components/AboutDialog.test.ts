@@ -17,6 +17,16 @@ afterEach(() => {
 });
 
 describe("About", () => {
+  it("describes VietDuo and links only to its docs and release notes", () => {
+    const html = about({ location: { host: "bots.example.test" } });
+    expect(html).toContain("VietDuo is a team of digital workers that runs right on your computer.");
+    expect(html).toContain(">Docs</button>");
+    expect(html).toContain(">Releases</button>");
+    expect(html).not.toContain("GitHub");
+    expect(html).not.toContain("License");
+    expect(html).not.toContain("Apache");
+  });
+
   it("in the app on this computer, shows the app's own version on one line", () => {
     const html = about({ ogb: { platform: "darwin", app: { version: "0.1.127", ownPage: true } }, location: { host: "127.0.0.1:8799" } });
     expect(html).toContain(">Version 0.1.127 · macOS</p>");

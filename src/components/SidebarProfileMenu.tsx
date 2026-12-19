@@ -37,7 +37,7 @@ import { usePhonePlaceState, type PhonePlaceState } from "./settings/phone-statu
 import { useSettingsPlace } from "./settings/settings-place";
 import { AccountMoveStatus, useAccountMove, type AccountMoveKind } from "./AccountMove";
 import { InitialsAvatar } from "./Avatar";
-import { AboutDialog, SignOutConfirm } from "./lazy-views";
+import { AboutDialog, FeedbackDialog, SignOutConfirm } from "./lazy-views";
 import { CloudTile } from "./cloud-buy/parts";
 import { usageBridge } from "./CloudUsageMeter";
 import { useCloudPlanSnapshot } from "./CloudTrialNotice";
@@ -66,7 +66,7 @@ import { createTeamAction } from "@/lib/teams-whats-new";
 import type { LocaleKey } from "@/locales";
 import { useTeamPeople } from "@/state/team-people";
 import { useTeamInviteLink } from "./InvitePeople";
-import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
+import { FEEDBACK_FORM_READY, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { pageIsThisComputer } from "@/lib/companion-bridge";
 import { cloudPlanLabel } from "@/lib/cloud-plan";
 import { shortcutLabel } from "./ShortcutHint";
@@ -436,7 +436,8 @@ export interface HelpActions {
   onShortcuts: () => void;
   onAbout: () => void;
   onHelp: () => void;
-  onFeedback: () => void;
+  /** None while Send feedback is off (FEEDBACK_FORM_READY): its row is left out. */
+  onFeedback?: () => void;
   onWhatsNew?: () => void;
 }
 
@@ -446,7 +447,7 @@ export function helpMenuItems({ update, onShortcuts, onAbout, onHelp, onFeedback
     { key: "help", label: t("sidebar.menu.help"), icon: <HelpCircle size={16} />, onSelect: onHelp },
     ...(onWhatsNew ? [{ key: "whats-new", label: t("sidebar.menu.whatsNew"), icon: <Sparkles size={16} />, onSelect: onWhatsNew }] : []),
     { key: "shortcuts", label: t("sidebar.menu.shortcuts"), icon: <Keyboard size={16} />, trailing: keyHint(shortcutLabel("shortcuts-cheat-sheet")), onSelect: onShortcuts },
-    { key: "feedback", label: t("sidebar.menu.feedback"), icon: <MessageSquare size={16} />, onSelect: onFeedback },
+    ...(onFeedback ? [{ key: "feedback", label: t("sidebar.menu.feedback"), icon: <MessageSquare size={16} />, onSelect: onFeedback }] : []),
     ...(update ? [{ ...update, separatorBefore: true }] : []),
     { key: "about", label: t("sidebar.menu.aboutApp", { app: productName() }), icon: <Info size={16} />, separatorBefore: !update, onSelect: onAbout },
   ];
@@ -497,7 +498,8 @@ export function profileMenuItems({
   onShortcuts: () => void;
   onAbout: () => void;
   onHelp: () => void;
-  onFeedback: () => void;
+  /** None while Send feedback is off (FEEDBACK_FORM_READY): its row is left out. */
+  onFeedback?: () => void;
   onWhatsNew?: () => void;
   /** Announcements, with its red dot while one is new to the person */
   announcements?: { unread: boolean; onSelect: () => void; active: boolean } | null;
@@ -589,6 +591,7 @@ export function useUpdateEntry(cloudHome: boolean): UpdateEntry | null {
 export function useHelpActions(refocus: () => void): { actions: HelpActions; dialog: React.ReactNode } {
   const dispatch = useStoreDispatch();
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   return {
     actions: {
       onShortcuts: () => {
@@ -597,10 +600,13 @@ export function useHelpActions(refocus: () => void): { actions: HelpActions; dia
       },
       onAbout: () => setAboutOpen(true),
       onHelp: () => void openExternalLink(HELP_CENTER_URL),
-      onFeedback: () => void openExternalLink(FEEDBACK_URL),
+      ...(FEEDBACK_FORM_READY ? { onFeedback: () => setFeedbackOpen(true) } : {}),
       onWhatsNew: () => void openExternalLink(RELEASES_URL),
     },
-    dialog: aboutOpen ? <AboutDialog open onClose={() => setAboutOpen(false)} /> : null,
+    dialog: <>
+      {aboutOpen && <AboutDialog open onClose={() => setAboutOpen(false)} />}
+      {feedbackOpen && <FeedbackDialog open onClose={() => setFeedbackOpen(false)} />}
+    </>,
   };
 }
 

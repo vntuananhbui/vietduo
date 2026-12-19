@@ -68,7 +68,7 @@ export const MAX_TRACKED = 100;
 const id = z.string().min(1).max(200);
 const waitingSchema = z.object({ messageId: id, threadId: id, at: z.number(), text: z.string().max(20_000), words: z.string().max(20_000),
   sender: z.object({ name: z.string().max(200), id: z.string().max(200).optional() }).optional() });
-const payloadSchema = z.object({ installId: z.string(), source: z.literal("bot"), description: z.string(), appVersion: z.string(), platform: z.string(),
+const payloadSchema = z.object({ installId: z.string(), source: z.enum(["bot", "feedback"]), description: z.string(), appVersion: z.string(), platform: z.string(),
   diagnostics: z.string(), contactEmail: z.string().optional(), contact: z.string().optional() });
 const queuedSchema = z.object({ messageId: id, threadId: id, payload: payloadSchema, firstAt: z.number(), attempts: z.number().int().min(0), nextAt: z.number(),
   /** Who wrote @devs, so a later try's line reads in their language. */
