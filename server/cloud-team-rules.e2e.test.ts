@@ -102,7 +102,7 @@ beforeAll(async () => {
   const relayBase = `http://127.0.0.1:${(relay.address() as AddressInfo).port}`;
   fx = await launchCloudSendFixture({ onePasswordToken: "ops_fake-rules", broker, team: { id: "team-acme-1", name: "Acme", engine: ENGINE, env: {
     VIETDUO_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}`,
-    VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_rules",
+    VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_rules",
   } } });
   team = fx.team!;
   owner = (await team.pair(OWNER)).token!;

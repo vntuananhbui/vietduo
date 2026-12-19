@@ -14,7 +14,7 @@ import { FakeDocker } from "./fake-docker.ts";
 const image = (letter: string) => `ghcr.io/vntuananhbui/vietduo-cloud-home@sha256:${letter.repeat(64)}`;
 const A = image("a"), B = image("b"), C = image("c"), D = image("d");
 const SECRET = "Bootstrap-secret-0123456789abcdefghijklmnopq";
-const RELAY = "box_omb_relay-token-0123456789abcdefghijklmnop";
+const RELAY = "box_vd_relay-token-0123456789abcdefghijklmnop";
 const env = {
   VIETDUO_CLOUD_ROLE: "home", VIETDUO_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", VIETDUO_CLOUD_ADMIN_URL: "https://cloud.example.test",
   VIETDUO_PUBLIC_URL: "https://acme.example.test", VIETDUO_CLOUD_BOOTSTRAP_SECRET: SECRET, VIETDUO_CLOUD_BOAT_TOKEN: RELAY,

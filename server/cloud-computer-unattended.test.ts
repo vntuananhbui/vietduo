@@ -53,7 +53,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   vi.stubEnv("VIETDUO_CLOUD_BOAT_URL", `http://127.0.0.1:${(server.address() as { port: number }).port}/relay/api/box/v1`);
-  vi.stubEnv("VIETDUO_CLOUD_BOAT_TOKEN", "box_omb_synthetic");
+  vi.stubEnv("VIETDUO_CLOUD_BOAT_TOKEN", "box_vd_synthetic");
 });
 afterAll(async () => {
   vi.unstubAllEnvs();

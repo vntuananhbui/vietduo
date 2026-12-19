@@ -408,7 +408,7 @@ it("lets nobody name the client on an own server unless its owner names a proxy,
 });
 
 it("gives the edge only its routing name and the server the contract, never a gateway's settings or a secret", () => {
-  const relay = { VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${"b".repeat(43)}`, VIETDUO_CLOUD_VOICE_TOKEN: `vd_voice_${"v".repeat(43)}`, VIETDUO_CLOUD_DECIDER_TOKEN: `vd_decide_${"d".repeat(43)}`,
+  const relay = { VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${"b".repeat(43)}`, VIETDUO_CLOUD_VOICE_TOKEN: `vd_voice_${"v".repeat(43)}`, VIETDUO_CLOUD_DECIDER_TOKEN: `vd_decide_${"d".repeat(43)}`,
     VIETDUO_CLOUD_AI_TOKEN: `vd_ai_${"a".repeat(43)}` };
   const config = cloudHomeConfiguration(withGateway())!;
   const { server, edge, secrets } = cloudHomeChildEnvironments(config, { ...withGateway(), ...relay, PATH: "/usr/bin" }, "/data");
@@ -616,6 +616,11 @@ it("ships an edge and a Fly template that keep the server private", () => {
   expect(caddy.slice(homeStart, homeEnd)).toContain("handle /hooks/* {");
   expect(caddy.match(/header_up X-Forwarded-For \{client_ip\}/g)).toHaveLength(upstreams.length);
   expect(caddy.match(/lb_try_interval 50ms/g)).toHaveLength(upstreams.length);
+  // Only the edge marks a by-address health check for the server (CLOUD_PROBE_HEADER): any client's copy goes first, on every route.
+  expect(caddy).toMatch(/^request_header -X-Vd-Probe\r?\n@byAddress not host \{\$VIETDUO_CLOUD_PUBLIC_HOST\}\r?$/m);
+  expect(caddy.indexOf("request_header -X-Vd-Probe")).toBeLessThan(caddy.indexOf("handle "));
+  expect(caddy).toMatch(/^handle \/api\/health \{\r?\n\trequest_header @byAddress X-Vd-Probe address\r?\n\treverse_proxy 127\.0\.0\.1:8799 \{/m);
+  expect(caddy.match(/X-Vd-Probe/g)).toHaveLength(2);
   // The root supervisor's code is root's, duo owns only the volume; the image's last step refuses to build otherwise.
   const dockerfile = readFileSync(join(import.meta.dirname, "../Dockerfile"), "utf8");
   const image = dockerfile.slice(dockerfile.indexOf("FROM runtime AS cloud-home"), dockerfile.indexOf("FROM runtime AS server"));
@@ -693,14 +698,14 @@ const child = spawnSync(process.execPath, ["-e", "process.stdout.write(JSON.stri
 writeFileSync(${JSON.stringify(out)}, JSON.stringify({ secrets, env: process.env, own: parentEnviron(process.pid), child: child.stdout }));
 `);
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}), VIETDUO_CLOUD_SECRETS_FD: "3", VISIBLE_PROBE: "visible" };
-    const child = spawnWithSecrets(process.execPath, [script], env, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_probe-token" });
+    const child = spawnWithSecrets(process.execPath, [script], env, { VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_probe-token" });
     await new Promise((resolve) => child.once("exit", resolve));
     const seen = JSON.parse(readFileSync(out, "utf8"));
-    expect(seen.secrets).toEqual({ VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_probe-token" });
+    expect(seen.secrets).toEqual({ VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_probe-token" });
     if (process.platform !== "win32") expect(seen.own).toContain("VISIBLE_PROBE=visible");
     for (const where of [seen.own, JSON.stringify(seen.env), seen.child]) {
       expect(where).not.toContain(secret);
-      expect(where).not.toContain("box_omb_probe-token");
+      expect(where).not.toContain("box_vd_probe-token");
     }
     expect(seen.child).not.toContain("VIETDUO_CLOUD_SECRETS_FD");
   } finally {
@@ -824,11 +829,11 @@ it("takes an own server's secrets from the root-only file the connector mounts, 
     },
     stat: (path: string) => (path === file ? overrides.file ?? { uid: 0, mode: 0o100400 } : path === "/run/vietduo" ? overrides.dir ?? { uid: 0, mode: 0o40700 } : { uid: 0, mode: 0o40755 }),
     read: () => overrides.text ?? JSON.stringify({
-      VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${"b".repeat(43)}`, VIETDUO_CLOUD_TUNNEL_TOKEN: "t".repeat(40),
+      VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${"b".repeat(43)}`, VIETDUO_CLOUD_TUNNEL_TOKEN: "t".repeat(40),
       VIETDUO_PUBLIC_URL: "https://elsewhere.example", PATH: "/tmp",
     }),
   });
-  expect(readCloudSecretsFile("/data", file, fs())).toEqual({ VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_omb_${"b".repeat(43)}`, VIETDUO_CLOUD_TUNNEL_TOKEN: "t".repeat(40) });
+  expect(readCloudSecretsFile("/data", file, fs())).toEqual({ VIETDUO_CLOUD_BOOTSTRAP_SECRET: secret, VIETDUO_CLOUD_BOAT_TOKEN: `box_vd_${"b".repeat(43)}`, VIETDUO_CLOUD_TUNNEL_TOKEN: "t".repeat(40) });
   expect(readCloudSecretsFile("/data", file, fs({ exists: false }))).toEqual({});
   expect(() => readCloudSecretsFile("/data", file, fs({ file: { uid: 0, mode: 0o100644 } }))).toThrow("readable by others than root");
   expect(() => readCloudSecretsFile("/data", file, fs({ file: { uid: 1001, mode: 0o100400 } }))).toThrow(`${file} is not root's`);

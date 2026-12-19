@@ -5,7 +5,7 @@ RULES=[
  (r'milind-soni/(OpenMausBot|openmausbot)',r'vntuananhbui/vietduo'),(r'milind-soni',r'vntuananhbui'),
  (r'(?:open)?mausbot\.(com|si)',r'vietduo.vn'),(r'openmausbot\.com',r'vietduo.vn'),
  (r'OPENMAUSBOT_',r'VIETDUO_'),(r'\bOMB_',r'VIETDUO_'),
- (r'\bomb-(?=[a-z0-9])',r'vd-'),(r'box_omb_',r'box_vd_'),(r'\bomb_',r'vd_'),(r'X-Omb-',r'X-Vd-'),(r'-omb-',r'-vd-'),(r'\.omb-',r'.vd-'),
+ (r'\bomb-(?=[a-z0-9])',r'vd-'),(r'box_vd_',r'box_vd_'),(r'box_omb_',r'box_vd_'),(r'\bomb_',r'vd_'),(r'X-Omb-',r'X-Vd-'),(r'-omb-',r'-vd-'),(r'\.omb-',r'.vd-'),
  (r'OpenMausBot',r'VietDuo'),(r'openmausbot',r'vietduo'),(r'OPENMAUSBOT',r'VIETDUO'),
  (r'MausBot',r'VietDuo'),(r'mausbot',r'vietduo'),(r'MAUSBOT',r'VIETDUO'),
  (r'OpenMaus',r'VietDuo'),(r'openmaus',r'vietduo'),

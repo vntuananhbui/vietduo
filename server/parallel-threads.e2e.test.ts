@@ -335,7 +335,7 @@ describe.each(["desktop", "team"] as const)("two threads of a bot on the team's 
     await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as AddressInfo).port}`;
     f = new Fixture(role);
-    f.extraEnv = { VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`, VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_fixture", VIETDUO_COMPUTER_CALL_WAIT_MS: "500" };
+    f.extraEnv = { VIETDUO_BOAT_API: `${relayBase}/own-key-must-not-be-used`, VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_fixture", VIETDUO_COMPUTER_CALL_WAIT_MS: "500" };
     await f.start();
     const requestId = randomUUID();
     const made = await f.api("POST", "/api/team-computers", { requestId, name: "Ops desktop", acknowledgeCost: true });
@@ -592,7 +592,7 @@ describe.skipIf(process.platform === "win32")("a refused browser call on a perso
     await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as AddressInfo).port}`;
     f = new Fixture("home");
-    f.extraEnv = { VIETDUO_AGENT_BROWSER_PATH: inertBrowser(f.home), VIETDUO_COMPUTER_CALL_WAIT_MS: "500", VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_omb_fixture" };
+    f.extraEnv = { VIETDUO_AGENT_BROWSER_PATH: inertBrowser(f.home), VIETDUO_COMPUTER_CALL_WAIT_MS: "500", VIETDUO_CLOUD_BOAT_URL: `${relayBase}/relay/api/box/v1`, VIETDUO_CLOUD_BOAT_TOKEN: "box_vd_fixture" };
     await f.start();
     const { botId, threads } = await botWithThreads(f, CLAUDE, 2);
     await send(f, botId, threads[0]!, "First job");
