@@ -289,7 +289,7 @@ if (listening) {
     assert.equal(download.status, 200);
     const bytes = Buffer.from(await download.arrayBuffer());
     assert.equal(bytes.length, archive.bytes);
-    assert.equal(bytes.subarray(0, 16).toString(), "VietDuo-WORKSPACE-1\n");
+    assert.equal(bytes.subarray(0, 20).toString(), "VietDuo-WORKSPACE-1\n");
     // The way back in: the same file uploaded in parts and opened by the bundled worker, as a job asked after.
     const upload = `http://127.0.0.1:${port}/api/workspace-backup/uploads/${randomUUID()}`, half = Math.ceil(bytes.length / 2);
     for (const offset of [0, half]) {
