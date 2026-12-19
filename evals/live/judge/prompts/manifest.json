@@ -1,0 +1,14 @@
+{
+  "prompts": [
+    {
+      "file": "open-ended-v1.md",
+      "version": "open-ended-v1",
+      "sha256": "583373ab8298c09af07bd36da62bb02437c7bacb0afd5ab7dc7a0a88a570a23e"
+    },
+    {
+      "file": "reply-habits-v1.md",
+      "version": "reply-habits-v1",
+      "sha256": "e319fd5a6bc6ffb3267ac932093c27e20569b581b9d9341a6fff0fc2c78c4fe9"
+    }
+  ]
+}
