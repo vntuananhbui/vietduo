@@ -3116,7 +3116,7 @@
   "feedback.placeholder": "What should change?",
   "feedback.emailLabel": "Your email (optional)",
   "feedback.emailPlaceholder": "Email, if you'd like a reply (optional)",
-  "feedback.privacy": "Only your words, the app version and your operating system are sent. Never your chats or files.",
+  "feedback.privacy": "We send your words, your email if you add one, the app version, your operating system and an anonymous install ID. Never your chats or files.",
   "feedback.send": "Send",
   "feedback.sending": "Sending…",
   "feedback.sent": "Thanks! The {app} team has your feedback.",

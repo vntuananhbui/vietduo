@@ -1514,7 +1514,7 @@
   "feedback.placeholder": "Bạn muốn thay đổi điều gì?",
   "feedback.emailLabel": "Email của bạn (không bắt buộc)",
   "feedback.emailPlaceholder": "Email, nếu bạn muốn được trả lời (không bắt buộc)",
-  "feedback.privacy": "Chỉ gửi nội dung bạn viết, phiên bản app và hệ điều hành. Không bao giờ gửi cuộc trò chuyện hay tệp của bạn.",
+  "feedback.privacy": "Chúng tôi gửi nội dung bạn viết, email nếu bạn nhập, phiên bản app, hệ điều hành và một mã cài đặt ẩn danh. Không bao giờ gửi cuộc trò chuyện hay tệp của bạn.",
   "feedback.send": "Gửi",
   "feedback.sending": "Đang gửi…",
   "feedback.sent": "Cảm ơn bạn! Đội {app} đã nhận được phản hồi.",
