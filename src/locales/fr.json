@@ -4553,7 +4553,6 @@
   "shortcuts.focus-composer": "Aller à la zone de saisie du chat",
   "shortcuts.toggle-inbox": "Ouvrir ou fermer la boîte de réception",
   "shortcuts.toggle-notifications": "Ouvrir ou fermer les notifications (si le fil de notifications est activé)",
-  "server.reports.off": "Les retours @devs sont désactivés, donc rien n'a été envoyé à l'équipe VietDuo. Pour envoyer des rapports, activez Partager les données d'utilisation dans [Paramètres → Confidentialité]({link}).",
   "settings.privacy.usageData.title": "Partager les données d'utilisation",
   "settings.privacy.usageData.subtitle": "Les données d'utilisation anonymes aident à améliorer VietDuo. Jamais vos messages, fichiers ou clés. Désactiver ceci désactive aussi les retours @devs.",
   "settings.privacy.link": "Ce que chacun envoie",

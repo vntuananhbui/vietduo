@@ -12764,7 +12764,6 @@
   "serverError.auth.proxyPair": "禁止：此请求经过了代理（配对这台设备以便从外部使用服务器）",
   "serverError.auth.loopbackPair": "禁止：需要 loopback 主机（配对这台设备以便从另一台机器使用服务器）",
   "serverError.auth.lacksScope": "禁止：此会话缺少 {scope} 范围",
-  "server.reports.off": "@devs 反馈已关闭，因此没有向 VietDuo 团队发送任何内容。如需发送报告，请在 [设置 → 隐私]({link}) 中开启“分享使用数据”。",
   "settings.privacy.usageData.title": "分享使用数据",
   "settings.privacy.usageData.subtitle": "匿名使用数据有助于改进 VietDuo。绝不包含你的消息、文件或密钥。关闭此项也会关闭 @devs 反馈。",
   "settings.privacy.link": "各自会发送什么",

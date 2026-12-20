@@ -159,43 +159,14 @@ describe("the usage-data box", () => {
   const box = () => host.querySelector<HTMLInputElement>("[data-welcome-usage-data]");
   const privacy = () => saved().filter((patch) => patch.privacy).map((patch) => patch.privacy);
 
-  it("is ticked on the first screen, links to the privacy docs, and left ticked keeps usage data on, here and on the server", async () => {
+  // Usage data is always on: the welcome no longer asks, and saves no choice of its own.
+  it("is never shown, and leaving the welcome saves no privacy choice", async () => {
     f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.vietduo.vn/docs/security/analytics");
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
-    expect(privacy()).toEqual([{ usageData: true }]);
-  });
-
-  it("unticked, keeps it off, here and on the server", async () => {
-    f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    await act(async () => { box()!.click(); });
-    expect(box()?.checked).toBe(false);
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(false);
-    expect(privacy()).toEqual([{ usageData: false }]);
-  });
-
-  it("starts unticked where usage data was turned off before, so showing the welcome again never turns it back on", async () => {
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
-    f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    expect(box()?.checked).toBe(false);
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(false);
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(true);
-  });
-
-  it("is not shown when no screen is: the choice kept stands", async () => {
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
     await show();
     expect(box()).toBeNull();
-    expect(localStorage.getItem("vd-analytics-opt-out")).toBe("1");
+    await press("Set up later");
+    expect(f.usageData).not.toHaveBeenCalled();
     expect(privacy()).toEqual([]);
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(true);
   });
 });
 

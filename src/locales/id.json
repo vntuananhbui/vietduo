@@ -13828,7 +13828,6 @@
   "settings.notificationStatus.testTitle": "{app} bisa memberi tahu Anda",
   "settings.notificationStatus.testBody": "Anda akan melihat notifikasi seperti ini saat bot selesai atau membutuhkan Anda.",
   "helperIntro.chip.notify": "Aktifkan notifikasi",
-  "server.reports.off": "Masukan @devs nonaktif, jadi tidak ada yang dikirim ke tim VietDuo. Untuk mengirim laporan, aktifkan Bagikan data penggunaan di [Pengaturan → Privasi]({link}).",
   "settings.privacy.usageData.title": "Bagikan data penggunaan",
   "settings.privacy.usageData.subtitle": "Data penggunaan anonim membantu meningkatkan VietDuo. Tidak pernah pesan, file, atau kunci Anda. Menonaktifkannya juga menonaktifkan masukan @devs.",
   "settings.privacy.link": "Apa yang dikirim masing-masing",

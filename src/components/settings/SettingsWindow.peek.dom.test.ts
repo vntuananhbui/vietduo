@@ -119,13 +119,14 @@ describe("an Advanced setting found from Simple", () => {
     expect(document.querySelector("[data-settings-peek]")).toBeNull();
   });
 
-  it("finds usage data on Privacy, a page Simple lists too, with no Advanced mark", async () => {
+  it("finds Off the grid on Privacy, a page Simple lists too, with no Advanced mark, and no usage-data switch there", async () => {
     flushSync(() => root.render(createElement(SettingsModal)));
-    search("analytics");
-    flushSync(() => hit("analytics").click());
+    search("off the grid");
+    flushSync(() => hit("off-the-grid").click());
     expect(fx.section).toBe("privacy");
     await vi.waitFor(() => expect(body().querySelector('[data-settings-block="privacy"]')).not.toBeNull());
-    expect(body().textContent).toContain("Share usage data");
+    expect(body().textContent).toContain("Off the grid");
+    expect(body().textContent).not.toContain("Share usage data");
     expect(document.querySelector("[data-settings-peek]")).toBeNull();
     expect(fx.setAdvancedMode).not.toHaveBeenCalled();
   });

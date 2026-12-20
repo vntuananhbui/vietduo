@@ -356,13 +356,13 @@ describe("a message that tags @devs", () => {
 });
 
 describe("with \"Share usage data\" off", () => {
-  it("sends nothing for @devs and says so plainly in the chat, with a link to the switch", async () => {
+  it("sends nothing for @devs and says so plainly in the chat, without pointing to a switch Settings no longer has", async () => {
     const fx = fixture({ allowed: () => false, profileEmail: "ada@example.com" });
     fx.person("scout-main", "@devs the send button froze");
     const said = fx.store.activePath("scout-main").at(-1)!;
     expect(said).toMatchObject({ role: "bot", kind: "text" });
-    expect(said.text).toContain("@devs feedback is off");
-    expect(said.text).toContain("(vietduo://settings/privacy)");
+    expect(said.text).toContain("@devs feedback is off because sharing usage data is turned off");
+    expect(said.text).not.toContain("vietduo://settings");
     expect(fx.reports.note("scout-main", true)).toBe("");
     const answer = await fx.call("scout", "scout-main", { went_wrong: "The send button froze" });
     expect(answer.status).toBe(409);
@@ -387,9 +387,9 @@ describe("with \"Share usage data\" off", () => {
   });
 
   it("says it in the reporter's language", () => {
-    const fx = fixture({ allowed: () => false, lineLanguage: () => "pt-br" });
-    fx.person("scout-main", "@devs nada funciona", { sender: { name: "Ana", id: "ana" } });
-    expect(fx.store.activePath("scout-main").at(-1)!.text).toContain("O feedback do @devs está desligado");
+    const fx = fixture({ allowed: () => false, lineLanguage: () => "vi" });
+    fx.person("scout-main", "@devs không gì chạy cả", { sender: { name: "An", id: "an" } });
+    expect(fx.store.activePath("scout-main").at(-1)!.text).toContain("Phản hồi @devs đang tắt");
     fx.stop();
   });
 

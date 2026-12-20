@@ -14255,7 +14255,7 @@
   "settings.notificationStatus.testTitle": "{app} can notify you",
   "settings.notificationStatus.testBody": "You'll see one like this when a bot finishes or needs you.",
   "helperIntro.chip.notify": "Turn on notifications",
-  "server.reports.off": "@devs feedback is off, so nothing was sent to the VietDuo team. To send reports, turn on Share usage data in [Settings → Privacy]({link}).",
+  "server.reports.usageDataOff": "@devs feedback is off because sharing usage data is turned off for this VietDuo, so nothing was sent to the VietDuo team.",
   "settings.privacy.usageData.title": "Share usage data",
   "settings.privacy.usageData.subtitle": "Anonymous usage data helps improve VietDuo. Never your messages, files or keys. Turning this off also turns off @devs feedback.",
   "settings.privacy.link": "What each one sends",

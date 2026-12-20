@@ -13229,7 +13229,6 @@
   "skills.request.legacyCreate": "Bu teklif daha eski bir yapı tarafından oluşturuldu ve güvenli bir şekilde uygulanamaz. Reddedin, ardından bottan beceriyi tekrar yaratmasını isteyin.",
   "shortcuts.toggle-inbox": "Gelen kutusunu aç veya kapat",
   "shortcuts.toggle-notifications": "Bildirimleri aç veya kapat (bildirim akışı açıkken)",
-  "server.reports.off": "@devs geri bildirimi kapalı, bu yüzden VietDuo ekibine hiçbir şey gönderilmedi. Rapor göndermek için [Ayarlar → Gizlilik]({link}) bölümünde Kullanım verilerini paylaş seçeneğini açın.",
   "settings.privacy.usageData.title": "Kullanım verilerini paylaş",
   "settings.privacy.usageData.subtitle": "Anonim kullanım verileri VietDuo'u geliştirmeye yardımcı olur. Mesajlarınız, dosyalarınız veya anahtarlarınız asla gönderilmez. Bunu kapatmak @devs geri bildirimini de kapatır.",
   "settings.privacy.link": "Her biri ne gönderir",

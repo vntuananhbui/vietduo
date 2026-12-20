@@ -13703,7 +13703,6 @@
   "engineSetup.grok.invalidChallenge": "O Grok não devolveu um link e um código de login válidos da xAI. Cancele e tente novamente.",
   "botAccess.tools.grok": "A seleção nativa da CLI do Grok requer a versão 1.0.41. Para ferramentas MCP, permita também native:search_tool e native:use_tool, ou use o Pi.",
   "planUsage.noAccounts": "Nenhuma conta do Claude, do Codex ou do Grok Build está configurada.",
-  "server.reports.off": "O feedback do @devs está desligado, então nada foi enviado à equipe do VietDuo. Para enviar relatórios, ative Compartilhar dados de uso em [Configurações → Privacidade]({link}).",
   "settings.privacy.usageData.title": "Compartilhar dados de uso",
   "settings.privacy.usageData.subtitle": "Dados de uso anônimos ajudam a melhorar o VietDuo. Nunca suas mensagens, arquivos ou chaves. Desligar isto também desliga o feedback do @devs.",
   "settings.privacy.link": "O que cada um envia",

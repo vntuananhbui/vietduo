@@ -7141,7 +7141,6 @@
   "shortcuts.focus-composer": "Enfocar la entrada del chat",
   "shortcuts.toggle-inbox": "Abrir o cerrar la bandeja de entrada",
   "shortcuts.toggle-notifications": "Abrir o cerrar las notificaciones (con el panel de notificaciones activado)",
-  "server.reports.off": "Los comentarios de @devs están desactivados, así que no se envió nada al equipo de VietDuo. Para enviar informes, activa Compartir datos de uso en [Ajustes → Privacidad]({link}).",
   "settings.privacy.usageData.title": "Compartir datos de uso",
   "settings.privacy.usageData.subtitle": "Los datos de uso anónimos ayudan a mejorar VietDuo. Nunca tus mensajes, archivos ni claves. Al desactivarlo también se desactivan los comentarios de @devs.",
   "settings.privacy.link": "Qué envía cada uno",

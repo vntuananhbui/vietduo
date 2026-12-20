@@ -2205,7 +2205,6 @@
   "settings.notificationStatus.testBody": "وقتی یک بات کارش تمام شود یا به تو نیاز داشته باشد، اعلانی مثل این می‌بینی.",
   "helperIntro.chip.notify": "روشن کردن اعلان‌ها",
   "devicesPage.add.computer": "کامپیوتر",
-  "server.reports.off": "بازخورد ‎@devs خاموش است، بنابراین چیزی برای تیم VietDuo فرستاده نشد. برای فرستادن گزارش، «اشتراک‌گذاری داده‌های استفاده» را در [تنظیمات ← حریم خصوصی]({link}) روشن کنید.",
   "settings.privacy.usageData.title": "اشتراک‌گذاری داده‌های استفاده",
   "settings.privacy.usageData.subtitle": "داده‌های ناشناس استفاده به بهتر شدن VietDuo کمک می‌کند. هرگز پیام‌ها، فایل‌ها یا کلیدهای شما نه. خاموش کردن این گزینه بازخورد ‎@devs را هم خاموش می‌کند.",
   "settings.privacy.link": "هر کدام چه چیزی می‌فرستد",

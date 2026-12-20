@@ -14042,7 +14042,6 @@
   "settings.notificationStatus.testTitle": "{app} kan je meldingen sturen",
   "settings.notificationStatus.testBody": "Je ziet een melding zoals deze als een bot klaar is of je nodig heeft.",
   "helperIntro.chip.notify": "Meldingen aanzetten",
-  "server.reports.off": "@devs-feedback staat uit, dus er is niets naar het VietDuo-team verstuurd. Zet Gebruiksgegevens delen aan in [Instellingen → Privacy]({link}) om meldingen te versturen.",
   "settings.privacy.usageData.title": "Gebruiksgegevens delen",
   "settings.privacy.usageData.subtitle": "Anonieme gebruiksgegevens helpen VietDuo te verbeteren. Nooit je berichten, bestanden of sleutels. Als je dit uitzet, gaat @devs-feedback ook uit.",
   "settings.privacy.link": "Wat elk ervan verstuurt",

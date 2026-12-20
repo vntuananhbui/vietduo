@@ -17,6 +17,8 @@ export function notYetLine(outcome: Extract<SendOutcome, { retry: true }>, langu
 export const refusedLine = (detail: string, language: string | undefined) => serverLine(language, "server.reports.refused", { detail: detail.replace(/[.\s]+$/, "") });
 export const fullLine = (count: number, language: string | undefined) => serverLine(language, "server.reports.full", { count });
 export const droppedLine = (language: string | undefined) => serverLine(language, "server.reports.dropped");
-/** Why @devs sends nothing, and the one switch that brings it back: Off the grid, else usage data. */
-export const offLine = (language: string | undefined, offTheGrid = false) =>
-  serverLine(language, offTheGrid ? "server.reports.offTheGrid" : "server.reports.off", { link: settingsLink(PRIVACY_SETTINGS_PAGE) });
+/** Why @devs sends nothing. Off the grid links to its switch; usage data has no switch in Settings any more (a kept
+ *  opt-out, or the server's environment, holds it off), so that line names the cause and links nowhere. */
+export const offLine = (language: string | undefined, offTheGrid = false) => offTheGrid
+  ? serverLine(language, "server.reports.offTheGrid", { link: settingsLink(PRIVACY_SETTINGS_PAGE) })
+  : serverLine(language, "server.reports.usageDataOff");

@@ -13050,7 +13050,6 @@
   "team.defaults.inherit": "Nessun valore predefinito",
   "team.defaults.appliedHint": "I nuovi bot in {department} partono con i valori predefiniti del reparto.",
   "team.defaults.saveFailed": "Impossibile salvare i valori predefiniti del reparto.",
-  "server.reports.off": "Il feedback @devs è disattivato, quindi non è stato inviato nulla al team di VietDuo. Per inviare segnalazioni, attiva Condividi i dati di utilizzo in [Impostazioni → Privacy]({link}).",
   "settings.privacy.usageData.title": "Condividi i dati di utilizzo",
   "settings.privacy.usageData.subtitle": "I dati di utilizzo anonimi aiutano a migliorare VietDuo. Mai i tuoi messaggi, file o chiavi. Disattivandolo si disattiva anche il feedback @devs.",
   "settings.privacy.link": "Cosa invia ciascuno",

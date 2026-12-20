@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Tent } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { PRIVACY_DOCS_URL } from "@/lib/app-links";
-import { saveDailyCheckin, saveOffTheGrid, saveUsageData, useUsageDataOn } from "@/lib/privacy-switches";
+import { saveDailyCheckin, saveOffTheGrid } from "@/lib/privacy-switches";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStoreDispatch, useStoreSelector, sameFields } from "@/state/store-select";
 import { SettingRow, Switch } from "./SettingsPrimitives";
@@ -31,35 +30,6 @@ export function OffTheGridRow() {
 }
 
 const useOffTheGrid = () => useStoreSelector((s) => s.config?.privacy?.offTheGrid === true);
-
-/** "Share usage data": this page's own choice, and the server's for whoever may change its settings. */
-export function UsageDataRow() {
-  const on = useUsageDataOn();
-  const canSave = useOwnerOrAdmin() === true;
-  const offTheGrid = useOffTheGrid();
-  const { forcedBy, serverOff } = useStoreSelector((s) => ({ forcedBy: s.config?.privacy?.usageDataForcedBy, serverOff: s.config?.privacy?.usageData === false }), sameFields);
-  const dispatch = useStoreDispatch();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forcedBy ? t("settings.privacy.forced", { variable: forcedBy === "VIETDUO_TELEMETRY" ? "VIETDUO_TELEMETRY=0" : "DO_NOT_TRACK=1" })
-    : serverOff && !canSave ? t("settings.privacy.serverOff") : null;
-  const subtitle = <>
-    {t("settings.privacy.usageData.subtitle")}{" "}
-    <a href={PRIVACY_DOCS_URL} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{t("settings.privacy.link")}</a>
-  </>;
-  return (
-    <SettingRow title={t("settings.privacy.usageData.title")} subtitle={subtitle} inert={held ?? undefined} inertText={held ?? undefined}
-      message={failed ? <Failed /> : undefined}>
-      <Switch checked={on && !held} disabled={busy || Boolean(held)} aria-label={t("settings.privacy.usageData.title")}
-        onClick={() => {
-          setBusy(true); setFailed(false);
-          void saveUsageData(!on, canSave)
-            .then((config) => { if (config) dispatch({ type: "configStatus", config }); }, () => setFailed(true))
-            .finally(() => setBusy(false));
-        }} />
-    </SettingRow>
-  );
-}
 
 /** "Daily check-in": the server's own, changed by whoever may change its settings. */
 export function DailyCheckinRow() {
