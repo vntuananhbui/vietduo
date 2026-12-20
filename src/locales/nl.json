@@ -8270,8 +8270,6 @@
   "localApps.section.cloud": "In deze Cloud",
   "localApps.empty": "Vraag een bot om een pagina te maken en kies dan Bewaren als app.",
   "localApps.emptyTitle": "Nog geen bewaarde apps",
-  "localApps.emptyAll.title": "Nog geen apps",
-  "localApps.emptyAll.body": "Vraag een bot om een pagina te maken en bewaar die dan als app of publiceer hem.",
   "localApps.loadFailed": "Je apps kunnen niet worden geladen.",
   "localApps.page.save": "Bewaren als app",
   "localApps.page.saved": "Bewaard · Open",

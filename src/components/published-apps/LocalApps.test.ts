@@ -93,21 +93,22 @@ const menuItem = (name: string) => [...([...document.querySelectorAll("[role=men
   .find((one) => one.textContent?.includes(name))!;
 
 describe("saved apps on the apps page", () => {
-  it("says how to get one when nothing is saved, above the published apps", async () => {
+  it("says how to get one when nothing is saved, and the Published tab shows what's published", async () => {
     saved = [];
     published = [{ id: "page-a", source: "page", title: "Bakery", url: "https://abcdefghijklmnopqrstuvwxyz.vietduo.vn/", bot: { id: "mira", name: "Mira" },
       threadId: "main", publishedAt: NOW, access: "link", canDelete: true }];
     await show();
-    const headings = [...host.querySelectorAll("h2")].map((heading) => heading.textContent);
-    expect(headings.slice(0, 2)).toEqual(["On this computer", "Published"]);
-    expect(host.querySelector("[data-local-apps-empty]")?.textContent).toBe("No saved apps yetAsk a bot to build a page, then Save as app.");
+    expect(host.querySelector("h2")?.textContent).toBe("On this computer");
+    expect(host.querySelector("[data-local-apps-empty]")?.textContent).toBe("No saved apps yetAsk a bot to build a page, then Save as app.Open chat");
+    act(() => button(host, "Published").click());
+    expect(host.querySelector("[data-published-app]")?.querySelector("h2")?.textContent).toBe("Bakery");
   });
 
-  it("shows one empty state, not two, when nothing is saved or published", async () => {
+  it("shows only the local tab's own empty state when nothing is saved, with nothing published on screen", async () => {
     saved = [];
     await show();
-    expect(host.querySelector("[data-apps-empty]")?.textContent).toBe("No apps yetAsk a bot to build a page, then save it as an app or publish it.");
-    expect(host.querySelector("[data-local-apps-empty]")).toBeNull();
+    expect(host.querySelector("[data-local-apps-empty]")?.textContent).toBe("No saved apps yetAsk a bot to build a page, then Save as app.Open chat");
+    expect(host.querySelector("[data-apps-empty]")).toBeNull();
     expect(host.textContent).not.toContain("Nothing published yet");
   });
 

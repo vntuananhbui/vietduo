@@ -20,6 +20,7 @@ import { Switch } from "../SettingsPrimitives";
 import { PrivateDesktopFolders } from "./PrivateDesktopFolders";
 import { KeepDesktopRunning } from "./KeepDesktopRunning";
 import { PhoneAppsCard } from "./PhoneAppsCard";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { ProposalStatus } from "./ProposalStatus";
 import { ToolGroupsCard } from "./ToolGroupsCard";
 import { ToolSelectionCard } from "./ToolSelectionCard";
@@ -757,7 +758,7 @@ export function AccessSection({
         )}
       </div>}
 
-      {shows("phone") && <PhoneAppsCard bot={bot} patch={patch} />}
+      {shows("phone") && CLOUD_FEATURES_ENABLED && <PhoneAppsCard bot={bot} patch={patch} />}
       {bulkOpen && state.bots && <BulkAccessDialog bot={bot} bots={state.bots} sections={state.sections} onClose={() => setBulkOpen(false)} />}
       {shows("mcp") && <McpServersCard bot={bot} patch={patch} />}
       {!draft && shows("tools") && <ToolGroupsCard bot={bot} patch={patch} />}

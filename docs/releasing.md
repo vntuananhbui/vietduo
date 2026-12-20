@@ -1,6 +1,50 @@
 # Releasing
 
-For a normal release, run **Actions → Prepare next release → Run workflow** and
+A VietDuo release is a version on the `releases` branch of the Azure DevOps
+repository, with a tag `vX.Y.Z` and a Vietnamese release note in
+`docs/release-notes/vX.Y.Z.md`. Every release bumps the patch version unless a
+maintainer decides on a minor or major one.
+
+## Cutting a release
+
+1. **Prepare on `dev`.** From the latest `dev`, on a branch
+   `release/vX.Y.Z`:
+   ```sh
+   pnpm release:prepare --dry-run   # read the note it would write
+   pnpm release:prepare             # patch; or: minor, major, X.Y.Z
+   ```
+   It gathers every fragment in `changes/` into
+   `docs/release-notes/vX.Y.Z.md`, grouped into Tính năng mới, Sửa lỗi, Bảo
+   mật, Hiệu năng, Lưu ý khi cập nhật and Ghi chú nội bộ, bumps
+   `package.json`, and deletes the fragments it used. It refuses when
+   `changes/` is empty, when a fragment is invalid, or when the note already
+   exists.
+2. **Review the note.** Keep it short and in Vietnamese. Merge lines that say
+   the same thing; no file names, PR numbers, commit ids or upstream names.
+3. **Commit** `Release vX.Y.Z`, open a PR into `dev`, squash merge it.
+4. **Promote.** Open a PR from `dev` into `releases` (Azure uses
+   [`.azuredevops/pull_request_template/branches/releases.md`](../.azuredevops/pull_request_template/branches/releases.md)),
+   paste the note, and complete it with a merge commit. Never force-push
+   `releases`.
+5. **Tag the merge commit on `releases`.** After the `dev` → `releases` PR
+   completes, put an annotated tag `vX.Y.Z` on that merge commit on
+   `releases` and push the tag:
+   ```sh
+   git fetch azure releases
+   git tag -a vX.Y.Z -m "Release vX.Y.Z" azure/releases
+   git push azure vX.Y.Z
+   ```
+6. **Close the loop.** Move the release's work items to Done.
+
+The scheduled upstream sync follows the same steps: each sync PR carries its
+own fragment(s), and its release goes through `pnpm release:prepare`.
+
+## Building installers (GitHub mirror)
+
+Installers are still built by the GitHub Actions workflows on the GitHub
+mirror. Everything below describes those workflows.
+
+For a normal GitHub build, run **Actions → Prepare next release → Run workflow** and
 choose a patch, minor, or custom version. It opens a tiny version-bump PR;
 merging that PR automatically starts **Release** and assembles a draft from the
 exact merge commit. Review and publish the draft when it is ready.

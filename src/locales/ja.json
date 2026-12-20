@@ -7701,8 +7701,6 @@
   "localApps.section.cloud": "この Cloud 内",
   "localApps.empty": "ボットにページを作ってもらい、「アプリとして保存」を選んでください。",
   "localApps.emptyTitle": "保存したアプリはまだありません",
-  "localApps.emptyAll.title": "アプリはまだありません",
-  "localApps.emptyAll.body": "ボットにページを作ってもらい、アプリとして保存するか公開してください。",
   "localApps.loadFailed": "アプリを読み込めませんでした。",
   "localApps.page.save": "アプリとして保存",
   "localApps.page.saved": "保存済み · 開く",

@@ -28,7 +28,7 @@ import { networkLine, shortName, sshAliasOfAnchor } from "../../devices/device-w
 import { AlwaysOnHomeSection } from "../../AlwaysOnHomeSection";
 import { ConfirmDialog } from "../../ConfirmDialog";
 import { PhoneControls } from "../../PairedPhones";
-import { OpenCodeRow, PairPhoneSteps, ReachSection, RouteNotices, setCompanionTailscale, shouldResumePausedAddress, type PairAsk } from "../../PhoneDevicesSection";
+import { OpenCodeRow, PairPhoneSteps, reachTitle, ReachSection, RouteNotices, setCompanionTailscale, shouldResumePausedAddress, type PairAsk } from "../../PhoneDevicesSection";
 import { companionAccountBridge, companionBridge, usePhoneSetupController } from "../../PhoneSetupFlow";
 import { canPairDevices, pairingBlockedReason } from "../../ServerPairingCard";
 import { SettingsGroup, SettingsMark } from "../../SettingsPrimitives";
@@ -36,6 +36,7 @@ import { PlaceBadge } from "../SettingsNav";
 import { SettingsSkeletonCard } from "../SettingsStates";
 import { devicesPlaceKey, setDevicesSignal } from "../devices-signal";
 import { useSettingsShell } from "../settings-shell";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 
 /** Tailscale's download page for this computer's system. */
 export function tailscaleDownload(platform: string | undefined): string {
@@ -224,7 +225,8 @@ export function DevicesPage() {
 
   const networkAction = nextNetworkStep(network, { check: () => void check() },
     { busy: c.busy, blocked: Boolean(blocked), platform: window.ogb?.platform });
-  const groups = groupByKind(devices, { all: true }).map((entry) => ({ ...entry, devices: needsFirst(entry.devices) }));
+  const groups = groupByKind(devices, { all: true }).filter((entry) => CLOUD_FEATURES_ENABLED || entry.group !== "phones") // VietDuo: no phone app yet
+    .map((entry) => ({ ...entry, devices: needsFirst(entry.devices) }));
   const needing = groups.flatMap((entry) => entry.devices.filter(needsPerson));
   const networkNeeding = blocked ? null : network;
   const signalPlace = devicesPlaceKey(place);
@@ -365,7 +367,7 @@ export function DevicesPage() {
       tailnetAddress={companion?.tailnetShare?.origin ?? null} start={adding.start} viaKeys={adding.keys} onBack={leave} onConnected={refresh}
       phoneSteps={phoneSteps} advanced={ctx.advanced} setSub={setSub}
       canConnectServer={Boolean(workspaces?.add)} onCheck={() => void check()} checking={c.busy}
-      onGetCloud={workspaces?.add ? () => { setAdding(null); dispatch({ type: "toggleAppSettings", open: false }); void workspaces.add?.("cloud"); } : null} />;
+      onGetCloud={CLOUD_FEATURES_ENABLED && workspaces?.add ? () => { setAdding(null); dispatch({ type: "toggleAppSettings", open: false }); void workspaces.add?.("cloud"); } : null} />;
   }
 
   if (sharing) {
@@ -473,7 +475,7 @@ export function DevicesPage() {
                 <GroupSection key={entry.group} group={entry.group} devices={entry.devices} opened={opened} onAction={onAction} now={now}
                   block={phones ? "phones" : undefined} notes={phones ? phoneNotes : undefined} notice={notice?.group === entry.group ? noticeLine : undefined}
                   lead={phones && ctx.here ? <><PairWithCloudRow />{state && <OpenCodeRow c={c} state={state} />}</> : undefined}
-                  addLabel={phones && !canAddPhone ? null : t(ADD_LABEL[entry.group])}
+                  addLabel={phones && !canAddPhone ? null : t(entry.group === "servers" && !CLOUD_FEATURES_ENABLED ? "devicesPage.addGroup.server" : ADD_LABEL[entry.group])}
                   onAdd={() => startAdding(ADD_KIND[entry.group], `[data-add-group="${entry.group}"]`)} />
               );
             })}
@@ -489,9 +491,9 @@ export function DevicesPage() {
           more={ctx.advanced && !ctx.cloud && canPairDevices(access.session) ? <ComputerNameMore /> : null} />
         {state
           ? <ReachSection c={c} state={state} simple={!ctx.advanced} moreWaysAsked={anchor === "more-ways"} managedBy={blocked} onPair={startPhone} />
-          : <SettingsGroup label={t("phone.reach.title")} block="reach"><SettingsSkeletonCard place={place.name} /><span data-settings-block="more-ways" className="contents" /></SettingsGroup>}
+          : <SettingsGroup label={t(reachTitle())} block="reach"><SettingsSkeletonCard place={place.name} /><span data-settings-block="more-ways" className="contents" /></SettingsGroup>}
         {state
-          ? <AlwaysOnHomeSection c={c} state={state} blocked={blocked} onAddPhone={() => startPhone(null)}
+          ? <AlwaysOnHomeSection c={c} state={state} blocked={blocked} onAddPhone={CLOUD_FEATURES_ENABLED ? () => startPhone(null) : null}
             onAddComputer={() => startAdding("computer", "[data-always-on-add-computer]")} onConnect={() => startAdding("server", "[data-always-on-connect]")} />
           : <span data-settings-block="always-on" className="contents" />}
         {canShare && <AccessList version={accessVersion} onChanged={() => { accessChanged(); refresh(); }}

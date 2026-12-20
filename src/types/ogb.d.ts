@@ -485,6 +485,8 @@ const __APP_VERSION__: string;
       desktopApps?: {
         list(): Promise<Array<{ key: string; botId: string; name: string; description?: string; version?: string; path: string; notes?: string; addedAt: number; missing: boolean }>>;
         open(key: string): Promise<{ ok: true } | { ok: false; reason: "not-found" | "missing" | "failed" }>;
+        /** A data URL of the file's own OS icon (what Finder/Explorer already show), or null when it has none. */
+        icon(key: string): Promise<string | null>;
         reveal(key: string): Promise<boolean>;
         forget(key: string): Promise<boolean>;
       };

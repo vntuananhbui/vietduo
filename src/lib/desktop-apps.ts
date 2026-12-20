@@ -50,6 +50,23 @@ export async function openDesktopApp(key: string): Promise<{ ok: true } | { ok: 
   return apps.open(key);
 }
 
+const icons = new Map<string, Promise<string | null>>();
+const KEPT_ICONS = 40;
+
+/** The file's own OS icon, cached per key for the life of the page (a record's path never changes once registered).
+ * A read that comes back with no icon is never kept: the file could be missing only for the moment (reinstalling,
+ * syncing), so the next mount — a tab switch, say — tries again instead of showing a letter tile forever. */
+export function readDesktopAppIcon(key: string): Promise<string | null> {
+  const cached = icons.get(key);
+  if (cached) return cached;
+  const apps = bridge();
+  const icon = apps ? apps.icon(key).catch(() => null) : Promise.resolve(null);
+  void icon.then((found) => { if (found === null) icons.delete(key); });
+  icons.set(key, icon);
+  while (icons.size > KEPT_ICONS) icons.delete(icons.keys().next().value!);
+  return icon;
+}
+
 export async function revealDesktopApp(key: string): Promise<void> {
   await bridge()?.reveal(key);
 }

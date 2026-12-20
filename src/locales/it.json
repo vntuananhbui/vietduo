@@ -7525,8 +7525,6 @@
   "localApps.section.cloud": "Su questo Cloud",
   "localApps.empty": "Chiedi a un bot di creare una pagina e usa «Salva come app».",
   "localApps.emptyTitle": "Nessuna app salvata",
-  "localApps.emptyAll.title": "Ancora nessuna app",
-  "localApps.emptyAll.body": "Chiedi a un bot di creare una pagina e salvala come app o pubblicala.",
   "localApps.loadFailed": "Impossibile caricare le tue app.",
   "localApps.page.save": "Salva come app",
   "localApps.page.saved": "Salvata · Apri",
