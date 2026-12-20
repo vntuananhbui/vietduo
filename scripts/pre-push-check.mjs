@@ -14,11 +14,24 @@ const RATCHETED = /^(?:server|shared|src|scripts|evals|electron|companion)\/.+\.
 const WORDED = /^(?:src|server)\/.+\.(?:ts|tsx|json)$/;
 const isTest = (file) => /\.test\.[cm]?[jt]sx?$/.test(file) || file.includes("/testing/");
 
-/** The commits this push sends, from the hook's stdin: "<local ref> <local sha> <remote ref> <remote sha>" per line; a delete sends none. */
-export function pushedCommits(stdin) {
+/** What this push sends, from the hook's stdin: "<local ref> <local sha> <remote ref> <remote sha>" per line, as
+ * {sha, remoteRef}; a delete sends none. */
+export function pushedRefs(stdin) {
   return stdin.split("\n").map((line) => line.trim().split(/\s+/))
     .filter((fields) => fields.length === 4 && !/^0+$/.test(fields[1]))
-    .map((fields) => fields[1]);
+    .map((fields) => ({ sha: fields[1], remoteRef: fields[2] }));
+}
+
+/** The commits this push sends. */
+export function pushedCommits(stdin) {
+  return pushedRefs(stdin).map(({ sha }) => sha);
+}
+
+/** The VietDuo rules for one pushed commit, as that commit holds them: "failed" with the output to print, "unknown"
+ * when there is no dev branch to compare with or the check could not run, else "passed". */
+export function rulesVerdict(run) {
+  if (run.error || run.status === 3 || run.status === null) return "unknown";
+  return run.status === 0 ? "passed" : "failed";
 }
 
 /** The commands these files call for; none for a push that changes nothing they read. */
@@ -70,7 +83,7 @@ function runGuards(guards, files, timeout) {
   }
 }
 
-/** The branch pull requests go into: dev on Azure DevOps, else the GitHub mirror's. */
+/** The branch pull requests go into: dev on Azure DevOps, else the GitHub mirror's; null when this clone has none. */
 function baseRef() {
   for (const ref of [process.env.VIETDUO_BASE, "azure/dev", "origin/dev", "origin/main"].filter(Boolean)) {
     try {
@@ -80,32 +93,43 @@ function baseRef() {
       // Not in this clone; try the next name.
     }
   }
-  throw new Error("no dev branch to compare with; fetch dev or set VIETDUO_BASE");
+  return null;
 }
 
 function main() {
   const started = Date.now();
   const head = git("rev-parse", "HEAD").trim();
-  let files = [];
-  for (const sha of pushedCommits(readFileSync(0, "utf8"))) {
-    // The checks read the working tree, so they can only speak for what is checked out.
-    if (sha !== head) {
-      console.log(`pre-push: ${sha.slice(0, 9)} is not checked out here, so CI will check it`);
-      continue;
-    }
-    const base = git("merge-base", baseRef(), sha).trim();
-    files = git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", base, sha).split("\0").filter(Boolean);
+  const pushed = pushedRefs(readFileSync(0, "utf8"));
+  const baseName = baseRef();
+  if (!baseName) {
+    if (pushed.length > 0) console.log("pre-push: no dev branch to compare with, so CI will check this push");
+    return;
   }
-  const present = files.filter((file) => existsSync(file));
-  if (files.length > 0) {
-    const rules = spawnSync("node", ["scripts/check-vietduo.mjs"], { encoding: "utf8", timeout: BUDGET_MS });
-    if (!rules.error && rules.status !== 0) {
+  let files = [];
+  for (const { sha, remoteRef } of pushed) {
+    // The rules read the pushed commit itself, so they speak for every commit this push sends.
+    const rules = spawnSync("node", ["scripts/check-vietduo.mjs"], {
+      encoding: "utf8",
+      timeout: BUDGET_MS,
+      env: { ...process.env, VIETDUO_BASE: baseName, VIETDUO_HEAD: sha, VIETDUO_BRANCH: remoteRef.replace(/^refs\/heads\//, "") },
+    });
+    const verdict = rulesVerdict(rules);
+    if (verdict === "failed") {
       console.error(`${rules.stdout}${rules.stderr}`);
       console.error("pre-push: the VietDuo rules failed (pnpm check:vietduo). Fix them, or push with VIETDUO_SKIP_HOOKS=1.");
       process.exitCode = 1;
       return;
     }
+    if (verdict === "unknown") console.log("pre-push: no dev branch to compare with, so the reviewer will check the VietDuo rules");
+    // The other checks read the working tree, so they can only speak for what is checked out.
+    if (sha !== head) {
+      console.log(`pre-push: ${sha.slice(0, 9)} is not checked out here, so CI will check it`);
+      continue;
+    }
+    const base = git("merge-base", baseName, sha).trim();
+    files = git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", base, sha).split("\0").filter(Boolean);
   }
+  const present = files.filter((file) => existsSync(file));
   for (const { name, command, args, guards } of checksFor(present)) {
     const left = BUDGET_MS - (Date.now() - started);
     if (left <= 0) {

@@ -26,8 +26,14 @@ maintainer decides on a minor or major one.
    [`.azuredevops/pull_request_template/branches/releases.md`](../.azuredevops/pull_request_template/branches/releases.md)),
    paste the note, and complete it with a merge commit. Never force-push
    `releases`.
-5. **Tag** the release commit on `dev` with an annotated tag `vX.Y.Z` and push
-   the tag.
+5. **Tag the merge commit on `releases`.** After the `dev` → `releases` PR
+   completes, put an annotated tag `vX.Y.Z` on that merge commit on
+   `releases` and push the tag:
+   ```sh
+   git fetch azure releases
+   git tag -a vX.Y.Z -m "Release vX.Y.Z" azure/releases
+   git push azure vX.Y.Z
+   ```
 6. **Close the loop.** Move the release's work items to Done.
 
 The scheduled upstream sync follows the same steps: each sync PR carries its

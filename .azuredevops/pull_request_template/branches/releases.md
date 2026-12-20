@@ -15,4 +15,4 @@ Release note: `docs/release-notes/vX.Y.Z.md`
 - [ ] `changes/` holds only README.md (every fragment was gathered)
 - [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass on dev
 - [ ] The release note is short, in Vietnamese, and has no upstream names, PR numbers or commit ids
-- [ ] After merge: tag `vX.Y.Z` on this commit and update the Azure work items
+- [ ] After merge: tag the merge commit on `releases` with an annotated `vX.Y.Z`, push the tag, and update the Azure work items

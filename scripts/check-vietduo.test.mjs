@@ -66,6 +66,11 @@ describe("problemsFor", () => {
     expect(branchCase({ readFile: () => valid.replace("type: fix", "type: bug") }).join("\n")).toMatch(/type "bug"/);
   });
 
+  it("skips only the branch name on a detached HEAD", () => {
+    expect(branchCase({ branch: "HEAD" })).toEqual([]);
+    expect(branchCase({ branch: "HEAD", changed: ["src/a.ts"] }).join("\n")).toMatch(/no release note fragment/);
+  });
+
   it("lets a release branch and the long-lived branches go without a fragment", () => {
     expect(branchCase({ branch: "release/v1.0.3", changed: ["package.json", "docs/release-notes/v1.0.3.md"] })).toEqual([]);
     expect(branchCase({ branch: "dev", changed: ["src/a.ts"] })).toEqual([]);
