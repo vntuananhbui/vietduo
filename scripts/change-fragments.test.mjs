@@ -1,0 +1,121 @@
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { isFragmentPath, nextVersion, parseFragment, readFragments, renderReleaseNote } from "./change-fragments.mjs";
+import { planRelease, withVersion } from "./release-prepare.mjs";
+
+const fragment = (fields, body = "Composer không còn treo khi trình duyệt tự dịch trang.") => {
+  const all = { type: "fix", area: "chat", "work-item": "123", "user-facing": "yes", "data-format": "no", flag: "none", ...fields };
+  return `---\n${Object.entries(all).filter(([, value]) => value !== undefined).map(([key, value]) => `${key}: ${value}`).join("\n")}\n---\n${body}\n`;
+};
+
+describe("parseFragment", () => {
+  it("reads a valid fragment", () => {
+    const { fields, lines, problems } = parseFragment(fragment({}));
+    expect(problems).toEqual([]);
+    expect(fields.type).toBe("fix");
+    expect(lines).toEqual(["Composer không còn treo khi trình duyệt tự dịch trang."]);
+  });
+
+  it("reads several bullet lines and ignores trailing comments in the front matter", () => {
+    const text = "---\ntype: feature   # a comment\narea: bot\nwork-item: none\nuser-facing: yes\ndata-format: no\nflag: none\n---\n- Một\n- Hai\n";
+    expect(parseFragment(text)).toMatchObject({ lines: ["Một", "Hai"], problems: [] });
+  });
+
+  it("names each problem", () => {
+    const { problems } = parseFragment(fragment({ type: "feat", "work-item": "AB#1", "user-facing": "maybe", flag: undefined }, ""));
+    expect(problems.join("\n")).toMatch(/type "feat"/);
+    expect(problems.join("\n")).toMatch(/work-item "AB#1"/);
+    expect(problems.join("\n")).toMatch(/user-facing "maybe"/);
+    expect(problems.join("\n")).toMatch(/missing "flag:"/);
+    expect(problems.join("\n")).toMatch(/no release note line/);
+  });
+
+  it("refuses PR numbers in the note and a file without front matter", () => {
+    expect(parseFragment(fragment({}, "Sửa lỗi trong PR 530")).problems).toHaveLength(1);
+    expect(parseFragment(fragment({}, "Sửa #530")).problems).toHaveLength(1);
+    expect(parseFragment("Chỉ có chữ").problems[0]).toMatch(/front matter/);
+  });
+});
+
+describe("isFragmentPath", () => {
+  it("takes markdown files directly in changes/ except the README", () => {
+    expect(isFragmentPath("changes/123-x.md")).toBe(true);
+    expect(isFragmentPath("changes/README.md")).toBe(false);
+    expect(isFragmentPath("changes/sub/1.md")).toBe(false);
+    expect(isFragmentPath("docs/changes/1.md")).toBe(false);
+  });
+});
+
+describe("renderReleaseNote", () => {
+  it("groups lines by section and keeps internal, flagged and data-format changes apart", () => {
+    const parsed = [
+      fragment({ type: "feature" }, "Tính năng A"),
+      fragment({}, "Lỗi B"),
+      fragment({ type: "security" }, "Bảo mật C"),
+      fragment({ type: "internal", "user-facing": "no" }, "Nội bộ D"),
+      fragment({ type: "feature", flag: "cloud" }, "Cloud E"),
+      fragment({ type: "fix", "data-format": "yes" }, "Dữ liệu F"),
+    ].map((text) => parseFragment(text));
+    expect(renderReleaseNote("1.0.3", parsed)).toBe([
+      "# VietDuo 1.0.3",
+      "",
+      "## Tính năng mới\n- Tính năng A",
+      "",
+      "## Sửa lỗi\n- Lỗi B\n- Dữ liệu F",
+      "",
+      "## Bảo mật\n- Bảo mật C",
+      "",
+      "## Lưu ý khi cập nhật\nBản này đổi cách lưu dữ liệu. Bản trước vẫn đọc được dữ liệu mới, nhưng hãy sao lưu trước khi cập nhật.\n- Dữ liệu F",
+      "",
+      "## Ghi chú nội bộ\n- Nội bộ D\n- Cloud E (đang ẩn sau cờ `cloud`)",
+      "",
+    ].join("\n"));
+  });
+});
+
+describe("nextVersion", () => {
+  it("bumps patch by default, or minor, major or an exact later version", () => {
+    expect(nextVersion("1.0.2")).toBe("1.0.3");
+    expect(nextVersion("1.0.2", "minor")).toBe("1.1.0");
+    expect(nextVersion("1.0.2", "major")).toBe("2.0.0");
+    expect(nextVersion("1.0.2", "1.2.0")).toBe("1.2.0");
+    expect(() => nextVersion("1.0.2", "1.0.2")).toThrow(/not above/);
+    expect(() => nextVersion("1.0.2", "next")).toThrow(/not a version/);
+  });
+});
+
+describe("release:prepare", () => {
+  const checkout = (files) => {
+    const root = mkdtempSync(join(tmpdir(), "vd-release-"));
+    mkdirSync(join(root, "changes"));
+    mkdirSync(join(root, "docs/release-notes"), { recursive: true });
+    writeFileSync(join(root, "package.json"), '{\n  "name": "vietduo",\n  "version": "1.0.2",\n  "private": true\n}\n');
+    writeFileSync(join(root, "changes/README.md"), "# how\n");
+    for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
+    return root;
+  };
+
+  it("plans the note, the version and the fragments to remove, keeping package.json's formatting", () => {
+    const root = checkout({ "changes/2-b.md": fragment({}, "Lỗi B"), "changes/1-a.md": fragment({ type: "feature" }, "Tính năng A") });
+    const plan = planRelease(root);
+    expect(plan.version).toBe("1.0.3");
+    expect(plan.notePath).toBe("docs/release-notes/v1.0.3.md");
+    expect(plan.fragments).toEqual(["changes/1-a.md", "changes/2-b.md"]);
+    expect(plan.note).toBe("# VietDuo 1.0.3\n\n## Tính năng mới\n- Tính năng A\n\n## Sửa lỗi\n- Lỗi B\n");
+    expect(plan.packageText).toBe(readFileSync(join(root, "package.json"), "utf8").replace("1.0.2", "1.0.3"));
+    expect(readFragments(root)).toHaveLength(2);
+  });
+
+  it("refuses an empty changes/, a broken fragment and an existing note", () => {
+    expect(() => planRelease(checkout({}))).toThrow(/no fragment/);
+    expect(() => planRelease(checkout({ "changes/1-a.md": fragment({ type: "oops" }) }))).toThrow(/type "oops"/);
+    expect(() => planRelease(checkout({ "changes/1-a.md": fragment({}), "docs/release-notes/v1.0.3.md": "# old\n" }))).toThrow(/already exists/);
+  });
+
+  it("refuses a package.json without a version", () => {
+    expect(() => withVersion('{ "name": "x" }', "1.0.0")).toThrow(/no version/);
+  });
+});

@@ -1,21 +1,94 @@
 # Contributing to VietDuo
 
-Thanks for wanting to help — community PRs have already shipped in this repo, and more are welcome.
-This file tells you how to get a working dev setup, what the codebase expects from a change, and what
-makes a PR easy to merge. Read it once before opening anything; it's short on purpose.
+This file is the working agreement for everyone who changes VietDuo, people and
+coding agents alike: how a change travels from a branch to a release, the rules
+the code must keep, and how to prove it works. Read it once before your first
+pull request.
 
-## Ground rules
+## The VietDuo rules
 
-- **Small, focused PRs.** One concern per PR. A PR that ports a platform *and* adds a feature *and*
-  refactors will be asked to split. Big changes: open an issue first and agree on the approach.
-- **Match the altitude.** This codebase is deliberately small and direct — plain Node, no frameworks
-  on the server, one store, one event bus. Don't introduce a dependency where thirty lines of code
-  will do. New runtime dependencies need a reason in the PR description.
-- **Keep it green.** `pnpm typecheck && pnpm test` must pass. Server changes need tests (see below).
-- **UI changes follow [`DESIGN.md`](DESIGN.md).** Tokens, type, spacing, components, words and
-  states. Before/after screenshots in Midnight and Daylight go in the PR body; video for anything animated.
-  With `pnpm dev` running, `pnpm shots '/room-card-preview.html?state=memory' --name before` saves them at
-  390, 768 and 1440 wide in both skins to `shots/`.
+These hold for every change. The ones a machine can check are checked by
+`pnpm check:vietduo` (and the pre-push hook that runs it); the rest are on the
+reviewer.
+
+1. **No upstream brand.** VietDuo is a fork, but its code, docs, strings,
+   commit messages and release notes never add the upstream project's name or
+   its short forms. `pnpm check:vietduo` rejects them on added lines. The only
+   places allowed to name it are the sync tooling in `scripts/upstream/` and
+   `NOTICE`.
+2. **No upstream history.** Never merge, cherry-pick or rebase upstream commits
+   into VietDuo, and never bring upstream authors along. Upstream changes arrive
+   as one VietDuo commit made by the sync tooling (`scripts/upstream/`), which
+   records the upstream commit it came from in `.upstream-sync`.
+3. **Every PR carries its release note.** Add one fragment in `changes/` (see
+   [`changes/README.md`](changes/README.md)). It is the only source of the
+   release notes, so a change without one ships without a word about it.
+4. **Unfinished or unused features hide behind a flag that is off by default**
+   (the VietDuo Cloud, team and phone surfaces are examples). Say so in the
+   fragment's `flag:` field.
+5. **No chat content leaves the user's machine for our servers.** Telemetry and
+   reports carry counts and metadata, never messages or files.
+6. **What version N writes, version N-1 can read.** See
+   [Changing how data is stored](#changing-how-data-is-stored); set
+   `data-format: yes` in the fragment when you touch stored data.
+7. **User-facing strings go through `t("…")`** with English as the source and a
+   Vietnamese translation; run `pnpm i18n:check`.
+8. **Small, focused PRs.** One concern per PR. A PR that ports a platform *and*
+   adds a feature *and* refactors will be asked to split. New runtime
+   dependencies need a reason in the PR description.
+9. **UI changes follow [`DESIGN.md`](DESIGN.md)**, and comments follow
+   [`AGENTS.md`](AGENTS.md#comments).
+
+## From branch to release
+
+The repository lives on Azure DevOps:
+`https://dev.azure.com/casanos/qaci-duo/_git/vietduo`. It has two long-lived
+branches: `dev`, where all work lands, and `releases`, which only ever receives
+`dev`. The GitHub repository is a mirror that runs the installer builds.
+
+1. **Work item.** Every change starts from an Azure Boards work item
+   (project `qaci-duo`). Small chores may use `none`.
+2. **Branch** from the latest `dev`:
+   `feature/<work item>-<slug>`, `fix/<work item>-<slug>`, `chore/…`, `docs/…`,
+   `sync/upstream-<date>` for upstream syncs, `release/vX.Y.Z` for a release.
+3. **Code and test** following the rules above and [Testing a change](#testing-a-change).
+4. **Fragment.** Add `changes/<work item>-<slug>.md`.
+5. **Check locally:**
+   ```sh
+   pnpm typecheck && pnpm lint && pnpm test && pnpm check:vietduo
+   ```
+6. **Pull request into `dev`.** Azure fills in the template from
+   [`.azuredevops/pull_request_template.md`](.azuredevops/pull_request_template.md).
+   Title: `AB#<work item> <type>: <summary>`, where type is `feat`, `fix`,
+   `perf`, `security`, `docs`, `chore` or `sync`; `AB#` links the work item.
+   Fill in every section; "How it was tested" and "Evidence" are what review is
+   based on.
+7. **Review and squash merge.** One commit per PR on `dev`. Resolve every
+   comment before completing.
+8. **Release.** See [`docs/releasing.md`](docs/releasing.md): `pnpm
+   release:prepare` gathers the fragments into `docs/release-notes/vX.Y.Z.md`
+   and bumps the patch version; `dev` then goes to `releases` and gets the tag.
+
+Versions: every release bumps the patch (1.0.3, 1.0.4, …). A minor or major
+bump is a maintainer's decision.
+
+## Testing a change
+
+Every PR runs `pnpm typecheck`, `pnpm lint` and `pnpm test` locally and says so
+in "How it was tested". There is no Azure pipeline yet, so these local runs are
+the gate: do not open a PR on red.
+
+What else a change needs depends on what it touches:
+
+| Change | Also required | Evidence in the PR |
+| --- | --- | --- |
+| Server, bots, conversations | A colocated test (see [Tests](#tests)); the recipe in [`docs/verification/`](docs/verification/README.md) against an isolated fixture, never the live app | Commands and output |
+| UI | [`DESIGN.md`](DESIGN.md); `pnpm shots` at 390, 768 and 1440 wide in Midnight and Daylight; `pnpm i18n:check` | Before/after screenshots, video for anything animated |
+| Desktop shell (`electron/`) | `pnpm check:electron`; launch the real app on macOS, and on Windows when Windows code changed | OS tested, screenshots or video |
+| Stored data or the installer | `server/data-format.test.ts` green; open old data with the new build and new data with the previous build | The steps tried |
+| MCP tools, agents catalog | Flat schemas (see [MCP tool schemas](#mcp-tool-schemas)); goldens updated with `UPDATE_AGENTS_CATALOG_GOLDENS=1` and the diff reviewed | The golden diff |
+| Upstream sync | Goldens regenerated, conflicts read, `pnpm check:vietduo` green | The sync's fragment(s) |
+| Bug fix | A test that reproduces the bug: red before the fix, green after | The test's name |
 
 ## Dev setup
 
@@ -25,7 +98,7 @@ and logged in. macOS is the primary release platform and Ubuntu 24.04 x64 is the
 the harness server itself is portable Node and the test suite runs on macOS, Linux, and Windows.
 
 ```sh
-git clone https://github.com/vntuananhbui/vietduo && cd VietDuo
+git clone https://dev.azure.com/casanos/qaci-duo/_git/vietduo && cd vietduo
 pnpm install
 
 pnpm dev:server    # harness server → 127.0.0.1:8799
@@ -357,30 +430,11 @@ API keys are write-only: they land in `~/.vietduo/config.json` via `PUT /api/con
 only ever reports `configured` booleans. Keep it that way — no logging keys, no echoing them in
 responses or events, no baking them into argv where another local process could read them.
 
-## Downstream forks and release ownership
-
-Changes prepared in a downstream fork should keep provenance in the pull request, not add
-fork-specific branding or ownership claims to the upstream source tree. Record the exact upstream
-commit used as the comparison base, the head branch, and the checks run after the final rebase.
-
-Fork maintainers own the binaries and update channels they publish. Before distributing a fork,
-review the application name and identifiers, signing configuration, update metadata, and every
-`electron-builder` publish target. Never upload fork artifacts or update metadata to the official
-VietDuo release repository, and never change the upstream publish target in a feature PR unless
-that release migration was explicitly agreed with the maintainer.
-
-An upstream PR should contain only the portable product change. Keep local build paths, account
-names, credentials, private endpoints, machine-specific configuration, and fork-only release notes
-out of its commits and screenshots.
-
-## Contribution licensing
-
-- No DCO sign-off or CLA is required. Submit only code you wrote or have the
-  right to contribute under the applicable project license.
-- The cloud seam and the licensing files have code owners; a maintainer
-  review is required there.
-
 ## CI, in one glance
+
+CI runs on GitHub Actions for the GitHub mirror only; Azure DevOps has no
+pipeline yet, so the local checks above are the gate for pull requests into
+`dev`.
 
 Every PR runs locale validation (`pnpm i18n:check`), lint, CI-selection tests,
 verification-documentation checks, and the required `CI` gate. The changed files
@@ -405,8 +459,8 @@ Provider fakes under `server/testing/fake-*.ts` must stay dependency-free: they 
 
 ## Before you open the PR
 
-- [ ] `pnpm typecheck` and `pnpm test` pass
-- [ ] `pnpm lint` passes
+- [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass
+- [ ] `pnpm check:vietduo` passes: branch name, a valid `changes/` fragment, no upstream brand words
 - [ ] Locale changes pass `pnpm i18n:check` and have been reviewed by a speaker
 - [ ] `pnpm check:electron` passes for desktop-shell changes
 - [ ] Ubuntu packaging changes pass `pnpm package:linux` and `node scripts/verify-linux-package.mjs`
@@ -414,9 +468,7 @@ Provider fakes under `server/testing/fake-*.ts` must stay dependency-free: they 
 - [ ] No `dist-server/` churn, no lockfile churn beyond your actual dependency change
 - [ ] macOS-only code is platform-gated; nothing breaks the packaged app
 - [ ] UI changes follow [`DESIGN.md`](DESIGN.md) and include before/after screenshots
-
-By contributing you agree your contributions are licensed under the
-[Apache License, Version 2.0](LICENSE).
+- [ ] The PR template is filled in, with the evidence
 
 ## Moving code out of server/index.ts
 

@@ -6,6 +6,27 @@ isolated fixture; never verify mutations against the user's live app or data.
 
 UI changes follow [`DESIGN.md`](DESIGN.md).
 
+## Working on VietDuo
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) is the agreement every change follows.
+The parts an agent misses most often:
+
+- Branch from the latest `dev` as `feature/<work item>-<slug>` or
+  `fix/<work item>-<slug>`; pull requests go to `dev` on Azure DevOps, never
+  to `releases`.
+- Add one release note fragment in `changes/` (format in
+  [`changes/README.md`](changes/README.md)): one line in Vietnamese, from the
+  user's side, no file names, PR numbers or upstream names.
+- Never add the upstream project's name or its short forms, and never bring
+  upstream commits or authors into the history. Upstream changes come only
+  through `scripts/upstream/`.
+- Features that are not ready, or that VietDuo does not use, go behind a flag
+  that is off by default.
+- Before you say a change is done, run
+  `pnpm typecheck && pnpm lint && pnpm test && pnpm check:vietduo` and fill in
+  "How it was tested" and "Evidence" in the pull request with what you ran and
+  what you saw. A bug fix brings a test that fails without it.
+
 ## Comments
 
 Write a comment only for what the code cannot say:

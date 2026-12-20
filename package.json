@@ -26,6 +26,8 @@
     "lint": "oxlint --deny-warnings .",
     "check:contrast": "node scripts/check-skin-contrast.mjs",
     "check:layers": "node scripts/check-layer-imports.mjs",
+    "check:vietduo": "node scripts/check-vietduo.mjs",
+    "release:prepare": "node scripts/release-prepare.mjs",
     "dev:doctor": "node scripts/doctor.mjs",
     "i18n:check": "node scripts/generate-locale.mjs --check",
     "dev": "vite",

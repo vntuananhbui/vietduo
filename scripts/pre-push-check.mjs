@@ -1,6 +1,6 @@
 // What the pre-push hook checks: only the files the push changes, in seconds. CI still checks everything. This stops
 // the failures that are certain on every platform before they cost a CI run. Only a finding about this push stops it: no
-// origin/main, a dependency out of step, the time budget running out or main's own red all leave the push to CI.
+// dev branch, a dependency out of step, the time budget running out or main's own red all leave the push to CI.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -70,6 +70,19 @@ function runGuards(guards, files, timeout) {
   }
 }
 
+/** The branch pull requests go into: dev on Azure DevOps, else the GitHub mirror's. */
+function baseRef() {
+  for (const ref of [process.env.VIETDUO_BASE, "azure/dev", "origin/dev", "origin/main"].filter(Boolean)) {
+    try {
+      git("rev-parse", "--verify", "--quiet", `${ref}^{commit}`);
+      return ref;
+    } catch {
+      // Not in this clone; try the next name.
+    }
+  }
+  throw new Error("no dev branch to compare with; fetch dev or set VIETDUO_BASE");
+}
+
 function main() {
   const started = Date.now();
   const head = git("rev-parse", "HEAD").trim();
@@ -80,10 +93,19 @@ function main() {
       console.log(`pre-push: ${sha.slice(0, 9)} is not checked out here, so CI will check it`);
       continue;
     }
-    const base = git("merge-base", "origin/main", sha).trim();
+    const base = git("merge-base", baseRef(), sha).trim();
     files = git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", base, sha).split("\0").filter(Boolean);
   }
   const present = files.filter((file) => existsSync(file));
+  if (files.length > 0) {
+    const rules = spawnSync("node", ["scripts/check-vietduo.mjs"], { encoding: "utf8", timeout: BUDGET_MS });
+    if (!rules.error && rules.status !== 0) {
+      console.error(`${rules.stdout}${rules.stderr}`);
+      console.error("pre-push: the VietDuo rules failed (pnpm check:vietduo). Fix them, or push with VIETDUO_SKIP_HOOKS=1.");
+      process.exitCode = 1;
+      return;
+    }
+  }
   for (const { name, command, args, guards } of checksFor(present)) {
     const left = BUDGET_MS - (Date.now() - started);
     if (left <= 0) {
