@@ -22,6 +22,10 @@ The parts an agent misses most often:
   through `scripts/upstream/`.
 - Features that are not ready, or that VietDuo does not use, go behind a flag
   that is off by default.
+- `apps/admin-dashboard/` is the internal admin dashboard (static page +
+  `collect.mjs`), not the app: not part of the pnpm workspace, excluded from
+  the upstream sync, and it reads a read-only Azure DevOps token
+  (`AZDO_TOKEN` or `AZDO_PAT`) from the environment only, never committed.
 - Before you say a change is done, run
   `pnpm typecheck && pnpm lint && pnpm test && pnpm check:vietduo` and fill in
   "How it was tested" and "Evidence" in the pull request with what you ran and

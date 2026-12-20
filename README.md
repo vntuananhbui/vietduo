@@ -19,6 +19,16 @@ each provider's native protocol into one canonical runtime event stream.
 | App | `src/` | The chat shell. Server-backed store, one reducer, zero client-side transports. |
 | Desktop | `electron/` | macOS, Windows, and Ubuntu shells with an embedded harness and platform capabilities. |
 
+## Repository layout
+
+This is a monorepo. Besides the app (`src/`, `server/`, `electron/`, `shared/`, `packages/`):
+
+- `apps/admin-dashboard/`: the internal admin dashboard (a static page plus `collect.mjs`, which gathers development
+  activity, downloads and upstream lag into `public/data.json`). Not part of the pnpm workspace and excluded from the
+  upstream sync. Run it with `cd apps/admin-dashboard && node collect.mjs`, then serve `public/`; it needs a read-only
+  Azure DevOps token (`AZDO_TOKEN` or `AZDO_PAT`) in the environment, never committed. See its
+  [README](apps/admin-dashboard/README.md).
+
 See [`docs/`](docs/) for how individual features work (triggers, memory, team sharing, Composio
 connections, the MCP server, self-hosting, and more).
 
