@@ -10,10 +10,10 @@ const OPTIONAL = ["release-note"];
 const YES_NO = ["yes", "no"];
 
 const SECTIONS = [
-  { title: "Tính năng mới", type: "feature" },
-  { title: "Sửa lỗi", type: "fix" },
-  { title: "Bảo mật", type: "security" },
-  { title: "Hiệu năng", type: "performance" },
+  { title: "New features", type: "feature" },
+  { title: "Fixes", type: "fix" },
+  { title: "Security", type: "security" },
+  { title: "Performance", type: "performance" },
 ];
 
 /** A fragment's file name: anything in changes/ ending in .md except the README. */
@@ -83,7 +83,7 @@ export function renderReleaseNote(version, fragments) {
       if (fields["data-format"] === "yes") upgrade.push(line);
       if (fields["release-note"] === "no") continue;
       if (fields["user-facing"] === "no" || fields.type === "internal" || flagged) {
-        internal.push(flagged ? `${line} (đang ẩn sau cờ \`${fields.flag}\`)` : line);
+        internal.push(flagged ? `${line} (hidden behind flag \`${fields.flag}\`)` : line);
         continue;
       }
       sections.get(SECTIONS.find((section) => section.type === fields.type).title).push(line);
@@ -91,8 +91,8 @@ export function renderReleaseNote(version, fragments) {
   }
   const blocks = [`# VietDuo ${version}`];
   for (const [title, items] of sections) if (items.length > 0) blocks.push(`## ${title}\n${items.map((item) => `- ${item}`).join("\n")}`);
-  if (upgrade.length > 0) blocks.push(`## Lưu ý khi cập nhật\nBản này đổi cách lưu dữ liệu. Bản trước vẫn đọc được dữ liệu mới, nhưng hãy sao lưu trước khi cập nhật.\n${upgrade.map((item) => `- ${item}`).join("\n")}`);
-  if (internal.length > 0) blocks.push(`## Ghi chú nội bộ\n${internal.map((item) => `- ${item}`).join("\n")}`);
+  if (upgrade.length > 0) blocks.push(`## Before you update\nThis release changes how data is stored. The previous version can still read the new data, but back up before updating.\n${upgrade.map((item) => `- ${item}`).join("\n")}`);
+  if (internal.length > 0) blocks.push(`## Internal notes\n${internal.map((item) => `- ${item}`).join("\n")}`);
   return `${blocks.join("\n\n")}\n`;
 }
 

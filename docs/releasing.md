@@ -1,7 +1,7 @@
 # Releasing
 
 A VietDuo release is a version on the `releases` branch of the Azure DevOps
-repository, with a tag `vX.Y.Z` and a Vietnamese release note in
+repository, with a tag `vX.Y.Z` and an English release note in
 `docs/release-notes/vX.Y.Z.md`. Every release bumps the patch version unless a
 maintainer decides on a minor or major one.
 
@@ -14,12 +14,12 @@ maintainer decides on a minor or major one.
    pnpm release:prepare             # patch; or: minor, major, X.Y.Z
    ```
    It gathers every fragment in `changes/` into
-   `docs/release-notes/vX.Y.Z.md`, grouped into Tính năng mới, Sửa lỗi, Bảo
-   mật, Hiệu năng, Lưu ý khi cập nhật and Ghi chú nội bộ, bumps
+   `docs/release-notes/vX.Y.Z.md`, grouped into New features, Fixes, Security,
+   Performance, Before you update and Internal notes, bumps
    `package.json`, and deletes the fragments it used. It refuses when
    `changes/` is empty, when a fragment is invalid, or when the note already
    exists.
-2. **Review the note.** Keep it short and in Vietnamese. Merge lines that say
+2. **Review the note.** Keep it short and in English. Merge lines that say
    the same thing; no file names, PR numbers, commit ids or upstream names.
 3. **Commit** `Release vX.Y.Z`, open a PR into `dev`, squash merge it.
 4. **Promote.** Open a PR from `dev` into `releases` (Azure uses

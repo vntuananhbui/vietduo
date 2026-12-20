@@ -41,7 +41,7 @@ describe("parseFragment", () => {
   it("refuses release-note: no on a data-format change, so the backup warning is never hidden", () => {
     const hidden = parseFragment(fragment({ "release-note": "no", "data-format": "yes" }), "changes/1-a.md");
     expect(hidden.problems.join("\n")).toMatch(/release-note: no cannot hide a data-format: yes change/);
-    expect(renderReleaseNote("1.0.3", [hidden])).toContain("## Lưu ý khi cập nhật");
+    expect(renderReleaseNote("1.0.3", [hidden])).toContain("## Before you update");
   });
 
   it("refuses PR numbers in the note and a file without front matter", () => {
@@ -74,15 +74,15 @@ describe("renderReleaseNote", () => {
     expect(renderReleaseNote("1.0.3", parsed)).toBe([
       "# VietDuo 1.0.3",
       "",
-      "## Tính năng mới\n- Tính năng A",
+      "## New features\n- Tính năng A",
       "",
-      "## Sửa lỗi\n- Lỗi B\n- Dữ liệu F",
+      "## Fixes\n- Lỗi B\n- Dữ liệu F",
       "",
-      "## Bảo mật\n- Bảo mật C",
+      "## Security\n- Bảo mật C",
       "",
-      "## Lưu ý khi cập nhật\nBản này đổi cách lưu dữ liệu. Bản trước vẫn đọc được dữ liệu mới, nhưng hãy sao lưu trước khi cập nhật.\n- Dữ liệu F",
+      "## Before you update\nThis release changes how data is stored. The previous version can still read the new data, but back up before updating.\n- Dữ liệu F",
       "",
-      "## Ghi chú nội bộ\n- Nội bộ D\n- Cloud E (đang ẩn sau cờ `cloud`)",
+      "## Internal notes\n- Nội bộ D\n- Cloud E (hidden behind flag `cloud`)",
       "",
     ].join("\n"));
   });
@@ -116,7 +116,7 @@ describe("release:prepare", () => {
     expect(plan.version).toBe("1.0.3");
     expect(plan.notePath).toBe("docs/release-notes/v1.0.3.md");
     expect(plan.fragments).toEqual(["changes/1-a.md", "changes/2-b.md"]);
-    expect(plan.note).toBe("# VietDuo 1.0.3\n\n## Tính năng mới\n- Tính năng A\n\n## Sửa lỗi\n- Lỗi B\n");
+    expect(plan.note).toBe("# VietDuo 1.0.3\n\n## New features\n- Tính năng A\n\n## Fixes\n- Lỗi B\n");
     expect(plan.packageText).toBe(readFileSync(join(root, "package.json"), "utf8").replace("1.0.2", "1.0.3"));
     expect(readFragments(root)).toHaveLength(2);
   });

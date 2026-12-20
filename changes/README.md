@@ -19,7 +19,7 @@ user-facing: yes
 data-format: no
 flag: none
 ---
-Composer không còn treo khi trình duyệt tự dịch trang.
+The composer no longer freezes when the browser auto-translates the page.
 ```
 
 | Field | Values | Meaning |
@@ -34,7 +34,7 @@ Composer không còn treo khi trình duyệt tự dịch trang.
 
 ## The text
 
-- Write in Vietnamese, from the user's point of view: what they see or can do
+- Write in English, from the user's point of view: what they see or can do
   now. One line per change; a fragment may hold several `- ` lines when one PR
   ships several visible changes.
 - No file names, PR numbers, commit ids or names of people.
