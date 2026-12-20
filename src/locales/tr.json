@@ -12697,8 +12697,6 @@
   "localApps.section.cloud": "Bu Bulutta",
   "localApps.empty": "Bir bottan sayfa oluşturmasını isteyin, ardından Uygulama olarak kaydet'i seçin.",
   "localApps.emptyTitle": "Henüz kayıtlı uygulama yok",
-  "localApps.emptyAll.title": "Henüz uygulama yok",
-  "localApps.emptyAll.body": "Bir bottan bir sayfa oluşturmasını isteyin, ardından bunu bir uygulama olarak kaydedin veya yayınlayın.",
   "localApps.loadFailed": "Uygulamalarınız yüklenemedi.",
   "localApps.page.save": "Uygulama olarak kaydet",
   "localApps.page.saved": "Kaydedildi · Açık",

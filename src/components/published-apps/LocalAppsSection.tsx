@@ -23,13 +23,15 @@ export function NoSearchMatches({ query }: { query: string }) {
   return <p className="mt-3 text-[13px] text-ink-secondary">{t("publishedApps.search.noMatches", { query })}</p>;
 }
 
-/** The page's empty state: an icon tile, a title and one line. `big` when nothing at all is on the page yet. */
-export function AppsEmpty({ title, hint, big = false, data }: { title: string; hint: string; big?: boolean; data: string }) {
+/** The page's empty state: an icon tile, a title and one line. `big` when nothing at all is on the page yet.
+ * `onOpenChat`, where given, adds a button to the chat a person would ask a bot to build this in. */
+export function AppsEmpty({ title, hint, big = false, data, onOpenChat }: { title: string; hint: string; big?: boolean; data: string; onOpenChat?: () => void }) {
   return (
     <div {...{ [`data-${data}`]: "" }} className={cn("px-6 text-center", big ? "py-16" : "py-10")}>
       <div aria-hidden="true" className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-accent/10 text-accent"><Grid2x2Plus size={22} /></div>
       <h3 className="text-[17px] font-semibold text-ink">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-balance text-[14px] leading-relaxed text-ink-secondary">{hint}</p>
+      {onOpenChat && <button type="button" className="ui-button ui-button-md mt-4" onClick={onOpenChat}>{t("publishedApps.empty.openChat")}</button>}
     </div>
   );
 }
@@ -50,9 +52,9 @@ export function openAppWindow(id: string): (() => void) | undefined {
 type Line = { kind: "removed"; app: LocalApp; undo(): void } | { kind: "failed"; text: string };
 
 /** "On this computer" (or "In this Cloud"): the apps saved here, as tiles, each opening in its own view. */
-/** `alone`: the published list is empty too, so an empty section speaks for the whole page. `query`: the page's
- * shared search term, matched against each app's name. */
-export function LocalAppsSection({ place, alone = false, query = "" }: { place: "computer" | "cloud"; alone?: boolean; query?: string }) {
+/** `query`: the page's shared search term, matched against each app's name. `hideTitle`: a tab already names this
+ * section, so its own heading only needs to stay for `aria-labelledby`, not to be seen again right under the tab. */
+export function LocalAppsSection({ place, query = "", hideTitle = false }: { place: "computer" | "cloud"; query?: string; hideTitle?: boolean }) {
   const bots = useStoreSelector((state) => state.bots);
   const dispatch = useStoreDispatch();
   const { apps, status } = useLocalApps();
@@ -112,7 +114,7 @@ export function LocalAppsSection({ place, alone = false, query = "" }: { place: 
   const title = t(place === "cloud" ? "localApps.section.cloud" : "localApps.section.computer");
   return (
     <section aria-labelledby="local-apps-title" data-local-apps={apps ? apps.length : status}>
-      <h2 id="local-apps-title" className={cn(SECTION_TITLE, alone && apps?.length === 0 && "sr-only")}>{title}</h2>
+      <h2 id="local-apps-title" className={cn(SECTION_TITLE, hideTitle && "sr-only")}>{title}</h2>
       <div role="status" aria-live="polite" className="empty:hidden mt-3">
         {line?.kind === "removed" && (
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-inset px-3 py-2 text-[13px] text-ink-secondary">
@@ -128,9 +130,7 @@ export function LocalAppsSection({ place, alone = false, query = "" }: { place: 
           <button type="button" className="ui-button ui-button-md" onClick={() => void loadLocalApps()}>{t("common.tryAgain")}</button>
         </p>
       ) : apps && apps.length === 0 ? (
-        alone
-          ? <AppsEmpty data="apps-empty" title={t("localApps.emptyAll.title")} hint={t("localApps.emptyAll.body")} big />
-          : <AppsEmpty data="local-apps-empty" title={t("localApps.emptyTitle")} hint={t("localApps.empty")} />
+        <AppsEmpty data="local-apps-empty" title={t("localApps.emptyTitle")} hint={t("localApps.empty")} onOpenChat={() => dispatch({ type: "showChat" })} />
       ) : filtered && filtered.length === 0 ? (
         <NoSearchMatches query={query} />
       ) : apps ? (

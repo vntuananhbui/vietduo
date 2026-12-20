@@ -8097,8 +8097,6 @@
   "localApps.section.cloud": "Di Cloud ini",
   "localApps.empty": "Minta bot membuat halaman, lalu pilih “Simpan sebagai aplikasi”.",
   "localApps.emptyTitle": "Belum ada aplikasi tersimpan",
-  "localApps.emptyAll.title": "Belum ada aplikasi",
-  "localApps.emptyAll.body": "Minta bot membuat halaman, lalu simpan sebagai aplikasi atau publikasikan.",
   "localApps.loadFailed": "Aplikasi Anda tidak dapat dimuat.",
   "localApps.page.save": "Simpan sebagai aplikasi",
   "localApps.page.saved": "Disimpan · Buka",

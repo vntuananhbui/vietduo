@@ -7625,8 +7625,6 @@
   "localApps.section.cloud": "Neste Cloud",
   "localApps.empty": "Peça a um bot para criar uma página e use “Salvar como app”.",
   "localApps.emptyTitle": "Nenhum app salvo ainda",
-  "localApps.emptyAll.title": "Nenhum app ainda",
-  "localApps.emptyAll.body": "Peça a um bot para criar uma página e salve como app ou publique.",
   "localApps.loadFailed": "Não foi possível carregar seus apps.",
   "localApps.page.save": "Salvar como app",
   "localApps.page.saved": "Salvo · Abrir",
