@@ -3,9 +3,11 @@ import { act, createElement, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MASCOT_BODIES } from "../../shared/mascot-bodies";
 import { DuoAvatar, type DuoAvatarHandle, type DuoAvatarProps } from "./Avatar";
+import { CursorAvatar } from "./CursorAvatar";
 import { mascotClock } from "./mascot-clock";
-import { BLINK_MS, MOTION, PoseBlend, REST_POSE, blinkOpenness, bodyPose, criticalSpring, loopSeed } from "./mascot-motion";
+import { ACTIVE_STATES, BLINK_MS, MOTION, PoseBlend, REST_POSE, blinkOpenness, bodyPose, criticalSpring, loopSeed } from "./mascot-motion";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -48,11 +50,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// A custom body colour keeps DuoAvatar on the drawn CursorAvatar body this suite exercises: the plain default (no
-// tint, no custom face) now wears the static mascot picture instead, which this file does not test.
-const CUSTOM_TINT = "#009957";
-const render = (avatars: Array<Partial<DuoAvatarProps> & { ref?: React.Ref<DuoAvatarHandle> }>) =>
-  act(() => root.render(avatars.map((props, key) => createElement(DuoAvatar, { key, color: "green", bodyColor: CUSTOM_TINT, ...props }))));
+// The default body now wears the QACI Duo character picture, so this suite draws the CursorAvatar mascot itself, wired
+// the way DuoAvatar wired the cursor body: at rest unless animated or in an active state, eyes forward, following the
+// pointer. A festival body (bodyId) still goes through DuoAvatar.
+const TINT: [string, string, string] = ["#33ad79", "#009957", "#007d47"];
+type AvatarProps = Partial<DuoAvatarProps> & { ref?: React.Ref<DuoAvatarHandle> };
+const avatar = ({ bodyId, ref, state = "idle", size = 44, animated, turn, gradient, ...rest }: AvatarProps, key?: number) =>
+  bodyId
+    ? createElement(DuoAvatar, { key, ref, color: "green", bodyId, state, size, animated, turn, gradient, ...rest })
+    : createElement(CursorAvatar, {
+        key, ref, state, size, turn, silhouette: MASCOT_BODIES.cursor, gradient: gradient ?? TINT, picture: null,
+        lookAround: 0, resting: !(animated ?? ACTIVE_STATES.has(state)), pointerGaze: 1,
+      });
+const render = (avatars: AvatarProps[]) => act(() => root.render(avatars.map((props, key) => avatar(props, key))));
 const run = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const svgs = () => [...host.querySelectorAll("svg")];
 const bodyOf = (svg: SVGSVGElement) => svg.querySelector(":scope > g > g:nth-child(2)")!;
@@ -286,7 +296,7 @@ describe("CursorAvatar at rest and under the pointer", () => {
   it("follows from anywhere in its row and lets go when the pointer leaves the row", () => {
     const adds = vi.spyOn(document, "addEventListener");
     const removes = vi.spyOn(document, "removeEventListener");
-    act(() => root.render(createElement("button", { type: "button" }, createElement(DuoAvatar, { color: "green", bodyColor: CUSTOM_TINT, state: "idle", size: 36, animated: false }))));
+    act(() => root.render(createElement("button", { type: "button" }, avatar({ state: "idle", size: 36, animated: false }))));
     run(200);
     const svg = svgs()[0]!;
     placeAt(svg, 36);

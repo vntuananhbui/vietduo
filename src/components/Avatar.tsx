@@ -23,7 +23,7 @@ import { useFestivalDress, wornBody } from "@/lib/festival-dress";
 import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
-import { steelBodyImage } from "@/lib/steel-body";
+import { duoMascotImage, duoPoseFor, showsDuoPicture } from "@/lib/duo-mascot";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
@@ -120,7 +120,8 @@ function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandl
   }
   const definition = engineBody(bodyId);
   const material = mascotMaterialSchema.safeParse(props.material).data;
-  const flatCursor = bodyId === "cursor" && !material;
+  // The default body is the QACI Duo character picture, whatever finish was saved for it.
+  const flatCursor = showsDuoPicture(bodyId);
   if (definition && !flatCursor) {
     return (
       <ObjectAvatar
@@ -140,16 +141,17 @@ function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandl
   return <GradientAvatar ref={ref} {...props} />;
 }
 
-/** Every bot with no picture and no custom face or body tint of its own: the robot mascot mark, framed in a circle of
- * the bot's colour so bots stay distinguishable. Replaces CursorAvatar's drawn body and face for this one case; it
- * does not touch CursorAvatar (other bodies, materials, and its own tests still use it as before). Its ref keeps the
+/** Every bot on the default body with no picture of its own: the QACI Duo character in the pose for its state, framed
+ * in a ring of the bot's colour (or its custom body tint) so bots stay distinguishable. Replaces CursorAvatar's drawn
+ * triangle body and face for this case; it does not touch CursorAvatar (other bodies still use it). Its ref keeps the
  * same blink/spin/setExpression shape so a caller holding a `DuoAvatarHandle` still compiles; blink and spin play as
  * a brief Web Animations API tween on the mark itself (skipped under prefers-reduced-motion) since there is no face
  * or body to animate. */
 function MascotPictureAvatarComponent(
-  { size, picture, gradient, state, animated, label }: {
+  { size, picture, pose, gradient, state, animated, label }: {
     size: number;
     picture: string;
+    pose?: string | null;
     gradient: [string, string, string];
     state: DuoState;
     animated?: boolean;
@@ -169,7 +171,8 @@ function MascotPictureAvatarComponent(
     setExpression: () => {},
   }));
   const live = !reduced && (animated ?? ACTIVE_STATES.has(state));
-  const inset = size * 0.09;
+  const ring = Math.max(1.5, size * 0.05);
+  const inner = size / 2 - ring;
   return (
     <svg
       ref={node}
@@ -188,9 +191,13 @@ function MascotPictureAvatarComponent(
           <stop offset="55%" stopColor={gradient[1]} />
           <stop offset="100%" stopColor={gradient[2]} />
         </linearGradient>
+        <clipPath id={`${uid}-clip`}>
+          <circle cx={size / 2} cy={size / 2} r={inner} />
+        </clipPath>
       </defs>
       <circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${uid}-grad)`} />
-      <image href={picture} x={inset} y={inset} width={size - inset * 2} height={size - inset * 2} preserveAspectRatio="xMidYMid meet" />
+      <circle cx={size / 2} cy={size / 2} r={inner} fill="#ffffff" />
+      <image href={picture} x={ring} y={ring} width={inner * 2} height={inner * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${uid}-clip)`} data-duo-pose={pose ?? undefined} />
     </svg>
   );
 }
@@ -229,9 +236,6 @@ function GradientAvatarComponent(
   const chrome = color === "chrome" && !custom;
   const paint = custom ? gradientFor(color, custom) : gradient ?? gradientFor(color);
   const faceInk = mascotFaceInk(faceColor);
-  // No body or face tint of its own: this is the plain default mascot, so it wears the robot mark (framed in its
-  // colour) instead of the drawn cursor/triangle shape. A custom tint still gets the drawn body, so it stays visible.
-  const picture = !custom && !faceInk ? steelBodyImage(silhouette.id, size, globalThis.devicePixelRatio ?? 1) : null;
   const inner = useRef<CursorAvatarHandle>(null);
   useImperativeHandle(ref, () => ({
     blink: () => inner.current?.blink(),
@@ -240,6 +244,11 @@ function GradientAvatarComponent(
   }));
 
   const motionState = useBeatState(motion, motionKey, animated);
+  // The default body wears the QACI Duo character (in its colour's ring, or its custom tint's) in the pose for its
+  // state, instead of the drawn cursor/triangle shape.
+  const shownState = motionState ?? state;
+  const picture = silhouette.id === "cursor" ? duoMascotImage(shownState, size, globalThis.devicePixelRatio ?? 1) : null;
+  const pose = picture ? duoPoseFor(shownState) : null;
   useEffect(() => {
     if (motion === "none" || animated === false) return;
     const beat = MOTION_FACE[motion];
@@ -254,7 +263,7 @@ function GradientAvatarComponent(
       className="inline-flex shrink-0"
     >
       {picture ? (
-        <MascotPictureAvatar ref={inner} size={size} picture={picture} gradient={paint} state={motionState ?? state} animated={live} label={label ?? null} />
+        <MascotPictureAvatar ref={inner} size={size} picture={picture} pose={pose} gradient={paint} state={motionState ?? state} animated={live} label={label ?? null} />
       ) : (
         <CursorAvatar
           ref={inner}
