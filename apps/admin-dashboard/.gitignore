@@ -1,0 +1,5 @@
+node_modules/
+public/data.json
+.env
+netlify-deploy/
+data/downloads-history.json

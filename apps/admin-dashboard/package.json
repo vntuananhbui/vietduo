@@ -1,0 +1,12 @@
+{
+  "name": "vietduo-admin-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Admin dashboard for VietDuo: development activity and downloads (phase 1).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "collect": "node collect.mjs",
+    "serve": "node collect.mjs && npx --yes serve public -l 4300"
+  }
+}

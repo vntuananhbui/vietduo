@@ -44,3 +44,6 @@ src/assets/mausbot-steel/cursor-40.webp
 src/assets/mausbot-steel/cursor-56.webp
 src/assets/mausbot-steel/cursor-88.webp
 src/components/MausBotWelcome.test.ts
+
+# VietDuo-only: the internal admin dashboard, never mirrored from upstream
+apps/admin-dashboard/

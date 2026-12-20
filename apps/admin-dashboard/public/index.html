@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VietDuo Admin · Phát triển và lượt tải</title>
+<style>
+:root{--ink:#0F172A;--muted:#5B6475;--line:#E6E8EC;--bg:#F5F6F8;--blue:#2F4FD6;--orange:#F08C00;--bad:#C2410C;--good:#15803D}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:24px}h2{margin:0 0 12px;font-size:16px}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.hero{background:var(--ink);border-color:var(--ink);color:#fff}
+.hero p.lead{margin:8px 0 0;font-size:22px;line-height:1.4;font-weight:700}
+.hero p.more{margin:8px 0 0;font-size:14px;color:#CBD5E1;line-height:1.5}
+.hl{color:#93C5FD}.warn{color:#FDBA74}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi .l{font-size:12px;color:var(--muted)}.kpi .v{font-size:24px;font-weight:700;margin-top:6px}.kpi .n{font-size:12px;color:var(--muted);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:16px}.row>.card{flex:1 1 340px;min-width:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #F0F2F5;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.bars .b{width:100%;background:var(--blue);border-radius:4px 4px 0 0}
+.bars small{font-size:10px;color:var(--muted)}
+.meter{background:#F1F3F7;border-radius:4px;height:8px;margin-top:6px}.meter>div{background:var(--blue);border-radius:4px;height:8px}
+.notice{background:#FFF7ED;border:1px solid #FED7AA;color:#7C2D12;border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.5}
+a{color:var(--blue)}
+.empty{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>VietDuo Admin · Phát triển và lượt tải</h1>
+    <p class="sub" id="gen">Đang tải dữ liệu…</p>
+  </div>
+  <div id="missing"></div>
+  <section class="card hero" id="hero"></section>
+  <div class="grid" id="kpis"></div>
+  <div class="row">
+    <section class="card"><h2>PR đang mở</h2><div class="scroll" id="openPrs"></div></section>
+    <section class="card"><h2>Commit theo tuần</h2><div id="commits"></div></section>
+  </div>
+  <div class="row">
+    <section class="card"><h2>Lượt tải theo bản phát hành</h2><div class="scroll" id="releases"></div></section>
+    <section class="card"><h2>Lượt tải theo hệ điều hành</h2><div id="platforms"></div><p class="sub" id="dlnote"></p></section>
+  </div>
+  <section class="card"><h2>Upstream chưa đồng bộ</h2><div id="upstream"></div></section>
+  <section class="card"><h2>PR đã merge gần đây</h2><div class="scroll" id="mergedPrs"></div></section>
+</main>
+<script>
+const fmt = (n) => n == null ? "—" : Number(n).toLocaleString("vi-VN");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => /^https:\/\//.test(u || "") ? u : "#";
+const day = (iso) => iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
+const ageDays = (iso) => Math.floor((Date.now() - new Date(iso)) / 86400000);
+const el = (id) => document.getElementById(id);
+
+fetch("data.json", { cache: "no-store" }).then((r) => r.json()).then(render).catch((e) => { el("gen").textContent = "Không đọc được data.json: " + e.message; });
+
+function render(d) {
+  const s = d.summary || {};
+  el("gen").textContent = `Cập nhật lúc ${new Date(d.generatedAt).toLocaleString("vi-VN")} · nhìn lại ${d.lookbackDays} ngày`;
+  if (d.missing?.length) el("missing").innerHTML = `<div class="notice"><strong>Còn thiếu nguồn dữ liệu:</strong><br>${d.missing.map(esc).join("<br>")}</div>`;
+
+  // Story
+  const parts = [];
+  if (s.prMerged7d != null) parts.push(`Tuần này nhóm merge <span class="hl">${fmt(s.prMerged7d)} PR</span>${s.prMergedPrev7d != null ? ` (tuần trước ${fmt(s.prMergedPrev7d)})` : ""}`);
+  if (s.downloads7d != null && s.downloadsHistoryDays >= 7) parts.push(`app được tải <span class="hl">${fmt(s.downloads7d)} lần</span>`);
+  else if (s.downloadsTotal != null) parts.push(`app đã được tải tổng cộng <span class="hl">${fmt(s.downloadsTotal)} lần</span>`);
+  const more = [];
+  if (s.prOpen) more.push(`${fmt(s.prOpen)} PR đang mở, PR cũ nhất đã ${fmt(s.prOldestOpenDays)} ngày.`);
+  if (s.buildSuccessRate30d != null) more.push(`Build thành công ${Math.round(s.buildSuccessRate30d * 100)}% trong 30 ngày (${fmt(s.builds30d)} lần).`);
+  if (s.upstreamBehind != null) more.push(s.upstreamBehind ? `VietDuo đang chậm hơn upstream ${fmt(s.upstreamBehind)} commit.` : "VietDuo đã bắt kịp upstream.");
+  el("hero").innerHTML = `<div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A5B4FC">7 ngày qua</div>
+    <p class="lead">${parts.length ? parts.join(", ") + "." : "Chưa có đủ dữ liệu để kể."}</p><p class="more">${more.join(" ")}</p>`;
+
+  // KPIs
+  const kpi = (l, v, n) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n || ""}</div></div>`;
+  const hrs = s.prMedianHoursToMerge30d;
+  el("kpis").innerHTML = [
+    kpi("PR merge 7 ngày", fmt(s.prMerged7d), s.prMergedPrev7d != null ? `tuần trước ${fmt(s.prMergedPrev7d)}` : ""),
+    kpi("Thời gian merge (trung vị)", hrs == null ? "—" : hrs < 48 ? `${Math.round(hrs)} giờ` : `${(hrs / 24).toFixed(1)} ngày`, "30 ngày gần nhất"),
+    kpi("PR đang mở", fmt(s.prOpen), s.prOpen ? `cũ nhất ${fmt(s.prOldestOpenDays)} ngày` : ""),
+    kpi("Build thành công", s.buildSuccessRate30d == null ? "—" : Math.round(s.buildSuccessRate30d * 100) + "%", s.builds30d ? `${fmt(s.builds30d)} lần / 30 ngày` : ""),
+    kpi("Commit 7 ngày", fmt(s.commits7d), ""),
+    kpi("Tổng lượt tải", fmt(s.downloadsTotal), s.downloadsHistoryDays >= 7 ? `${fmt(s.downloads7d)} trong 7 ngày` : "đang gom số theo ngày"),
+    kpi("Chậm hơn upstream", s.upstreamBehind == null ? "—" : `${fmt(s.upstreamBehind)} commit`, ""),
+  ].join("");
+
+  // PRs
+  const prs = d.azdo?.prs || [];
+  const open = prs.filter((p) => p.status === "active").sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  const vote = (p) => p.reviewers.some((r) => r.vote < 0) ? "Cần sửa" : p.reviewers.some((r) => r.vote >= 5) ? "Đã duyệt" : p.isDraft ? "Nháp" : "Chờ review";
+  el("openPrs").innerHTML = !d.azdo ? `<p class="empty">Cần AZDO_PAT.</p>` : open.length ? `<table><thead><tr><th>PR</th><th>Người tạo</th><th>Vào nhánh</th><th>Trạng thái</th><th class="num">Mở được</th></tr></thead><tbody>${open.map((p) => `<tr><td><a href="${safeUrl(p.url)}">!${p.id} ${esc(p.title)}</a></td><td>${esc(p.author)}</td><td>${esc(p.target)}</td><td>${vote(p)}</td><td class="num" style="color:${ageDays(p.createdAt) > 3 ? "var(--bad)" : "inherit"}">${ageDays(p.createdAt)} ngày</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Không có PR nào đang mở.</p>`;
+  const merged = prs.filter((p) => p.status === "completed").sort((a, b) => new Date(b.closedAt) - new Date(a.closedAt)).slice(0, 15);
+  el("mergedPrs").innerHTML = !d.azdo ? `<p class="empty">Cần AZDO_PAT.</p>` : merged.length ? `<table><thead><tr><th>PR</th><th>Người tạo</th><th>Vào nhánh</th><th>Merge ngày</th></tr></thead><tbody>${merged.map((p) => `<tr><td><a href="${safeUrl(p.url)}">!${p.id} ${esc(p.title)}</a></td><td>${esc(p.author)}</td><td>${esc(p.target)}</td><td>${day(p.closedAt)}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Chưa có PR nào được merge trong khoảng này.</p>`;
+
+  // Commits by week
+  const weeks = (s.commitsByWeek || []).slice(-12);
+  const maxW = Math.max(1, ...weeks.map((w) => w.count));
+  el("commits").innerHTML = weeks.length ? `<div class="bars">${weeks.map((w) => `<div><small>${w.count}</small><div class="b" style="height:${Math.round(w.count / maxW * 110)}px"></div><small>${w.week.slice(8, 10)}/${w.week.slice(5, 7)}</small></div>`).join("")}</div><p class="sub">Mỗi cột là một tuần, tính từ thứ Hai.</p>` : `<p class="empty">${d.azdo ? "Không có commit." : "Cần AZDO_PAT."}</p>`;
+
+  // Downloads
+  const rel = d.downloads?.releases || [];
+  el("releases").innerHTML = !d.downloads ? `<p class="empty">Chưa đọc được GitHub Releases.</p>` : rel.length ? `<table><thead><tr><th>Bản</th><th>Ngày</th><th class="num">Lượt tải</th></tr></thead><tbody>${rel.slice(0, 12).map((r) => `<tr><td><strong>${esc(r.tag)}</strong>${r.prerelease ? " (thử nghiệm)" : ""}</td><td>${day(r.publishedAt)}</td><td class="num">${fmt(r.total)}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Chưa có bản phát hành nào.</p>`;
+  const plat = Object.entries(d.downloads?.byPlatform || {}).sort((a, b) => b[1] - a[1]);
+  const totalP = plat.reduce((t, [, n]) => t + n, 0) || 1;
+  el("platforms").innerHTML = plat.length ? plat.map(([k, n]) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(k)}</span><span style="color:var(--muted)">${fmt(n)} · ${Math.round(n / totalP * 100)}%</span></div><div class="meter"><div style="width:${Math.round(n / totalP * 100)}%"></div></div></div>`).join("") : `<p class="empty">Chưa có số liệu.</p>`;
+  el("dlnote").textContent = d.downloads?.note || "";
+
+  // Upstream
+  const u = d.upstream;
+  el("upstream").innerHTML = !u ? `<p class="empty">Cần VIETDUO_REPO_PATH.</p>` : `<p style="margin:0 0 10px;font-size:14px">Đã đồng bộ tới <code>${esc(u.syncedCommit)}</code> (${day(u.syncedCommitAt)}). ${u.behind ? `Còn <strong>${fmt(u.behind)} commit</strong> upstream chưa đưa vào VietDuo.` : "Không còn commit nào chưa đồng bộ."}</p>${u.pending.length ? `<table><thead><tr><th>Commit</th><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${u.pending.map((c) => `<tr><td><code>${esc(c.id)}</code></td><td>${day(c.at)}</td><td>${esc(c.subject)}</td></tr>`).join("")}</tbody></table>` : ""}<p class="sub">${esc(u.note)}</p>`;
+}
+</script>
+</body>
+</html>
