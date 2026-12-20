@@ -6,7 +6,7 @@ import test from "node:test";
 
 import { installDesktopApps } from "./desktop-apps-ipc.mjs";
 
-function fixture(records = {}, { missingPaths = new Set() } = {}) {
+function fixture(records = {}, { missingPaths = new Set(), getFileIcon } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "vd-desktop-apps-ipc-"));
   const file = path.join(dataDir, "desktop-apps", "desktop-apps.json");
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -29,6 +29,7 @@ function fixture(records = {}, { missingPaths = new Set() } = {}) {
     exists: (p) => !missingPaths.has(p),
     platform: "darwin",
     home: "/Users/test",
+    ...(getFileIcon ? { getFileIcon } : {}),
   });
   const call = (channel, event, ...args) => handlers.get(channel)(event, ...args);
   return { dataDir, file, call, refused, shellLog, result };
@@ -66,6 +67,22 @@ test("reveal shows the app's own folder; forget removes only that one record", a
   assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(file, "utf8")).apps), ["other"]);
 });
 
+test("reads a present app's own OS icon as a data URL", async () => {
+  const { call } = fixture({ abc123: RECORD }, { getFileIcon: async (p) => ({ isEmpty: () => false, toDataURL: () => `data:image/png;base64,${p}` }) });
+  assert.equal(await call("desktop-apps:icon", fromMain, "abc123"), "data:image/png;base64,/Applications/Example.app");
+});
+
+test("has no icon for an unknown key, a missing file, an empty icon, or a path outside allowed roots", async () => {
+  const { call } = fixture(
+    { abc123: RECORD, gone: { ...RECORD, key: "gone", path: "/Applications/Gone.app" }, outside: { ...RECORD, key: "outside", path: "/tmp/not-an-app.app" } },
+    { missingPaths: new Set(["/Applications/Gone.app"]), getFileIcon: async () => ({ isEmpty: () => true, toDataURL: () => "data:image/png;base64,x" }) },
+  );
+  assert.equal(await call("desktop-apps:icon", fromMain, "nope"), null);
+  assert.equal(await call("desktop-apps:icon", fromMain, "gone"), null);
+  assert.equal(await call("desktop-apps:icon", fromMain, "outside"), null);
+  assert.equal(await call("desktop-apps:icon", fromMain, "abc123"), null);
+});
+
 test("refuses to open or reveal a record whose path sits outside this platform's allowed roots", async () => {
   const outside = { ...RECORD, key: "outside", path: "/tmp/not-an-app.app" };
   const { call, shellLog } = fixture({ outside });
@@ -78,8 +95,8 @@ test("refuses to open or reveal a record whose path sits outside this platform's
 test("a page the guard turns away reaches none of these channels", async () => {
   const { call, refused } = fixture({ abc123: RECORD });
   const other = { page: "other" };
-  for (const channel of ["desktop-apps:list", "desktop-apps:open", "desktop-apps:reveal", "desktop-apps:forget"]) {
+  for (const channel of ["desktop-apps:list", "desktop-apps:open", "desktop-apps:icon", "desktop-apps:reveal", "desktop-apps:forget"]) {
     assert.throws(() => call(channel, other, "abc123"));
   }
-  assert.deepEqual(refused, ["desktop-apps:list", "desktop-apps:open", "desktop-apps:reveal", "desktop-apps:forget"]);
+  assert.deepEqual(refused, ["desktop-apps:list", "desktop-apps:open", "desktop-apps:icon", "desktop-apps:reveal", "desktop-apps:forget"]);
 });

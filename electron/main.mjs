@@ -2564,7 +2564,7 @@ installSiteAppWindows({ ipcMain, guard: localOrHome, BrowserWindow, senderOrigin
   resolveUnlisted: async (id) => { const found = await resolvePublishedApp(id); return found && !found.status && (found.access === "public" || found.access === "link") ? { url: found.url, title: found.title } : null; },
   windowDetails: (key) => siteInstaller.windowDetails(key) });
 // The same data directory the server was last started with: both read and write server/desktop-apps-store.ts's one file, no IPC of its own.
-installDesktopApps({ ipcMain, guard: localOrHome, shell, dataDir: () => runningDataDir ?? desktopDataDir(), log: slog });
+installDesktopApps({ ipcMain, guard: localOrHome, shell, dataDir: () => runningDataDir ?? desktopDataDir(), log: slog, getFileIcon: (p, options) => app.getFileIcon(p, options) });
 for (const signal of ["resume", "unlock-screen"]) powerMonitor.on(signal, () => cloudAccount?.freshen()); // a woken computer reads its VietDuo Cloud sign-in at once
 
 // A cloud page may open the native chooser, never choose a destination or edit the saved list.

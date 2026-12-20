@@ -50,6 +50,21 @@ export async function openDesktopApp(key: string): Promise<{ ok: true } | { ok: 
   return apps.open(key);
 }
 
+const icons = new Map<string, Promise<string | null>>();
+const KEPT_ICONS = 40;
+
+/** The file's own OS icon, cached per key for the life of the page (a record's path never changes once registered). */
+export function readDesktopAppIcon(key: string): Promise<string | null> {
+  let icon = icons.get(key);
+  if (!icon) {
+    const apps = bridge();
+    icon = apps ? apps.icon(key).catch(() => null) : Promise.resolve(null);
+    icons.set(key, icon);
+    while (icons.size > KEPT_ICONS) icons.delete(icons.keys().next().value!);
+  }
+  return icon;
+}
+
 export async function revealDesktopApp(key: string): Promise<void> {
   await bridge()?.reveal(key);
 }

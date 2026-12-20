@@ -475,6 +475,7 @@ const bridge = {
   desktopApps: {
     list: () => ipcRenderer.invoke("desktop-apps:list"),
     open: (key) => ipcRenderer.invoke("desktop-apps:open", key),
+    icon: (key) => ipcRenderer.invoke("desktop-apps:icon", key),
     reveal: (key) => ipcRenderer.invoke("desktop-apps:reveal", key),
     forget: (key) => ipcRenderer.invoke("desktop-apps:forget", key),
   },

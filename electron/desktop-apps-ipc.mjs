@@ -47,10 +47,12 @@ function writeFile(file, data) {
 /**
  * `guard(channel, handler)`: this computer's own page only; `shell`: Electron's (`openPath`, `showItemInFolder`);
  * `dataDir()`: the same data directory the server was started with; `exists(path)`: defaults to a real file check,
- * overridable for tests.
+ * overridable for tests; `getFileIcon`: Electron's `app.getFileIcon`, which reads the file's own OS icon (the same
+ * one Finder/Explorer already show) rather than one this app would have to draw itself.
  */
 export function installDesktopApps({
   ipcMain, guard, shell, dataDir, exists = (file) => fs.existsSync(file), log = () => {}, platform = process.platform, home = os.homedir(),
+  getFileIcon = () => Promise.reject(new Error("unavailable")),
 }) {
   const file = () => path.join(dataDir(), "desktop-apps", "desktop-apps.json");
   const allowed = () => allowedRoots(platform, home);
@@ -69,6 +71,18 @@ export function installDesktopApps({
     const error = await shell.openPath(app.path);
     if (error) { log(`desktop app open failed: ${error}`); return { ok: false, reason: "failed" }; }
     return { ok: true };
+  }));
+
+  ipcMain.handle("desktop-apps:icon", guard("desktop-apps:icon", async (_event, key) => {
+    const app = readFile(file()).apps[typeof key === "string" ? key : ""];
+    if (!app || !withinRoots(app.path, allowed()) || !exists(app.path)) return null;
+    try {
+      const icon = await getFileIcon(app.path, { size: "large" });
+      return icon.isEmpty() ? null : icon.toDataURL();
+    } catch (error) {
+      log(`desktop app icon failed: ${error?.message ?? error}`);
+      return null;
+    }
   }));
 
   ipcMain.handle("desktop-apps:reveal", guard("desktop-apps:reveal", (_event, key) => {

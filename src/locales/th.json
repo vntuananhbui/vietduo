@@ -7575,8 +7575,6 @@
   "localApps.section.cloud": "ในคลาวด์นี้",
   "localApps.empty": "ขอให้บอทสร้างหน้า แล้วบันทึกเป็นแอป",
   "localApps.emptyTitle": "ยังไม่มีแอปที่บันทึกไว้",
-  "localApps.emptyAll.title": "ยังไม่มีแอป",
-  "localApps.emptyAll.body": "ขอให้บอทสร้างหน้า แล้วบันทึกเป็นแอปหรือเผยแพร่",
   "localApps.loadFailed": "โหลดแอปของคุณไม่ได้",
   "localApps.page.save": "บันทึกเป็นแอป",
   "localApps.page.saved": "บันทึกแล้ว · เปิด",

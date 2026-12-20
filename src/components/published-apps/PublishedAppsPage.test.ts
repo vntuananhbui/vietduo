@@ -85,21 +85,24 @@ const show = () => act(async () => root.render(createElement(PublishedAppsPage))
 const card = (id: string) => host.querySelector<HTMLElement>(`[data-published-app="${id}"]`)!;
 const button = (within: ParentNode, name: string) => [...within.querySelectorAll("button")].find((one) => (one.getAttribute("aria-label") ?? one.textContent) === name)!;
 const dialog = () => document.body.querySelector<HTMLElement>('[role="alertdialog"]');
+/** The Published apps tab: everything but the first test below looks at that tab's own cards and states. */
+const openPublished = () => act(() => button(host, "Published").click());
 
 describe("the Published apps page", () => {
-  it("says in one empty state how to get the first app when nothing is saved or published", async () => {
+  it("says in the local tab's own empty state how to get the first app when nothing is saved or published", async () => {
     apps = [];
     saved = [];
     await show();
-    expect(host.querySelector("[data-apps-empty]")?.textContent).toContain("No apps yet");
+    expect(host.querySelector("[data-local-apps-empty]")?.textContent).toContain("No saved apps yet");
     expect(host.textContent).not.toContain("Nothing published yet");
-    expect(host.querySelectorAll("[data-apps-empty], [data-local-apps-empty]")).toHaveLength(1);
+    expect(host.querySelectorAll("[data-local-apps-empty]")).toHaveLength(1);
   });
 
   it("says what it is for and how to get the first app when nothing is published", async () => {
     apps = [];
     saved = [SAVED];
     await show();
+    openPublished();
     expect(host.querySelector("h1")?.textContent).toBe("Published apps");
     expect(host.textContent).toContain("Nothing published yet");
     expect(host.textContent).toContain("Ask a bot to build a site or app and publish it.");
@@ -108,6 +111,7 @@ describe("the Published apps page", () => {
 
   it("shows one card for each app from both sources, with its name, bot, when it was published and who can see it", async () => {
     await show();
+    openPublished();
     expect([...host.querySelectorAll("[data-published-app]")].map((one) => `${one.getAttribute("data-source")}:${one.querySelector("h2")?.textContent}`))
       .toEqual(["netlify:Bakery order page", "page:Sales report", "netlify:Staff rota", "page:Old page"]);
     expect(card(SITE.id).textContent).toContain("Mira · 2 hr ago");
@@ -119,6 +123,7 @@ describe("the Published apps page", () => {
 
   it("offers Manage on Netlify only for a Netlify site, Delete only where the viewer may, and no chat for a bot that is gone", async () => {
     await show();
+    openPublished();
     const labels = (id: string) => [...card(id).querySelectorAll("button")].map((one) => one.getAttribute("aria-label") ?? one.textContent);
     expect(labels(SITE.id)).toEqual(["Preview Bakery order page", "Preview", "Open", "Copy link", "Ask Mira to change it", "Manage on Netlify", "Delete Bakery order page"]);
     expect(labels(PAGE.id)).toEqual(["Preview Sales report", "Preview", "Open", "Copy link", "Ask Mira to change it", "Delete Sales report"]);
@@ -130,6 +135,7 @@ describe("the Published apps page", () => {
     const writeText = vi.fn(async () => {});
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
     await show();
+    openPublished();
     act(() => button(card(SITE.id), "Open").click());
     act(() => button(card(SITE.id), "Manage on Netlify").click());
     expect(fixture.opened).toEqual([SITE.url, SITE.manageUrl]);
@@ -140,6 +146,7 @@ describe("the Published apps page", () => {
 
   it("opens the bot's conversation about the app from Ask, and the room for one published in a room", async () => {
     await show();
+    openPublished();
     act(() => button(card(SITE.id), "Ask Mira to change it").click());
     act(() => button(card(TEAM_ONLY.id), "Ask Mira to change it").click());
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "switchTask", botId: "mira", threadId: "ada-chat" }, { type: "select", id: "launch" }]);
@@ -150,6 +157,7 @@ describe("the Published apps page", () => {
 
   it("opens the preview beside that bot's conversation, in place of any other side panel", async () => {
     await show();
+    openPublished();
     act(() => button(card(SITE.id), "Preview").click());
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
       { type: "switchTask", botId: "mira", threadId: "ada-chat" },
@@ -165,6 +173,7 @@ describe("the Published apps page", () => {
 
   it("deletes only after a confirmation that names the app and says the link stops working for everyone for good", async () => {
     await show();
+    openPublished();
     act(() => button(card(SITE.id), "Delete Bakery order page").click());
     expect(dialog()?.textContent).toContain("Delete “Bakery order page”?");
     expect(dialog()?.textContent).toContain("Its link will stop working for everyone. This can't be undone.");
@@ -184,6 +193,7 @@ describe("the Published apps page", () => {
   it("says why a Netlify site could not be deleted from here and offers Manage on Netlify, keeping the card", async () => {
     deleteAnswer = async () => { throw new FakeApiError("No saved Netlify token", 409, { error: "No saved Netlify token", code: "no_token", manageUrl: SITE.manageUrl }); };
     await show();
+    openPublished();
     act(() => button(card(SITE.id), "Delete Bakery order page").click());
     await act(async () => button(dialog()!, "Delete").click());
     const alert = card(SITE.id).querySelector('[role="alert"]')!;
@@ -195,6 +205,7 @@ describe("the Published apps page", () => {
 
   it("never offers a Manage link the list did not give, and says plainly when a delete is refused or fails", async () => {
     await show();
+    openPublished();
     for (const [code, text] of [["token_refused", "Netlify refused the saved token"], ["forbidden", "This app isn't yours to delete."], ["failed", "This app couldn't be deleted. Try again."], ["surprise", "This app couldn't be deleted. Try again."]] as const) {
       deleteAnswer = async () => { throw new FakeApiError("x", 409, { code, manageUrl: "https://evil.test/login" }); };
       act(() => button(card(SITE.id), "Delete Bakery order page").click());
@@ -208,6 +219,7 @@ describe("the Published apps page", () => {
   it("drops a card whose app was already gone", async () => {
     deleteAnswer = async () => { apps = apps.filter((app) => app.id !== PAGE.id); throw new FakeApiError("No such published app.", 404, { code: "gone" }); };
     await show();
+    openPublished();
     act(() => button(card(PAGE.id), "Delete Sales report").click());
     await act(async () => button(dialog()!, "Delete").click());
     expect(host.querySelector(`[data-published-app="${PAGE.id}"]`)).toBeNull();
@@ -221,6 +233,7 @@ describe("the Published apps page", () => {
       return answer(path, init);
     });
     await show();
+    openPublished();
     expect(host.querySelector('[role="alert"]')?.textContent).toContain("Your published apps couldn't be loaded.");
     await act(async () => button(host, "Try again").click());
     expect(host.querySelectorAll("[data-published-app]")).toHaveLength(4);
@@ -246,6 +259,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
   it("says plainly where each app is hosted", async () => {
     apps = [INCLUDED, SITE, PAGE];
     await show();
+    openPublished();
     expect([INCLUDED, SITE, PAGE].map((app) => card(app.id).querySelector("[data-app-source]")?.textContent)).toEqual(["Included hosting", "Your Netlify", "VietDuo page"]);
     expect(card(INCLUDED.id).getAttribute("data-source")).toBe("included");
     expect(card(INCLUDED.id).querySelector("[data-app-access]")?.textContent).toBe("Public");
@@ -254,6 +268,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
   it("gives an included app Preview, Open, Copy link, Ask the bot and Delete, and no Netlify page to manage", async () => {
     apps = [INCLUDED];
     await show();
+    openPublished();
     expect(labels(INCLUDED.id)).toEqual(["Preview Bakery order page", "Preview", "Open", "Copy link", "Ask Mira to change it", "Delete Bakery order page"]);
     act(() => button(card(INCLUDED.id), "Open").click());
     expect(fixture.opened).toEqual([INCLUDED.url]);
@@ -268,6 +283,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
   it("shows an app VietDuo took down as taken down, with nothing to open, preview or copy", async () => {
     apps = [TAKEN_DOWN, NOT_LIVE, FOLDERLESS];
     await show();
+    openPublished();
     expect(card(TAKEN_DOWN.id).querySelector("[data-app-status]")?.textContent).toBe("Taken down");
     expect(card(TAKEN_DOWN.id).querySelector("[data-app-access]")).toBeNull();
     expect(labels(TAKEN_DOWN.id)).toEqual(["Ask Mira to change it", "Delete Flash sale"]);
@@ -282,6 +298,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
     apps = [INCLUDED];
     included = { used: 3, max: 10 };
     await show();
+    openPublished();
     const line = host.querySelector("[data-included-apps]");
     expect(line?.textContent).toBe("3 of 10 apps included in your plan");
     expect(line?.getAttribute("data-included-apps")).toBe("3/10");
@@ -289,6 +306,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
     root = createRoot(host);
     included = undefined;
     await show();
+    openPublished();
     expect(host.querySelector("[data-included-apps]")).toBeNull();
     expect(host.textContent).not.toContain("included in your plan");
   });
@@ -298,6 +316,7 @@ describe("apps on the hosting the Cloud plan includes", () => {
     saved = [SAVED];
     included = { used: 0, max: 5 };
     await show();
+    openPublished();
     expect(host.querySelector("[data-included-apps]")?.textContent).toBe("0 of 5 apps included in your plan");
     expect(host.textContent).toContain("Nothing published yet");
   });

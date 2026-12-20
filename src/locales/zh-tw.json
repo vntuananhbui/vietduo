@@ -11351,8 +11351,6 @@
   "localApps.section.cloud": "此雲端中",
   "localApps.empty": "請機器人建立頁面，再選擇「儲存為應用程式」。",
   "localApps.emptyTitle": "尚無儲存的應用程式",
-  "localApps.emptyAll.title": "尚無應用程式",
-  "localApps.emptyAll.body": "請機器人建立頁面，再將它儲存為應用程式或發布。",
   "localApps.loadFailed": "無法載入你的應用程式。",
   "localApps.page.save": "儲存為應用程式",
   "localApps.page.saved": "已儲存・開啟",
