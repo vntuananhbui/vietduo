@@ -38,6 +38,12 @@ describe("parseFragment", () => {
     expect(parseFragment(fragment({ "release-note": "skip" })).problems.join("\n")).toMatch(/release-note "skip"/);
   });
 
+  it("refuses release-note: no on a data-format change, so the backup warning is never hidden", () => {
+    const hidden = parseFragment(fragment({ "release-note": "no", "data-format": "yes" }), "changes/1-a.md");
+    expect(hidden.problems.join("\n")).toMatch(/release-note: no cannot hide a data-format: yes change/);
+    expect(renderReleaseNote("1.0.3", [hidden])).toContain("## Lưu ý khi cập nhật");
+  });
+
   it("refuses PR numbers in the note and a file without front matter", () => {
     expect(parseFragment(fragment({}, "Sửa lỗi trong PR 530")).problems).toHaveLength(1);
     expect(parseFragment(fragment({}, "Sửa #530")).problems).toHaveLength(1);

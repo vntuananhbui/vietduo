@@ -30,7 +30,7 @@ Composer không còn treo khi trình duyệt tự dịch trang.
 | `user-facing` | `yes`, `no` | `no` puts the line under the internal notes, whatever its `type`. |
 | `data-format` | `yes`, `no` | `yes` when the change touches what is stored on disk (see CONTRIBUTING.md, "Changing how data is stored"). The release note then warns about it. |
 | `flag` | `none`, or the feature flag's name | A change behind a flag that is off by default. |
-| `release-note` (optional) | `yes` (default), `no` | `no` keeps the line out of the published release note entirely. The release still consumes the fragment. Use it only for changes that must not be announced; reviewers still read the line. |
+| `release-note` (optional) | `yes` (default), `no` | `no` keeps the line out of the published release note entirely. The release still consumes the fragment. Use it only for changes that must not be announced; reviewers still read the line. Not allowed with `data-format: yes`: the backup warning must be published. |
 
 ## The text
 

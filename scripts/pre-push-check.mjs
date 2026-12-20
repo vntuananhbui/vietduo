@@ -22,6 +22,12 @@ export function pushedRefs(stdin) {
     .map((fields) => ({ sha: fields[1], remoteRef: fields[2] }));
 }
 
+/** The pushed refs the VietDuo rules speak for: branches only. A tag (step 5 of docs/releasing.md) or any other ref
+ * has no branch name, fragment or pull request to check. */
+export function branchPushes(pushed) {
+  return pushed.filter(({ remoteRef }) => remoteRef.startsWith("refs/heads/"));
+}
+
 /** The commits this push sends. */
 export function pushedCommits(stdin) {
   return pushedRefs(stdin).map(({ sha }) => sha);
@@ -99,7 +105,7 @@ function baseRef() {
 function main() {
   const started = Date.now();
   const head = git("rev-parse", "HEAD").trim();
-  const pushed = pushedRefs(readFileSync(0, "utf8"));
+  const pushed = branchPushes(pushedRefs(readFileSync(0, "utf8")));
   const baseName = baseRef();
   if (!baseName) {
     if (pushed.length > 0) console.log("pre-push: no dev branch to compare with, so CI will check this push");

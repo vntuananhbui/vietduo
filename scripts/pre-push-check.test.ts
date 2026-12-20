@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { removeTempDir } from "../server/testing/cleanup.ts";
-import { checksFor, guardsPassed, pushedCommits, pushedRefs, rulesVerdict } from "./pre-push-check.mjs";
+import { branchPushes, checksFor, guardsPassed, pushedCommits, pushedRefs, rulesVerdict } from "./pre-push-check.mjs";
 
 const names = (files: string[]) => checksFor(files).map((check: { name: string }) => check.name);
 const guards = (files: string[]) => checksFor(files).find((check: { name: string }) => check.name === "source guards")?.guards ?? [];
@@ -44,6 +44,13 @@ describe("what a push's changed files call for", () => {
     const sha = "b".repeat(40);
     expect(pushedRefs(`HEAD ${sha} refs/heads/feature/1-x ${"0".repeat(40)}\n`)).toEqual([{ sha, remoteRef: "refs/heads/feature/1-x" }]);
     expect(pushedRefs(`(delete) ${"0".repeat(40)} refs/heads/x ${sha}\n`)).toEqual([]);
+  });
+
+  it("checks the rules for pushed branches only, not tags", () => {
+    const sha = "c".repeat(40);
+    const zero = "0".repeat(40);
+    expect(branchPushes(pushedRefs(`refs/tags/v1.0.3 ${sha} refs/tags/v1.0.3 ${zero}\nHEAD ${sha} refs/heads/feature/1-x ${zero}\n`)))
+      .toEqual([{ sha, remoteRef: "refs/heads/feature/1-x" }]);
   });
 
   it("blocks only on a failed rule, not on a missing dev branch", () => {
@@ -93,6 +100,20 @@ describe("the VietDuo rules on what is pushed, in a real repository", () => {
     repo("commit", "-q", "-m", "work");
     const sha = repo("rev-parse", "HEAD");
     const run = spawnSync("node", ["scripts/pre-push-check.mjs"], { cwd: dir, encoding: "utf8", env: env(), timeout: 30_000, input: `refs/heads/feature/1-x ${sha} refs/heads/feature/1-x ${"0".repeat(40)}\n` });
+    expect(run.stderr).not.toContain("rules failed");
+    expect(run.status).toBe(0);
+  });
+
+  it("does not block pushing a release tag", () => {
+    const { dir, repo } = mirrorClone();
+    repo("update-ref", "refs/remotes/azure/dev", "HEAD");
+    repo("checkout", "-q", "-b", "releases");
+    writeFileSync(join(dir, "a.txt"), "release\n");
+    repo("add", "-A");
+    repo("commit", "-q", "-m", "release");
+    repo("tag", "-a", "v1.0.3", "-m", "v1.0.3");
+    const tag = repo("rev-parse", "v1.0.3");
+    const run = spawnSync("node", ["scripts/pre-push-check.mjs"], { cwd: dir, encoding: "utf8", env: env(), timeout: 30_000, input: `refs/tags/v1.0.3 ${tag} refs/tags/v1.0.3 ${"0".repeat(40)}\n` });
     expect(run.stderr).not.toContain("rules failed");
     expect(run.status).toBe(0);
   });

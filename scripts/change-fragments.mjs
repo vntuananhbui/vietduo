@@ -47,6 +47,8 @@ export function parseFragment(text, name = "fragment") {
   for (const field of ["user-facing", "data-format", "release-note"]) {
     if (fields[field] !== undefined && !YES_NO.includes(fields[field])) problems.push(`${name}: ${field} "${fields[field]}" is not yes or no`);
   }
+  // A release that changes how data is stored must tell people to back up first, so that warning cannot be hidden.
+  if (fields["release-note"] === "no" && fields["data-format"] === "yes") problems.push(`${name}: release-note: no cannot hide a data-format: yes change; the note must tell people to back up before updating`);
   if (fields.flag !== undefined && !/^(?:none|[A-Za-z][\w.-]*)$/.test(fields.flag)) problems.push(`${name}: flag "${fields.flag}" is not none or a flag name`);
   const lines = match[2].split("\n").map((line) => line.trim()).filter(Boolean).map((line) => line.replace(/^[-*]\s+/, ""));
   if (lines.length === 0) problems.push(`${name}: has no release note line under the front matter`);
@@ -75,10 +77,11 @@ export function renderReleaseNote(version, fragments) {
   const upgrade = [];
   const internal = [];
   for (const { fields, lines } of fragments) {
-    if (fields["release-note"] === "no") continue;
     const flagged = fields.flag && fields.flag !== "none";
     for (const line of lines) {
+      // The backup warning stays even for a hidden line; parseFragment already refuses that combination.
       if (fields["data-format"] === "yes") upgrade.push(line);
+      if (fields["release-note"] === "no") continue;
       if (fields["user-facing"] === "no" || fields.type === "internal" || flagged) {
         internal.push(flagged ? `${line} (đang ẩn sau cờ \`${fields.flag}\`)` : line);
         continue;
