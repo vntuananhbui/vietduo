@@ -16,7 +16,11 @@ export function DesktopAppThumb({ appKey, name }: { appKey: string; name: string
 
   return (
     <div data-app-thumb={icon ? "icon" : "tile"} className="relative flex aspect-[16/10] max-h-[180px] w-full items-center justify-center overflow-hidden bg-inset">
-      {icon ? <img src={icon} alt="" className="size-16 object-contain" /> : <div aria-hidden="true" className="text-[44px] font-semibold text-ink-tertiary">{appInitial(name)}</div>}
+      {icon
+        // macOS's own icon lookup never returns more than 32px regardless of the "large" size asked for, so the
+        // image is kept close to that native size instead of blowing a soft 32px icon up to the other thumbs' scale.
+        ? <img src={icon} alt="" className="size-10 object-contain" />
+        : <div aria-hidden="true" className="text-[44px] font-semibold text-ink-tertiary">{appInitial(name)}</div>}
     </div>
   );
 }

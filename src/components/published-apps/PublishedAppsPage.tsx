@@ -16,7 +16,8 @@ import { TOOL_PAGE_TITLE, ToolPage, ToolPageHeader } from "../ToolPageShell";
 import { PublishedAppCard, type DeleteProblem } from "./PublishedAppCard";
 import { APP_GRID, AppsEmpty, chatOfApp, LoadMoreButton, LocalAppsSection, NoSearchMatches, openAppWindow } from "./LocalAppsSection";
 import { LocalAppView } from "./LocalAppView";
-import { openLocalApp, useOpenLocalApp } from "@/lib/local-apps";
+import { openLocalApp, useLocalApps, useOpenLocalApp } from "@/lib/local-apps";
+import { useDesktopApps } from "@/lib/desktop-apps";
 import { installSiteApp, isSiteInstalled, openSiteWindow, readSitesInstalled, tidySitesInstalled, uninstallSiteApp, useSiteInstall } from "@/lib/site-app-install";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { DesktopAppsSection } from "./DesktopAppsSection";
@@ -74,6 +75,11 @@ function AppsList() {
     desktop: t("desktopApps.title"),
     published: t("publishedApps.section.published"),
   };
+  // A quiet count beside each tab's name, so a person whose apps live in a single tab isn't greeted by an empty
+  // one on first open. Hidden while a count is still unknown (null) or zero, same as the tab's own empty state.
+  const localCount = useLocalApps().apps?.length ?? null;
+  const desktopCount = useDesktopApps()?.length ?? null;
+  const TAB_COUNT: Record<AppsTab, number | null> = { local: localCount, desktop: desktopCount, published: apps?.length ?? null };
 
   const load = useCallback(async () => {
     loading.current?.abort();
@@ -134,10 +140,11 @@ function AppsList() {
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
           <div role="tablist" onKeyDown={moveTab} aria-label={t("publishedApps.title")} className="flex min-w-0 gap-0.5 self-start rounded-full bg-ink/[0.05] p-[3px]">
             {APPS_TABS.map((id) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} data-apps-tab={id} onClick={() => setTab(id)}
+              <button key={id} type="button" role="tab" id={`apps-tab-${id}`} aria-controls="apps-tabpanel" aria-label={TAB_LABEL[id]} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} data-apps-tab={id} onClick={() => setTab(id)}
                 className={cn("h-[26px] min-w-0 shrink truncate rounded-full px-3 text-[13px] leading-[18px] transition-colors motion-reduce:transition-none",
                   tab === id ? "bg-ink/[0.1] font-medium text-ink" : "text-ink-secondary hover:text-ink")}>
                 {TAB_LABEL[id]}
+                {Boolean(TAB_COUNT[id]) && <span aria-hidden="true" className="ms-1 tabular-nums text-ink-tertiary">{TAB_COUNT[id]}</span>}
               </button>
             ))}
           </div>
@@ -152,7 +159,7 @@ function AppsList() {
             />
             {query && <button type="button" className="shrink-0 text-ink-secondary hover:text-ink" aria-label={t("common.clear")} onClick={() => setQuery("")}><X size={15} /></button>}
           </div>
-          <div role="tabpanel">
+          <div role="tabpanel" id="apps-tabpanel" aria-labelledby={`apps-tab-${tab}`}>
             {tab === "local" && <LocalAppsSection place={state.cloudHome ? "cloud" : "computer"} query={query} hideTitle />}
             {tab === "desktop" && <DesktopAppsSection query={query} hideTitle onOpenChat={openChatTab} />}
             {tab === "published" && (

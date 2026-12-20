@@ -111,6 +111,7 @@ describe("the Published apps page", () => {
 
   it("shows one card for each app from both sources, with its name, bot, when it was published and who can see it", async () => {
     await show();
+    expect(host.querySelector('[data-apps-tab="published"]')?.textContent).toBe("Published4");
     openPublished();
     expect([...host.querySelectorAll("[data-published-app]")].map((one) => `${one.getAttribute("data-source")}:${one.querySelector("h2")?.textContent}`))
       .toEqual(["netlify:Bakery order page", "page:Sales report", "netlify:Staff rota", "page:Old page"]);
