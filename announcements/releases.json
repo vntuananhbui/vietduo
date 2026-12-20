@@ -1,8 +1,29 @@
 {
   "$schema": "./releases.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-20T15:42:11Z",
+  "updatedAt": "2026-12-20T15:51:35Z",
   "releases": [
+    {
+      "version": "1.0.4",
+      "date": "2026-12-20T15:51:35Z",
+      "sections": [
+        {
+          "title": "Tính năng mới",
+          "items": [
+            "**Trang Thông báo:** xem ghi chú phát hành của từng bản VietDuo ngay trong app.",
+            "**Màn Mẫu kiểu cửa hàng:** tab Khám phá với mẫu nổi bật, lọc theo nhóm, nút Thêm ngay trên thẻ và trang chi tiết cho từng mẫu.",
+            "**Nhân vật QACI Duo:** mọi bot dùng nhân vật QACI Duo làm hình đại diện, mặc đúng màu của bot và đổi biểu cảm theo việc bot đang làm."
+          ]
+        },
+        {
+          "title": "Sửa lỗi",
+          "items": [
+            "**Cài trên Mac:** macOS không còn báo \"VietDuo bị hỏng\". Lần đầu mở, chọn Vẫn mở (Open Anyway) trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật.",
+            "**Menu tài khoản:** tạm ẩn mục kết nối điện thoại cho tới khi có app điện thoại."
+          ]
+        }
+      ]
+    },
     {
       "version": "1.0.3",
       "date": "2026-12-20T08:49:46Z",
