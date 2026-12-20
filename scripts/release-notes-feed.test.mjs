@@ -16,6 +16,16 @@ describe("the committed release notes", () => {
   });
 });
 
+describe("words about how the app is built", () => {
+  it("are refused in a release's lines and section titles", () => {
+    const withLine = releasesText({ $schema: "./releases.schema.json", version: 1, updatedAt: "2026-11-20T00:00:00Z", releases: [entry("1.0.2", ["**Faster.** Synced from upstream."])] });
+    expect(releaseProblems(withLine, { now: NOW })).toHaveLength(1);
+    const withTitle = releasesText({ $schema: "./releases.schema.json", version: 1, updatedAt: "2026-11-20T00:00:00Z", releases: [{ ...entry("1.0.2"), sections: [{ title: "Rebranding", items: ["**Faster.**"] }] }] });
+    expect(releaseProblems(withTitle, { now: NOW })).toHaveLength(1);
+    expect(releaseProblems(withRelease(empty, entry("1.0.2"), { now: NOW }), { now: NOW })).toEqual([]);
+  });
+});
+
 describe("adding a release", () => {
   it("inserts newest first, replaces the same version, and moves updatedAt forward", () => {
     let text = withRelease(empty, entry("0.1.170"), { now: NOW });

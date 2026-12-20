@@ -25,6 +25,8 @@ export const MAX_IMAGE_BYTES = 200 * 1024;
 /** No card stays up longer than this from the day it merges: a forgotten card ends on its own. */
 export const MAX_DAYS_AHEAD = 180;
 const DAY = 24 * 60 * 60 * 1000;
+/** Words that describe how VietDuo is built, not what it does for people. Release notes in the app say only what changed for them. */
+export const INTERNAL_WORDS = /\b(?:upstream|rebrand\w*|fork(?:ed)?|open ?maus\w*|maus ?bot|omb)\b/i;
 
 /** Line endings aside: a Windows checkout may turn LF into CRLF, which changes nothing an install reads. */
 export const lf = (text) => text.replace(/\r\n/g, "\n");
@@ -80,8 +82,12 @@ export function releaseProblems(raw, { previous: rawPrevious = null, now = Date.
   if (!parsed.ok) return [`${RELEASES_FILE}: ${parsed.error}`];
   const problems = [];
   for (const release of parsed.feed.releases) {
+    for (const title of release.sections.map((section) => section.title)) {
+      if (INTERNAL_WORDS.test(title)) problems.push(`${release.version}: a section title talks about how the app is built, not a feature: ${title}`);
+    }
     for (const item of release.sections.flatMap((section) => section.items)) {
       if (cleanReleaseLine(item) !== item) problems.push(`${release.version}: a line has marks the app does not draw: ${item.slice(0, 80)}`);
+      if (INTERNAL_WORDS.test(item)) problems.push(`${release.version}: a line talks about how the app is built, not a feature: ${item.slice(0, 80)}`);
     }
   }
   if (previous !== null && text !== previous) {

@@ -296,6 +296,9 @@ export function phoneDevicesItem(state: PhonePlaceState, place: string, onSelect
   };
 }
 
+/** VietDuo has no phone app in the App Store or Google Play yet, so the menu offers no phone rows. Turn this on when it ships. */
+export const PHONE_APP_AVAILABLE = false;
+
 /** Under Devices: straight to the code a phone scans. Not where this place can't pair a phone. */
 export function connectPhoneItem(state: PhonePlaceState, onSelect: () => void): SidebarMenuItem | null {
   if (!CLOUD_FEATURES_ENABLED) return null; // VietDuo: no phone app yet (src/lib/vietduo-features.ts)
@@ -689,8 +692,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const createTeam = createTeamAction({ team: hasTeam, account: news.account, canAddCloud: news.cloudBridge, branded: news.branded, organization: news.organization, promotions, remote });
 
   const items = profileMenuItems({
-    phone: remote ? null : phoneDevicesItem(phoneState, place.name, () => openSettings("phone")),
-    connectPhone: remote ? null : connectPhoneItem(phoneState, () => dispatch(phonePairNowAction())),
+    phone: remote || !PHONE_APP_AVAILABLE ? null : phoneDevicesItem(phoneState, place.name, () => openSettings("phone")),
+    connectPhone: remote || !PHONE_APP_AVAILABLE ? null : connectPhoneItem(phoneState, () => dispatch(phonePairNowAction())),
     update: update?.item ?? null,
     updateTop: simpleUpdateTop(update),
     move: move.items,

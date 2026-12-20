@@ -211,18 +211,21 @@ A release raises the red dot when it is newer than the person's last look and la
 listed announcements on (kept in the browser), so a new install is not told about every release before it. A downloaded
 update's own row never raises it.
 
-**Each release adds its entry with the script**, once the release is published (never in its version-bump PR: `main`
-reaches installs within the hour, and a bump that never ships would list a release nobody can get):
+**Each VietDuo release adds its entry in its own version-bump commit**, so the build carries its notes (the copy bundled
+with the app is what installs show; nothing newer is published on `main` for them to download). The notes people read
+are kept apart from the developer notes in `docs/release-notes/`, one file per release in `announcements/notes/`
+(`vX.Y.Z.md`), written in Vietnamese and saying only what changed for people: features and fixes, never how the app is
+built or where its code came from.
 
 ```sh
-gh release view v0.1.176 -R vntuananhbui/vietduo --json body,publishedAt > /tmp/release.json
-jq -r .body /tmp/release.json > /tmp/notes.md
-node scripts/release-notes-feed.mjs 0.1.176 /tmp/notes.md --date "$(jq -r .publishedAt /tmp/release.json)"
+node scripts/release-notes-feed.mjs 1.0.2 announcements/notes/v1.0.2.md
+node scripts/check-announcements.mjs
 ```
 
-It reads the notes as published (`### Section` headings and `- ` lines; nested lines fold into theirs), keeps only bold
+It reads the notes (`### Section` headings and `- ` lines; nested lines fold into theirs), keeps only bold
 and code, drops lines naming a pull request or a contributor's handle, replaces an entry with the same version, keeps
-the list newest first and moves `updatedAt` forward. Read the diff, then merge it like any change to the cards.
+the list newest first and moves `updatedAt` forward. The check refuses a line or section title with words such as
+upstream, rebrand or fork. Read the diff, then commit it with the version bump.
 
 ### Adding an announcement
 

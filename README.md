@@ -62,6 +62,31 @@ pnpm package:linux # Linux x64: .deb + .rpm + AppImage
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full dev setup, test expectations, and PR
 checklist, and [`DESIGN.md`](DESIGN.md) for UI conventions.
 
+## Phát hành bản mới: luôn cập nhật Thông báo (Announcements)
+
+Mỗi bản phát hành lên `releases` (1.0.1, 1.0.2, ...) **phải** cập nhật trang Thông báo trong app
+(menu hồ sơ → Announcements / What's new). App đọc danh sách này từ
+[`announcements/releases.json`](announcements/releases.json), được đóng gói kèm mỗi bản build.
+
+1. Viết ghi chú cho người dùng: `announcements/notes/vX.Y.Z.md`. Chỉ ghi **tính năng và sửa lỗi**
+   người dùng thấy được; không nhắc nguồn code, đồng bộ hay đổi thương hiệu.
+   Định dạng: mỗi nhóm là một tiêu đề `### ...`, mỗi dòng là `- **Tên ngắn:** mô tả.`
+   Chỉ dùng **đậm** và `code`; không link, không HTML. Xem mẫu ở
+   [`announcements/notes/v1.0.1.md`](announcements/notes/v1.0.1.md).
+2. Thêm vào danh sách (ngày giờ mặc định là lúc chạy lệnh):
+
+   ```sh
+   node scripts/release-notes-feed.mjs X.Y.Z announcements/notes/vX.Y.Z.md
+   node scripts/check-announcements.mjs   # phải in "announcements: valid"
+   ```
+
+   Lệnh check từ chối dòng có chữ như upstream, rebrand, fork. Danh sách giữ 20 bản mới nhất.
+3. Commit `announcements/notes/vX.Y.Z.md` và `announcements/releases.json` **cùng commit nâng
+   version**, trước khi build và gắn tag, để bản cài mới có ngay ghi chú của chính nó.
+
+Ghi chú phát hành chi tiết cho đội phát triển vẫn để ở `docs/release-notes/`; file trong
+`announcements/notes/` là bản rút gọn cho người dùng. Chi tiết cơ chế: [docs/announcements.md](docs/announcements.md).
+
 ## License
 
 [Apache License 2.0](LICENSE), fork of OpenMausBot — see [NOTICE](NOTICE) for the upstream
