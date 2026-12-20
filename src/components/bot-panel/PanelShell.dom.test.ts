@@ -599,34 +599,8 @@ describe("one body for every bot", () => {
     await settle();
   };
 
-  it("gives this bot's body to every other bot that wears another one", async () => {
-    fixture.bots = [roundBot, { ...bot, id: "ada", mascotBody: "cursor" }, { ...bot, id: "bob" }, { ...bot, id: "cara", mascotBody: "circle" }];
-    await openEditor(roundBot);
-    expect(everywhere()?.textContent).toBe("Give this body to the other bots (2)");
-    click(everywhere());
-    expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
-      { type: "updateBot", botId: "ada", patch: { mascotBody: "circle" } },
-      { type: "updateBot", botId: "bob", patch: { mascotBody: "circle" } },
-    ]);
-  });
-
-  it("on a Team Cloud, leaves out the bots this person may not restyle", async () => {
-    fixture.team = { admin: false, me: { email: "me@example.test" } };
-    fixture.bots = [
-      roundBot,
-      { ...bot, id: "edits", yourAccess: "edit" },
-      { ...bot, id: "chats", yourAccess: "chat" },
-      { ...bot, id: "my-vietduo", yourAccess: "chat", defaultBot: { person: "me@example.test" } },
-      { ...bot, id: "their-vietduo", yourAccess: "chat", defaultBot: { person: "ada@example.test" } },
-    ] as Bot[];
-    await openEditor(roundBot);
-    expect(everywhere()?.textContent).toBe("Give this body to the other bots (2)");
-    click(everywhere());
-    expect(fixture.dispatch.mock.calls.map(([action]) => action.botId)).toEqual(["edits", "my-vietduo"]);
-  });
-
-  it("is not offered once every bot wears this body, or while the bot shows a picture", async () => {
-    fixture.bots = [roundBot, { ...bot, id: "cara", mascotBody: "circle" }];
+  it("is never offered: bodies are gone, every bot wears the QACI Duo character", async () => {
+    fixture.bots = [roundBot, { ...bot, id: "cara", mascotBody: "cursor" }, { ...bot, id: "bob" }];
     await openEditor(roundBot);
     expect(everywhere()).toBeNull();
     flushSync(() => root.unmount());

@@ -43,11 +43,13 @@ describe("DuoAvatar body", () => {
     expect(pose("sleeping")).toBe("idle");
   });
 
-  it("draws every shape but the flat cursor with the Open Bot Avatar engine", () => {
-    expect(render({ bodyId: "star" })).toContain('data-object-body="star"');
-    expect(render({ bodyId: "circle" })).toContain('data-object-body="circle"');
-    expect(render({})).not.toContain("data-object-body");
-    expect(render({ bodyId: "cursor" })).not.toContain("data-object-body");
+  it("wears the QACI Duo character on every saved body too: shapes, objects and festival bodies are never drawn", () => {
+    for (const bodyId of ["star", "circle", "blob", "pumpkin", "jalebi", "obj-mug"] as const) {
+      const markup = render({ bodyId, faceColor: "white", material: "fluffy" });
+      expect(markup, bodyId).toContain("data-mascot-picture");
+      expect(markup, bodyId).not.toContain("data-object-body");
+      expect(markup, bodyId).not.toContain("<mask");
+    }
   });
 
   it("keeps the QACI Duo character when the default body has a finish saved, a bot with no body included", () => {
@@ -80,28 +82,13 @@ describe("DuoAvatar body", () => {
 });
 
 describe("mascot facial feature colors", () => {
-  it.each(["white", "black"] as const)("uses %s for both eyes and mouth on every body type", (mascotFaceColor) => {
-    const ink = mascotFaceColor === "white" ? "#ffffff" : "#000000";
-    // The default cursor body is the QACI Duo picture, which has no drawn face to ink.
-    expect(renderBot({ mascotBody: "cursor", mascotFaceColor })).toContain("data-mascot-picture");
-    for (const mascotBody of ["pumpkin", "vampire"] as const) {
-      for (const color of ["green", "chrome"] as const) {
-        const markup = renderBot({ color, mascotBody, mascotFaceColor });
-        expect(markup).toContain(`fill="${ink}"`);
-        expect(markup).toContain(`stroke="${ink}"`);
-        expect(markup).not.toContain('visibility="hidden"');
+  it("ignores a saved face colour: the Duo picture has no drawn face", () => {
+    for (const mascotBody of ["cursor", "pumpkin", "vampire"] as const) {
+      for (const mascotFaceColor of ["white", "black"] as const) {
+        const markup = renderBot({ mascotBody, mascotFaceColor });
+        expect(markup).toContain("data-mascot-picture");
+        expect(markup).not.toContain('stroke="#ffffff"');
       }
-    }
-  });
-
-  it("cuts the features out of the body when no colour is set", () => {
-    // Chrome's own metallic eye ink only showed on its old default picture; every colour's plain, uncustomized
-    // mascot now wears the robot mark instead, chrome included.
-    expect(renderBot({ color: "chrome", mascotFaceColor: null })).toContain("data-mascot-picture");
-    expect(renderBot({ mascotBodyColor: "#009957" })).toContain("data-mascot-picture");
-    for (const markup of [renderBot({ mascotBody: "ghost" })]) {
-      expect(markup).toContain("<mask");
-      expect(markup).not.toMatch(/stroke="#(?:ffffff|0d0a10)"/);
     }
   });
 

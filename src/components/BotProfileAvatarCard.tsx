@@ -11,15 +11,12 @@ import {
   type DuoState,
 } from "@/lib/mascot";
 import { BOT_AVATAR_CROPS } from "../../shared/bot-avatar";
-import { EVERYDAY_BODY_IDS, FESTIVAL_IDS, FESTIVALS, type BotBodyId } from "../../shared/bot-body";
 import { BotAvatar, DuoAvatar } from "./Avatar";
 import { AvatarImageGenerator } from "./AvatarImageGenerator";
 import { AvatarFraming, OrganizationAvatarIcons, RESET_MASCOT_PATCH, useAvatarImage, type AvatarPatch } from "./avatar-editing";
 import { t } from "@/lib/i18n";
-import { bodyName, colorName, expressionName, faceName, festivalName } from "@/lib/mascot-names";
+import { colorName, expressionName, faceName } from "@/lib/mascot-names";
 import { MascotBodyColorSwatch } from "./MascotBodyColorSwatch";
-import { MascotFaceColorPicker } from "./MascotFaceColorPicker";
-import { MascotMaterialPicker } from "./MascotMaterialPicker";
 
 export function BotProfileAvatarCard({
   bot,
@@ -124,8 +121,6 @@ export function BotProfileAvatarCard({
 
         {crop === "mascot" && (
           <>
-            <MascotFaceColorPicker bot={bot} disabled={busy} onPatch={onPatch} />
-            <MascotMaterialPicker bot={bot} disabled={busy} onPatch={onPatch} />
             <div className="mb-2 mt-4 text-[12px] font-medium text-ink-secondary">
               {t("botIdentity.expression")}
             </div>
@@ -185,31 +180,6 @@ export function BotProfileAvatarCard({
           />
         </div>
 
-        {crop === "mascot" && (
-          <>
-            <div className="mb-2 mt-4 text-[12px] font-medium text-ink-secondary">
-              {t("botIdentity.body")}
-            </div>
-            <div className="grid grid-cols-5 gap-1.5">
-              {EVERYDAY_BODY_IDS.map((id) => (
-                <BodyButton key={id} id={id} name={bodyName(id)} bot={bot} busy={busy} onPatch={onPatch} />
-              ))}
-            </div>
-            {FESTIVAL_IDS.map((festival) => (
-              <div key={festival}>
-                <div className="mb-2 mt-4 text-[12px] font-medium text-ink-secondary">
-                  {festivalName(festival)}
-                </div>
-                <div className="grid grid-cols-5 gap-1.5" data-festival-bodies={festival}>
-                  {FESTIVALS[festival].bodies.map((id) => (
-                    <BodyButton key={id} id={id} name={bodyName(id)} bot={bot} busy={busy} onPatch={onPatch} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </>
-        )}
-
         <AvatarImageGenerator
           botLabel={bot.title || bot.name}
           disabled={uploading}
@@ -220,30 +190,5 @@ export function BotProfileAvatarCard({
         {error && <div role="alert" className="mt-3 text-[12px] text-danger">{error}</div>}
       </div>
     </div>
-  );
-}
-
-function BodyButton({ id, name, bot, busy, onPatch }: {
-  id: BotBodyId;
-  name: string;
-  bot: Bot;
-  busy: boolean;
-  onPatch: (patch: AvatarPatch) => void;
-}) {
-  const selected = (bot.mascotBody ?? "cursor") === id;
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      aria-pressed={selected}
-      aria-label={t("mascot.useBody", { name })}
-      onClick={() => onPatch({ mascotBody: id })}
-      className={cn(
-        "flex items-center justify-center rounded-lg py-1.5 disabled:opacity-50",
-        selected ? "bg-control text-ink" : "text-ink-secondary hover:bg-control/60",
-      )}
-    >
-      <DuoAvatar color={bot.color} faceColor={bot.mascotFaceColor} material={bot.mascotMaterial} bodyColor={bot.mascotBodyColor} bodyId={id} size={34} animated={false} trackPointer={false} />
-    </button>
   );
 }

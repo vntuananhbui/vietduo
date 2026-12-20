@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { StoreProvider, type Bot } from "@/state/store";
-import { MASCOT_BODY_IDS, MASCOT_BODIES } from "../../shared/mascot-bodies";
-import { CARVED_BODIES, DIWALI_BODY_IDS, HALLOWEEN_BODY_IDS } from "../../shared/carved-bodies";
 import { BotProfileAvatarCard } from "./BotProfileAvatarCard";
 
 function makeBot(overrides: Partial<Bot> = {}): Bot {
@@ -38,58 +36,21 @@ function renderCard(bot: Bot) {
   );
 }
 
-describe("BotProfileAvatarCard face colour and finish", () => {
-  it("hides both rows on the default body, which shows the Duo picture", () => {
-    for (const bot of [makeBot({ mascotFaceColor: "white", mascotMaterial: "metallic" }), makeBot({ mascotBody: "cursor" })]) {
+describe("BotProfileAvatarCard look", () => {
+  it("offers no body, festival, face colour or finish pickers: every bot wears the QACI Duo character", () => {
+    for (const bot of [makeBot(), makeBot({ mascotBody: "star" }), makeBot({ mascotBody: "jalebi", mascotMaterial: "fluffy" })]) {
       const markup = renderCard(bot);
+      expect(markup).not.toContain(">Body<");
+      expect(markup).not.toContain(">Halloween<");
+      expect(markup).not.toContain(">Diwali<");
+      expect(markup).not.toMatch(/aria-label="Use the [\w ]+ body"/);
       expect(markup).not.toContain("data-avatar-face-color");
       expect(markup).not.toContain("data-avatar-material");
     }
   });
-
-  it("shows both rows on another engine-drawn body", () => {
-    const markup = renderCard(makeBot({ mascotBody: "star" }));
-    expect(markup).toContain("data-avatar-face-color");
-    expect(markup).toContain("data-avatar-material");
-  });
 });
 
-describe("BotProfileAvatarCard body picker", () => {
-  it("renders one option per body catalog entry, labeled by name", () => {
-    const markup = renderCard(makeBot());
-
-    expect(markup).toContain(">Body<");
-    for (const id of MASCOT_BODY_IDS) {
-      expect(markup).toContain(`aria-label="Use the ${MASCOT_BODIES[id].name} body"`);
-    }
-  });
-
-  it("offers each festival's bodies in their own row", () => {
-    const markup = renderCard(makeBot({ mascotBody: "jalebi" }));
-
-    expect(markup).toContain(">Halloween<");
-    expect(markup).toContain(">Diwali<");
-    for (const id of [...HALLOWEEN_BODY_IDS, ...DIWALI_BODY_IDS]) {
-      expect(markup).toContain(`aria-label="Use the ${CARVED_BODIES[id].name} body"`);
-    }
-    expect(markup).toContain(`aria-pressed="true" aria-label="Use the ${CARVED_BODIES.jalebi.name} body"`);
-    expect(markup).toContain(`aria-pressed="false" aria-label="Use the ${CARVED_BODIES.witch.name} body"`);
-  });
-
-  it("marks the current body pressed and the rest unpressed, defaulting to cursor", () => {
-    const markup = renderCard(makeBot());
-
-    expect(markup).toContain(`aria-pressed="true" aria-label="Use the ${MASCOT_BODIES.cursor.name} body"`);
-    expect(markup).toContain(`aria-pressed="false" aria-label="Use the ${MASCOT_BODIES.star.name} body"`);
-  });
-
-  it("reflects an explicitly chosen body", () => {
-    const markup = renderCard(makeBot({ mascotBody: "star" }));
-
-    expect(markup).toContain(`aria-pressed="true" aria-label="Use the ${MASCOT_BODIES.star.name} body"`);
-    expect(markup).toContain(`aria-pressed="false" aria-label="Use the ${MASCOT_BODIES.cursor.name} body"`);
-  });
-
+describe("BotProfileAvatarCard framing", () => {
   it("offers zoom and drag framing for a custom image", () => {
     const markup = renderCard(makeBot({
       avatarUrl: "/api/attachments/cat.webp",
@@ -107,20 +68,6 @@ describe("BotProfileAvatarCard body picker", () => {
     expect(markup).not.toContain('aria-label="Zoom avatar"');
   });
 
-  it("hides the body picker for flat crops that have no mascot to wear one", () => {
-    const markup = renderCard(makeBot({ avatarCrop: "circle" }));
-
-    expect(markup).not.toContain(">Body<");
-    expect(markup).not.toContain(`aria-label="Use the ${MASCOT_BODIES.cursor.name} body"`);
-  });
-
-  it("hides the body picker for every flat crop, not just circle", () => {
-    for (const crop of ["rounded", "square"] as const) {
-      const markup = renderCard(makeBot({ avatarCrop: crop }));
-
-      expect(markup).not.toContain(">Body<");
-    }
-  });
 });
 
 function colorButton(markup: string, color: string): string {

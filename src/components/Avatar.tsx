@@ -10,25 +10,18 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
-import { CHROME_EYES, CHROME_GRADIENT, DUO_COLORS, type DuoColor, type DuoMotion, type DuoState } from "@/lib/mascot";
-import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
+import { CHROME_GRADIENT, DUO_COLORS, type DuoColor, type DuoMotion, type DuoState } from "@/lib/mascot";
+import type { CursorAvatarHandle } from "./CursorAvatar";
 import { ACTIVE_STATES } from "./mascot-motion";
 import { usePrefersReducedMotion } from "./mascot-clock";
 import { MOTION_FACE, useBeatState } from "./mascot-beat";
-import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, mascotFaceInk, mascotMaterialSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
-import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
-import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
-import { engineBody } from "../../shared/object-bodies";
-import { useFestivalDress, wornBody } from "@/lib/festival-dress";
+import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
+import type { BotBodyId } from "../../shared/bot-body";
 import { t } from "@/lib/i18n";
-import { CarvedAvatar, vivid } from "./CarvedAvatar";
-import { ObjectAvatar } from "./ObjectAvatar";
-import { duoMascotImage, duoPoseFor, showsDuoPicture } from "@/lib/duo-mascot";
+import { duoMascotImage, duoPoseFor } from "@/lib/duo-mascot";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
-
-const POINTER_GAZE = { forward: 1, authored: 0.25 };
 
 function mix(hex: string, toward: string, t: number): string {
   const a = Number.parseInt(hex.slice(1), 16);
@@ -97,47 +90,9 @@ export type DuoAvatarProps = {
   kind?: AvatarKind;
 };
 
+/** Every bot avatar drawn without a picture of its own is the QACI Duo character. A saved body (shape, festival or
+ * object), face colour or finish is kept in the bot's data but no longer drawn: VietDuo ships only its own mascot art. */
 function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandle>) {
-  const { bodyId, color, size, state, motion, motionKey, gaze, trackPointer, animated, label, kind } = props;
-  if (isCarvedBody(bodyId)) {
-    return (
-      <CarvedAvatar
-        ref={ref}
-        body={bodyId}
-        color={color}
-        faceColor={props.faceColor}
-        size={size}
-        state={state}
-        motion={motion}
-        motionKey={motionKey}
-        gaze={gaze}
-        trackPointer={trackPointer}
-        animated={animated}
-        label={label}
-        kind={kind}
-      />
-    );
-  }
-  const definition = engineBody(bodyId);
-  const material = mascotMaterialSchema.safeParse(props.material).data;
-  // The default body is the QACI Duo character picture, whatever finish was saved for it.
-  const flatCursor = showsDuoPicture(bodyId);
-  if (definition && !flatCursor) {
-    return (
-      <ObjectAvatar
-        definition={definition}
-        fill={customFill(props.bodyColor) ?? vivid(DUO_COLORS[color] ?? DUO_COLORS.green)}
-        material={material}
-        faceColor={props.faceColor}
-        size={size}
-        state={state}
-        trackPointer={trackPointer}
-        animated={animated}
-        label={label}
-        kind={kind}
-      />
-    );
-  }
   return <GradientAvatar ref={ref} {...props} />;
 }
 
@@ -207,35 +162,19 @@ function GradientAvatarComponent(
   {
     color,
     state = "idle",
-    expression,
     size = 44,
     label,
     motion = "none",
     motionKey = 0,
-    turn,
-    gaze,
-    glance,
-    spring,
-    eyeScale,
-    showMouth,
-    mouthStroke,
-    forward = true,
-    lookAround,
-    trackPointer = true,
     animated,
-    bodyId,
     gradient,
-    faceColor,
     bodyColor,
     kind,
   }: DuoAvatarProps,
   ref: React.Ref<DuoAvatarHandle>,
 ) {
-  const silhouette = MASCOT_BODIES[botMascotBody(bodyId)];
   const custom = customFill(bodyColor);
-  const chrome = color === "chrome" && !custom;
   const paint = custom ? gradientFor(color, custom) : gradient ?? gradientFor(color);
-  const faceInk = mascotFaceInk(faceColor);
   const inner = useRef<CursorAvatarHandle>(null);
   useImperativeHandle(ref, () => ({
     blink: () => inner.current?.blink(),
@@ -244,11 +183,10 @@ function GradientAvatarComponent(
   }));
 
   const motionState = useBeatState(motion, motionKey, animated);
-  // The default body wears the QACI Duo character (in its colour's ring, or its custom tint's) in the pose for its
-  // state, instead of the drawn cursor/triangle shape.
+  // The QACI Duo character (in its colour's ring, or its custom tint's) in the pose for its state.
   const shownState = motionState ?? state;
-  const picture = silhouette.id === "cursor" ? duoMascotImage(shownState, size, globalThis.devicePixelRatio ?? 1) : null;
-  const pose = picture ? duoPoseFor(shownState) : null;
+  const picture = duoMascotImage(shownState, size, globalThis.devicePixelRatio ?? 1);
+  const pose = duoPoseFor(shownState);
   useEffect(() => {
     if (motion === "none" || animated === false) return;
     const beat = MOTION_FACE[motion];
@@ -262,31 +200,7 @@ function GradientAvatarComponent(
       {...avatarMarks(kind, "mascot")}
       className="inline-flex shrink-0"
     >
-      {picture ? (
-        <MascotPictureAvatar ref={inner} size={size} picture={picture} pose={pose} gradient={paint} state={motionState ?? state} animated={live} label={label ?? null} />
-      ) : (
-        <CursorAvatar
-          ref={inner}
-          state={motionState ?? state}
-          expression={expression}
-          size={size}
-          silhouette={silhouette}
-          gradient={paint}
-          picture={null}
-          eyeColor={faceInk ?? (chrome ? CHROME_EYES : undefined)}
-          title={label ?? null}
-          lookAround={lookAround ?? (forward ? 0 : 1)}
-          gaze={gaze}
-          glance={glance}
-          turn={turn}
-          spring={spring}
-          eyeScale={eyeScale}
-          showMouth={showMouth}
-          mouthStroke={mouthStroke}
-          resting={!live}
-          pointerGaze={trackPointer ? (forward ? POINTER_GAZE.forward : POINTER_GAZE.authored) : 0}
-        />
-      )}
+      {picture && <MascotPictureAvatar ref={inner} size={size} picture={picture} pose={pose} gradient={paint} state={shownState} animated={live} label={label ?? null} />}
     </span>
   );
 }
@@ -329,7 +243,6 @@ export function resolveBotAvatarOutcome(params: {
 
 export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotProps }: BotAvatarProps) {
   const profile = botAvatarProfile(bot);
-  const festival = useFestivalDress();
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => setImageFailed(false), [profile.avatarUrl]);
@@ -343,7 +256,7 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   if (outcome !== "flatImage") {
     return (
       <DuoAvatar
-        bodyId={wornBody(bot.mascotBody, bot.color, festival) ?? "cursor"}
+        bodyId={bot.mascotBody ?? "cursor"}
         {...mascotProps}
         color={bot.color}
         faceColor={bot.mascotFaceColor}
