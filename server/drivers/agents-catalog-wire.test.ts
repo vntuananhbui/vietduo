@@ -101,9 +101,9 @@ const FULL = "skills+shared+voice+x+team+images+hosting+video";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 66041,
+  "default": 68273,
   "voice": 68484,
-  "shared": 68306,
+  "shared": 70538,
   "shared+voice": 70749,
   "skills": 71915,
   "skills+voice": 73143,
@@ -119,18 +119,18 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+shared+voice+non-chief": 66454,
   "skills+shared+voice+cloud-home": 75164,
   "skills+shared+voice+non-chief+cloud-home": 66210,
-  "default+legacy-switches": 66041,
-  "default+vietduo": 66692,
+  "default+legacy-switches": 68273,
+  "default+vietduo": 68924,
   "skills+shared+voice+vietduo": 76059,
   "skills+shared+voice+x": 79247,
   "skills+shared+voice+x+team": 79247,
-  "default+no-computer-pick": 64829,
+  "default+no-computer-pick": 67069,
   "default+room": 62413,
   "non-chief+room": 53879,
   "skills+shared+voice+x+team+images": 81638,
   "default+images": 69574,
-  "skills+shared+voice+x+team+images+hosting": 81945,
-  "default+hosting": 67965,
+  "skills+shared+voice+x+team+images+hosting": 84506,
+  "default+hosting": 70197,
   "default+tools-off": 62352,
   "skills+shared+voice+x+team+board": 81409,
   "default+room+board": 64502,
@@ -361,7 +361,8 @@ describe("agents proxy tools/list golden", () => {
       const desktop = wires[name.slice(0, -"+cloud-home".length)]!;
       const names = toolsOf(wires[name]!).map((tool) => tool.name);
       expect(names).toEqual(expect.arrayContaining(OWN_CLOUD_TOOLS));
-      expect(names.filter((tool) => !OWN_CLOUD_TOOLS.includes(tool))).toEqual(toolsOf(desktop).map((tool) => tool.name).filter((tool) => tool !== "vm_exec"));
+      // register_desktop_app is withheld the same way: a Cloud home shares no data directory with any desktop app.
+      expect(names.filter((tool) => !OWN_CLOUD_TOOLS.includes(tool))).toEqual(toolsOf(desktop).map((tool) => tool.name).filter((tool) => tool !== "vm_exec" && tool !== "register_desktop_app"));
       expect(select(desktop).inputSchema.properties.surface.enum).toEqual(["auto", "cloud", "vm", "local", "browser"]);
       expect(toolsOf(desktop).map((tool) => tool.name)).toContain("vm_exec");
       const surface = select(wires[name]!).inputSchema.properties.surface;

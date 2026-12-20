@@ -1155,6 +1155,35 @@
       }
     },
     {
+      "name": "register_desktop_app",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "path": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ]
+      }
+    },
+    {
       "name": "share",
       "inputSchema": {
         "type": "object",

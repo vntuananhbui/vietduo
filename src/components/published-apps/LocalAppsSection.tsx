@@ -6,6 +6,7 @@ import type { LocalApp } from "../../../shared/local-apps";
 import { t } from "@/lib/i18n";
 import { changeLocalApp, hideLocalApp, loadLocalApps, openLocalApp, removeLocalApp, useLocalApps } from "@/lib/local-apps";
 import { addLocalAppToDesktop, installLocalApp, removeLocalAppFromDesktop, uninstallLocalApp, useAppInstall } from "@/lib/local-app-install";
+import { matchesQuery, usePagedList } from "@/lib/list-paging";
 import type { Action, AppState } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { desktopFailedText, LocalAppCard, type InstallActions } from "./LocalAppCard";
@@ -13,6 +14,14 @@ import { desktopFailedText, LocalAppCard, type InstallActions } from "./LocalApp
 export const REMOVE_UNDO_MS = 6_000;
 export const SECTION_TITLE = "text-[17px] font-semibold text-ink";
 export const APP_GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))] gap-4";
+
+export function LoadMoreButton({ onClick }: { onClick: () => void }) {
+  return <button type="button" className="ui-button ui-button-md mt-3" onClick={onClick}>{t("publishedApps.showMore")}</button>;
+}
+
+export function NoSearchMatches({ query }: { query: string }) {
+  return <p className="mt-3 text-[13px] text-ink-secondary">{t("publishedApps.search.noMatches", { query })}</p>;
+}
 
 /** The page's empty state: an icon tile, a title and one line. `big` when nothing at all is on the page yet. */
 export function AppsEmpty({ title, hint, big = false, data }: { title: string; hint: string; big?: boolean; data: string }) {
@@ -41,11 +50,14 @@ export function openAppWindow(id: string): (() => void) | undefined {
 type Line = { kind: "removed"; app: LocalApp; undo(): void } | { kind: "failed"; text: string };
 
 /** "On this computer" (or "In this Cloud"): the apps saved here, as tiles, each opening in its own view. */
-/** `alone`: the published list is empty too, so an empty section speaks for the whole page. */
-export function LocalAppsSection({ place, alone = false }: { place: "computer" | "cloud"; alone?: boolean }) {
+/** `alone`: the published list is empty too, so an empty section speaks for the whole page. `query`: the page's
+ * shared search term, matched against each app's name. */
+export function LocalAppsSection({ place, alone = false, query = "" }: { place: "computer" | "cloud"; alone?: boolean; query?: string }) {
   const bots = useStoreSelector((state) => state.bots);
   const dispatch = useStoreDispatch();
   const { apps, status } = useLocalApps();
+  const filtered = apps?.filter((app) => matchesQuery(app.name, query));
+  const { visible, hasMore, showMore } = usePagedList(filtered ?? [], query);
   const [line, setLine] = useState<Line | null>(null);
   const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => { void loadLocalApps(); }, []);
@@ -119,14 +131,19 @@ export function LocalAppsSection({ place, alone = false }: { place: "computer" |
         alone
           ? <AppsEmpty data="apps-empty" title={t("localApps.emptyAll.title")} hint={t("localApps.emptyAll.body")} big />
           : <AppsEmpty data="local-apps-empty" title={t("localApps.emptyTitle")} hint={t("localApps.empty")} />
+      ) : filtered && filtered.length === 0 ? (
+        <NoSearchMatches query={query} />
       ) : apps ? (
-        <ul aria-label={title} className={`mt-3 ${APP_GRID}`}>
-          {apps.map((app) => (
-            <LocalAppCard key={app.id} app={app} bot={bots.find((bot) => bot.id === app.botId)}
-              onOpen={() => openLocalApp(app.id)} onOpenWindow={openAppWindow(app.id)} onRename={(name) => rename(app, name)}
-              onGoToChat={goToChat(app)} onRemove={() => remove(app)} install={installOf(app)} />
-          ))}
-        </ul>
+        <>
+          <ul aria-label={title} className={`mt-3 ${APP_GRID}`}>
+            {visible.map((app) => (
+              <LocalAppCard key={app.id} app={app} bot={bots.find((bot) => bot.id === app.botId)}
+                onOpen={() => openLocalApp(app.id)} onOpenWindow={openAppWindow(app.id)} onRename={(name) => rename(app, name)}
+                onGoToChat={goToChat(app)} onRemove={() => remove(app)} install={installOf(app)} />
+            ))}
+          </ul>
+          {hasMore && <LoadMoreButton onClick={showMore} />}
+        </>
       ) : <div aria-hidden="true" className="mt-3 h-24" />}
     </section>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Eye, MessageSquare, Settings2, Trash2 } from "lucide-react";
+import { ArrowUpRight, AppWindowMac, Check, Copy, Eye, MessageSquare, MonitorDown, MonitorUp, Settings2, Trash2 } from "lucide-react";
 
 import type { PublishedApp } from "../../../shared/published-apps";
 import { useCopyFeedback } from "@/lib/copy-text";
@@ -20,7 +20,7 @@ const STATUS: Record<NonNullable<PublishedApp["status"]>, LocaleKey> = { taken_d
 
 export type DeleteProblem = { text: string; manageUrl?: string };
 
-export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
+export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete, onOpenWindow, install }: {
   app: PublishedApp;
   onOpen: (url: string) => void;
   onPreview: () => void;
@@ -28,11 +28,16 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
   onAsk?: () => void;
   /** Resolves with what went wrong, or null once the app is deleted. */
   onDelete: () => Promise<DeleteProblem | null>;
+  /** Opens this app in a window of its own, on this computer; resolves false when it could not. Absent outside the desktop app. */
+  onOpenWindow?: () => Promise<boolean>;
+  /** Present only where this app can be installed as a launcher: this computer, and `public` or `link` access. */
+  install?: { installed: boolean; run(): void };
 }) {
   const { state: copied, copy } = useCopyFeedback(app.url);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<DeleteProblem | null>(null);
+  const [windowFailed, setWindowFailed] = useState(false);
   const access = ACCESS[app.access];
   const online = !app.status && Boolean(app.url);
   const pill = "inline-block rounded-full max-w-full bg-inset px-2 py-0.5 text-[12px] [overflow-wrap:anywhere]";
@@ -67,6 +72,13 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {online && <button type="button" className="ui-button ui-button-md" onClick={onPreview}><Eye size={14} aria-hidden="true" />{t("publishedApps.card.preview")}</button>}
           {online && <button type="button" className="ui-button ui-button-md" onClick={() => onOpen(app.url)}><ArrowUpRight size={14} aria-hidden="true" />{t("chat.page.open")}</button>}
+          {online && onOpenWindow && <button type="button" className="ui-button ui-button-md" onClick={() => { setWindowFailed(false); void onOpenWindow().then((ok) => setWindowFailed(!ok)); }}><AppWindowMac size={14} aria-hidden="true" />{t("publishedApps.card.openWindow")}</button>}
+          {online && install && (
+            <button type="button" className="ui-button ui-button-md" onClick={install.run}>
+              {install.installed ? <MonitorUp size={14} aria-hidden="true" /> : <MonitorDown size={14} aria-hidden="true" />}
+              {t(install.installed ? "publishedApps.card.uninstall" : "publishedApps.card.install")}
+            </button>
+          )}
           <span className="ms-auto flex items-center">
             {online && (
               <button type="button" className={icon} onClick={copy} aria-label={t("chat.page.copyLink")} title={t(copied === "copied" ? "chat.page.copied" : "chat.page.copyLink")}>
@@ -87,6 +99,7 @@ export function PublishedAppCard({ app, onOpen, onPreview, onAsk, onDelete }: {
             {problem.manageUrl && <button type="button" className="font-medium underline underline-offset-2" onClick={() => onOpen(problem.manageUrl!)}>{t("publishedApps.card.manage")}</button>}
           </p>
         )}
+        {windowFailed && <p role="alert" className="text-[12px] leading-snug text-danger">{t("publishedApps.card.openWindowFailed")}</p>}
       </div>
       <ConfirmDialog
         open={confirming}

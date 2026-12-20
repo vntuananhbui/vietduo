@@ -141,6 +141,7 @@ import {
 } from "./container-computer.ts";
 import { containerComputerMcp } from "./local-vm-box.ts";
 import { attachedFileLine, attachForTurn, outsideReachGate, readBotFile, saveBotAttachment } from "./bot-attachment.ts"; import { createMediaCards } from "./host/media-cards.ts"; import { createClipCostNotice } from "./host/clip-cost-notice.ts"; import { attachNotFound } from "./attach-file-hint.ts"; import { cacheKeepWarmUnavailableReason } from "./claude-endpoints.ts";
+import { registerDesktopApp } from "./desktop-apps-store.ts";
 import {
   cacheUntilConfigChanges,
   ensureDirs,
@@ -13023,6 +13024,26 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
             : error instanceof Error ? error.message : "could not attach that file";
           return json(res, status, { error: message });
         }
+      }
+      if (method === "POST" && path === "/api/internal/desktop-apps/register") {
+        const body = await readInternalBody();
+        const result = registerDesktopApp(DATA_DIR, {
+          name: typeof body.name === "string" ? body.name : "",
+          description: typeof body.description === "string" ? body.description : undefined,
+          version: typeof body.version === "string" ? body.version : undefined,
+          path: typeof body.path === "string" ? body.path : "",
+          notes: typeof body.notes === "string" ? body.notes : undefined,
+        }, internalCapability.botId);
+        if (!result.ok) {
+          const messages: Record<typeof result.reason, string> = {
+            "invalid-name": "Give the app a name.",
+            "invalid-path": "path must be the app's absolute install path.",
+            "not-found": "Nothing exists at that path.",
+            "not-allowed": "That path is not where a real app install ever puts an app on this computer.",
+          };
+          return json(res, 400, { error: messages[result.reason] });
+        }
+        return json(res, 200, { ok: true, key: result.record.key });
       }
       if (method === "POST" && path === "/api/internal/vm-exec") {
         const threadId = internalCapability.threadId;
