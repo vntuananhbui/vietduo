@@ -20,6 +20,10 @@ import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsRows, Switch } from
 import { DialogTitle } from "./settings/SettingsDialog";
 export { DialogTitle };
 import { productName } from "../lib/brand";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
+
+/** VietDuo: without a phone app or VietDuo Relay this section is only how other devices reach this computer. */
+export const reachTitle = () => CLOUD_FEATURES_ENABLED ? "phone.reach.title" : "remote.title";
 
 export {
   companionAccountActionError,
@@ -373,7 +377,7 @@ export function ReachSection({ c, state, simple, moreWaysAsked, managedBy, onPai
   const httpsShown = (!simple || httpsOn || httpsPeek) && showHttpsAddressRow(state, c.account, companionBridge());
   if (!(showRoutes || state.devices.length > 0 || anyRoute || moreWaysAsked)) {
     return (
-      <SettingsGroup label={t("phone.reach.title")} block="reach">
+      <SettingsGroup label={t(reachTitle())} block="reach">
         <SettingsRows>
           <SettingsLinkRow title={t("phone.reach.offAdding")} onClick={() => setShowRoutes(true)} data={{ "data-reach-fold": "" }} />
         </SettingsRows>
@@ -382,10 +386,10 @@ export function ReachSection({ c, state, simple, moreWaysAsked, managedBy, onPai
     );
   }
   return (
-    <SettingsGroup label={t("phone.reach.title")} block="reach">
+    <SettingsGroup label={t(reachTitle())} block="reach">
       <SettingsRows>
         <RouteRow c={c} state={state} route="wifi" blocked={managedBy} />
-        <RouteRow c={c} state={state} route="relay" blocked={managedBy} onSignIn={() => onPair("sign-in")} />
+        {CLOUD_FEATURES_ENABLED && <RouteRow c={c} state={state} route="relay" blocked={managedBy} onSignIn={() => onPair("sign-in")} />}
         <SettingRow title={t("remote.keepAwake")} subtitle={t("phone.reach.awakeLine")} inert={!anyRoute ? t("remote.keepAwakeNeedsRoute") : undefined}>
           <Switch checked={state.keepAwake} aria-label={t("remote.keepAwakeAria")} disabled={c.busy || !anyRoute}
             onClick={() => void c.act((companion) => companion.keepAwake(!state.keepAwake))} />

@@ -1,3 +1,4 @@
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
 import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { serverFetch } from "@/lib/relay-server";
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions"; import { claudeSignInWay, type ClaudeSignInWay } from "@/lib/claude-sign-in";
@@ -1492,6 +1493,7 @@ function reduceApp(state: AppState, action: Action): AppState {
       };
     }
     case "openCloudAdd":
+      if (!CLOUD_FEATURES_ENABLED) return state; // VietDuo: no Cloud yet (src/lib/vietduo-features.ts)
       return { ...state, cloudAdd: state.cloudAdd ?? { source: action.source, ...(action.signIn ? { signIn: true as const } : {}) }, cloudHowTo: false };
     case "closeCloudAdd":
       return state.cloudAdd ? { ...state, cloudAdd: null } : state;

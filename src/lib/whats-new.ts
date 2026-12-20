@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
 import type { TeamsAction } from "@/lib/teams-whats-new";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 
 /** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's;
  * `together` carries the notice of "This computer and My Cloud together". */
@@ -112,6 +113,7 @@ export function whatsNewCarousel({ plans, team, teamSold, server, modelgo, addKe
   staging?: boolean; together?: boolean;
 }): WhatsNewView | "loading" | "none" {
   if (plans === "loading") return "loading";
+  if (!CLOUD_FEATURES_ENABLED) { plans = "none"; team = null; together = false; } // VietDuo: no Cloud slides (src/lib/vietduo-features.ts)
   const sold = typeof plans === "object" ? plans : null;
   const teamSlide: WhatsNewTeam | null = !team || team.kind === "got-it" || (team.kind === "start" && teamSold === false) ? null
     : team.kind === "invite" ? { kind: "invite", url: team.url } : { kind: "start", inApp: team.inApp };

@@ -83,7 +83,7 @@ export default defineConfig({
     // VIETDUO_VITEST_SKIP the slow e2e files a pull request leaves to main (prDeferredE2e in scripts/ci-scope.mjs).
     exclude: [...configDefaults.exclude, ...(hostE2eOnly() ? portableE2eFiles(root, include) : []),
       ...(process.env.VIETDUO_VITEST_SKIP ?? "").split(/\s+/).filter(Boolean)],
-    setupFiles: ["server/testing/setup.ts", "src/testing/all-locales.ts"],
+    setupFiles: ["server/testing/setup.ts", "src/testing/all-locales.ts", "src/testing/vietduo-features.ts"],
     // One file at a time by default: the suite spawns fake provider CLIs and real
     // harness servers, which a laptop feels. CI sets its runner's count (scripts/ci-scope.mjs).
     fileParallelism: workers > 1,
