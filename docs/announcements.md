@@ -214,7 +214,7 @@ update's own row never raises it.
 **Each VietDuo release adds its entry in its own version-bump commit**, so the build carries its notes (the copy bundled
 with the app is what installs show; nothing newer is published on `main` for them to download). The notes people read
 are kept apart from the developer notes in `docs/release-notes/`, one file per release in `announcements/notes/`
-(`vX.Y.Z.md`), written in Vietnamese and saying only what changed for people: features and fixes, never how the app is
+(`vX.Y.Z.md`), written in English and saying only what changed for people: features and fixes, never how the app is
 built or where its code came from.
 
 ```sh

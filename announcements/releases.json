@@ -1,25 +1,25 @@
 {
   "$schema": "./releases.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-20T15:51:35Z",
+  "updatedAt": "2026-12-20T15:59:45Z",
   "releases": [
     {
       "version": "1.0.4",
       "date": "2026-12-20T15:51:35Z",
       "sections": [
         {
-          "title": "Tính năng mới",
+          "title": "New features",
           "items": [
-            "**Trang Thông báo:** xem ghi chú phát hành của từng bản VietDuo ngay trong app.",
-            "**Màn Mẫu kiểu cửa hàng:** tab Khám phá với mẫu nổi bật, lọc theo nhóm, nút Thêm ngay trên thẻ và trang chi tiết cho từng mẫu.",
-            "**Nhân vật QACI Duo:** mọi bot dùng nhân vật QACI Duo làm hình đại diện, mặc đúng màu của bot và đổi biểu cảm theo việc bot đang làm."
+            "**Announcements:** read the release notes of every VietDuo version right in the app.",
+            "**Templates as a store:** a Discover tab with featured templates, category filters, an Add button on each card and a detail page for every template.",
+            "**QACI Duo character:** every bot uses the QACI Duo character as its avatar, wears the bot's own color and changes expression with what the bot is doing."
           ]
         },
         {
-          "title": "Sửa lỗi",
+          "title": "Fixes",
           "items": [
-            "**Cài trên Mac:** macOS không còn báo \"VietDuo bị hỏng\". Lần đầu mở, chọn Vẫn mở (Open Anyway) trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật.",
-            "**Menu tài khoản:** tạm ẩn mục kết nối điện thoại cho tới khi có app điện thoại."
+            "**Installing on Mac:** macOS no longer says \"VietDuo is damaged\". On first launch, choose Open Anyway in System Settings → Privacy & Security.",
+            "**Account menu:** phone pairing rows are hidden until a phone app ships."
           ]
         }
       ]
@@ -29,10 +29,10 @@
       "date": "2026-12-20T08:49:46Z",
       "sections": [
         {
-          "title": "Tính năng mới",
+          "title": "New features",
           "items": [
-            "**Trang ứng dụng 3 tab:** App trong máy, Desktop Apps và Published apps, thẻ app hiển thị thống nhất.",
-            "**Giao diện gọn hơn:** tạm ẩn VietDuo Cloud, Get a team, kết nối điện thoại và câu hỏi nhận cập nhật."
+            "**Apps page in 3 tabs:** On this computer, Desktop Apps and Published apps, with consistent app cards.",
+            "**Cleaner interface:** VietDuo Cloud, Get a team, phone pairing and the updates question are hidden for now."
           ]
         }
       ]
@@ -42,25 +42,25 @@
       "date": "2026-12-20T03:15:15Z",
       "sections": [
         {
-          "title": "Tính năng mới",
+          "title": "New features",
           "items": [
-            "**Cài app đã đăng:** cài app đã đăng thành app trên máy; trang Published apps có tìm kiếm và nút \"Load more\".",
-            "**SDK tự host:** nhúng VietDuo vào hệ thống khác, tạo bot, giao quyền có giới hạn và chạy job không cần giao diện.",
-            "**Bộ nhớ Hindsight:** bật bộ nhớ ngoài cho mọi bot trong Settings → Features.",
-            "**Duyệt tool nhanh hơn:** nút \"Allow for this request\" trên thẻ duyệt tool.",
-            "**Bảng bot:** hiện job chưa xong (Open, Continue, Redo); mở lịch sử automation từ menu hoạt động của bot.",
-            "**Connected apps:** chép quyền cho nhiều bot cùng lúc; thêm thẻ Kling AI.",
-            "**Micro:** chọn micro cho cuộc gọi và đọc chính tả.",
-            "**Ngôn ngữ:** thêm tiếng Hà Lan."
+            "**Install published apps:** install a published app as an app on your computer; the Published apps page has search and a \"Load more\" button.",
+            "**Self-hosted SDK:** embed VietDuo in other systems, create bots, grant limited permissions and run jobs without a UI.",
+            "**Hindsight memory:** turn on external memory for every bot in Settings → Features.",
+            "**Faster tool approval:** an \"Allow for this request\" button on the tool approval card.",
+            "**Bot board:** shows unfinished jobs (Open, Continue, Redo); open automation history from the bot's activity menu.",
+            "**Connected apps:** copy permissions to several bots at once; new Kling AI card.",
+            "**Microphone:** choose the microphone for calls and dictation.",
+            "**Languages:** Dutch added."
           ]
         },
         {
-          "title": "Sửa lỗi",
+          "title": "Fixes",
           "items": [
-            "**Bảo mật:** không đọc/lưu file đính kèm qua symlink; rào nội dung không tin cậy từ file đính kèm và tool nghiên cứu; Full access chờ xác nhận trước bước không hoàn tác được.",
-            "**My Cloud:** thread của người khác không còn dùng được bộ nhớ Hindsight của chủ máy.",
-            "**Connected apps** vẫn dùng được sau khi khởi động lại; Codex mở thread mới khi đổi model.",
-            "**Windows:** trình duyệt của bot chờ đúng cổng daemon và chờ daemon cũ tắt khi khởi động lại."
+            "**Security:** attachments are no longer read or saved through symlinks; untrusted content from attachments and research tools is fenced off; Full access waits for confirmation before irreversible steps.",
+            "**My Cloud:** other people's threads can no longer use the machine owner's Hindsight memory.",
+            "**Connected apps** keep working after a restart; Codex opens a new thread when the model changes.",
+            "**Windows:** the bot's browser waits for the right daemon port and for the old daemon to stop on restart."
           ]
         }
       ]
@@ -70,26 +70,26 @@
       "date": "2026-12-19T14:11:10Z",
       "sections": [
         {
-          "title": "Tính năng mới",
+          "title": "New features",
           "items": [
-            "**Automation chắc chắn hơn:** bot chờ một request đến đúng lúc và chạy automation theo sự kiện, không mất khi app khởi động lại. Có thêm hàng đợi JSON cho Python worker.",
-            "**Telegram:** kết nối bot vào nhóm Telegram, nhận voice note, dùng được với Team Cloud.",
-            "**Connected apps:** ở chế độ Full access, file tải về được lưu sẵn cho bot thay vì chỉ đưa link.",
-            "**Điều hướng:** Back/Forward giữa các thread và trang đã mở (`⌘/Ctrl+[` và `]`).",
-            "**Widget trên Mac:** ghim widget của bot ra desktop.",
-            "**Recent conversations** hiện hoạt động và thời điểm cập nhật cuối; room có bộ lọc **Pinned**.",
-            "**Cloud computer:** mở máy đang để riêng, hoặc lấy lại làm máy của bot."
+            "**More reliable automations:** bots wait for a request to arrive at the right moment and run event-driven automations that survive an app restart. Adds a JSON queue for Python workers.",
+            "**Telegram:** connect bots to Telegram groups, receive voice notes, and use it with Team Cloud.",
+            "**Connected apps:** in Full access mode, downloaded files are saved for the bot instead of only sharing a link.",
+            "**Navigation:** Back/Forward between threads and pages you opened (`⌘/Ctrl+[` and `]`).",
+            "**Mac widgets:** pin a bot's widget to the desktop.",
+            "**Recent conversations** show activity and the last update time; rooms get a **Pinned** filter.",
+            "**Cloud computer:** open a machine kept for yourself, or take it back as the bot's machine."
           ]
         },
         {
-          "title": "Sửa lỗi",
+          "title": "Fixes",
           "items": [
-            "**Cloud đang ngủ** không bị đánh thức chỉ vì việc nền; mỗi yêu cầu chỉ wake một lần.",
-            "**Bảo mật:** kiểm tra script chạy qua PowerShell `-EncodedCommand`, che toàn bộ giá trị chứa API key.",
-            "**Đăng nhập Google** được giữ khi lần refresh bị mất phản hồi; engine dừng đúng khi hết quota.",
-            "**Lưu file an toàn hơn:** không cắt cụt file khi lưu đè lên chính nó; `write_file` thay được symlink hỏng.",
-            "**Gõ tiếng Việt/IME** an toàn hơn trong dialog; composer không còn treo khi trình duyệt tự dịch trang.",
-            "**Chat mượt hơn:** chỉ vẽ lại tin nhắn đang chạy, không ghi storage mỗi phím gõ."
+            "**Sleeping cloud** is no longer woken by background work; each request wakes it only once.",
+            "**Security:** scripts run through PowerShell `-EncodedCommand` are checked, and any value containing an API key is fully masked.",
+            "**Google sign-in** is kept when a refresh response is lost; the engine stops correctly when quota runs out.",
+            "**Safer file saving:** a file saved over itself is no longer truncated; `write_file` can replace a broken symlink.",
+            "**Vietnamese/IME typing** is safer in dialogs; the composer no longer freezes when the browser auto-translates the page.",
+            "**Smoother chat:** only the running message is redrawn, and storage is not written on every keystroke."
           ]
         }
       ]
@@ -99,11 +99,11 @@
       "date": "2026-12-18T10:58:21Z",
       "sections": [
         {
-          "title": "Ra mắt VietDuo",
+          "title": "Introducing VietDuo",
           "items": [
-            "**Đội nhân viên số theo phòng ban**, có chợ nhân viên số dựng sẵn ngay trong app.",
-            "**Nhân viên hỏi bạn trước** những việc quan trọng.",
-            "**Giao diện và mascot VietDuo mới.**"
+            "**Digital worker teams by department**, with a ready-made digital worker marketplace right in the app.",
+            "**Workers ask you first** before important actions.",
+            "**New VietDuo look and mascot.**"
           ]
         }
       ]
