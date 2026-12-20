@@ -24,6 +24,24 @@ const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
     createElement(BotAvatar, { bot: { color: "green", ...bot }, animated: false }),
   );
 
+describe("DuoAvatar colour", () => {
+  const tint = (markup: string) => /data-duo-tint="([^"]+)"/.exec(markup)?.[1];
+
+  it("repaints the character in the bot's colour through the mask", () => {
+    expect(tint(render({ color: "green" }))).toBe("#009957");
+    expect(tint(render({ color: "orange" }))).toBe("#E78531");
+    expect(render({ color: "purple" })).toMatch(/<mask id="[^"]+-tint"><image href="[^"]*mask/);
+  });
+
+  it("repaints in a custom body colour over the named one", () => {
+    expect(tint(render({ color: "green", bodyColor: "#123456" }))).toBe("#123456");
+  });
+
+  it("keeps the character's own navy for silver and chrome", () => {
+    for (const color of ["silver", "chrome"] as const) expect(tint(render({ color })), color).toBeUndefined();
+  });
+});
+
 describe("DuoAvatar body", () => {
   it("wears the QACI Duo character, never the drawn cursor, when no body is given", () => {
     for (const markup of [render({}), renderTinted({}), render({ faceColor: "white" })]) {
@@ -48,7 +66,7 @@ describe("DuoAvatar body", () => {
       const markup = render({ bodyId, faceColor: "white", material: "fluffy" });
       expect(markup, bodyId).toContain("data-mascot-picture");
       expect(markup, bodyId).not.toContain("data-object-body");
-      expect(markup, bodyId).not.toContain("<mask");
+      expect(markup, bodyId).not.toMatch(/<mask(?![^>]*-tint")/);
     }
   });
 

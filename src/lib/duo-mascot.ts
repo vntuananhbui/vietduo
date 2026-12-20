@@ -4,6 +4,9 @@ import type { CursorState } from "@/components/CursorAvatar";
 // on white, at <px> device pixels. The default bot body shows these instead of the drawn cursor shape, one pose per
 // group of mascot states.
 const files = import.meta.glob<string>("../assets/duo-mascot/*.webp", { eager: true, query: "?url", import: "default" });
+// White masks at the same crops, alpha over the parts a bot's colour repaints (fur, jacket, headphones);
+// scripts/assets/duo-mascot-masks.py writes them from the pictures.
+const maskFiles = import.meta.glob<string>("../assets/duo-mascot/mask/*.webp", { eager: true, query: "?url", import: "default" });
 
 /** Whether a bot on this body shows the Duo picture: the default body (none saved, or "cursor"). The picture has no
  * drawn face or surface, so the face colour and finish pickers hide for it. */
@@ -16,12 +19,16 @@ export type DuoPose = (typeof DUO_POSES)[number];
 
 export interface DuoPoseImage { pose: string; px: number; url: string }
 
-export const DUO_POSE_IMAGES: readonly DuoPoseImage[] = Object.entries(files)
-  .flatMap(([path, url]) => {
-    const match = /\/([a-z]+)-(\d+)\.webp$/.exec(path);
-    return match ? [{ pose: match[1]!, px: Number(match[2]), url }] : [];
-  })
-  .sort((a, b) => a.px - b.px);
+const poseImages = (found: Record<string, string>): readonly DuoPoseImage[] =>
+  Object.entries(found)
+    .flatMap(([path, url]) => {
+      const match = /\/([a-z]+)-(\d+)\.webp$/.exec(path);
+      return match ? [{ pose: match[1]!, px: Number(match[2]), url }] : [];
+    })
+    .sort((a, b) => a.px - b.px);
+
+export const DUO_POSE_IMAGES = poseImages(files);
+export const DUO_MASK_IMAGES = poseImages(maskFiles);
 
 const POSE_FOR_STATE: Partial<Record<CursorState, DuoPose>> = {
   listening: "thinking",
@@ -73,4 +80,20 @@ export function duoMascotImage(state: string | null | undefined, size: number, d
   if (!own.length) return null;
   const wanted = size * Math.max(1, density);
   return (own.find((image) => image.px >= wanted) ?? own.at(-1)!).url;
+}
+
+/** The mask matching `duoMascotImage` for the same arguments, or null when there is none. */
+export function duoMascotMask(state: string | null | undefined, size: number, density: number): string | null {
+  return duoMascotImage(state, size, density, DUO_MASK_IMAGES);
+}
+
+/** How much white to lay under a bot's colour on the mask before blending it in: the picture's navy is dark, so a
+ * light colour (yellow, orange, cyan) would come out brown without it; dark colours need none. 0 to 0.6. */
+export function duoTintLift(hex: string): number {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!match) return 0;
+  const n = Number.parseInt(match[1]!, 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255) as [number, number, number];
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return Math.round(Math.min(0.6, Math.max(0, (luminance - 0.2) * 1.2)) * 100) / 100;
 }

@@ -18,7 +18,7 @@ import { MOTION_FACE, useBeatState } from "./mascot-beat";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
 import type { BotBodyId } from "../../shared/bot-body";
 import { t } from "@/lib/i18n";
-import { duoMascotImage, duoPoseFor } from "@/lib/duo-mascot";
+import { duoMascotImage, duoMascotMask, duoPoseFor, duoTintLift } from "@/lib/duo-mascot";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
@@ -35,6 +35,9 @@ function mix(hex: string, toward: string, t: number): string {
     .map((part) => part.toString(16).padStart(2, "0"))
     .join("")}`;
 }
+
+/** Silver and chrome (the Chief of Staff's) keep the character's own navy. */
+const UNTINTED = new Set<DuoColor>(["silver", "chrome"]);
 
 const gradientFor = (color: DuoColor, custom?: string): [string, string, string] => {
   if (!custom && color === "chrome") return CHROME_GRADIENT;
@@ -103,9 +106,12 @@ function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandl
  * a brief Web Animations API tween on the mark itself (skipped under prefers-reduced-motion) since there is no face
  * or body to animate. */
 function MascotPictureAvatarComponent(
-  { size, picture, pose, gradient, state, animated, label }: {
+  { size, picture, mask, tint, pose, gradient, state, animated, label }: {
     size: number;
     picture: string;
+    /** Repaints the character's blue (fur, jacket, headphones) in `tint`; both or neither. */
+    mask?: string | null;
+    tint?: string;
     pose?: string | null;
     gradient: [string, string, string];
     state: DuoState;
@@ -149,10 +155,23 @@ function MascotPictureAvatarComponent(
         <clipPath id={`${uid}-clip`}>
           <circle cx={size / 2} cy={size / 2} r={inner} />
         </clipPath>
+        {mask && tint && (
+          <mask id={`${uid}-tint`}>
+            <image href={mask} x={ring} y={ring} width={inner * 2} height={inner * 2} preserveAspectRatio="xMidYMid slice" />
+          </mask>
+        )}
       </defs>
       <circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${uid}-grad)`} />
-      <circle cx={size / 2} cy={size / 2} r={inner} fill="#ffffff" />
-      <image href={picture} x={ring} y={ring} width={inner * 2} height={inner * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${uid}-clip)`} data-duo-pose={pose ?? undefined} />
+      <g clipPath={`url(#${uid}-clip)`} style={{ isolation: "isolate" }}>
+        <circle cx={size / 2} cy={size / 2} r={inner} fill="#ffffff" />
+        <image href={picture} x={ring} y={ring} width={inner * 2} height={inner * 2} preserveAspectRatio="xMidYMid slice" data-duo-pose={pose ?? undefined} />
+        {mask && tint && (
+          <g data-duo-tint={tint}>
+            <rect x={ring} y={ring} width={inner * 2} height={inner * 2} fill="#ffffff" opacity={duoTintLift(tint)} mask={`url(#${uid}-tint)`} style={{ mixBlendMode: "screen" }} />
+            <rect x={ring} y={ring} width={inner * 2} height={inner * 2} fill={tint} mask={`url(#${uid}-tint)`} style={{ mixBlendMode: "color" }} />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
@@ -186,6 +205,8 @@ function GradientAvatarComponent(
   // The QACI Duo character (in its colour's ring, or its custom tint's) in the pose for its state.
   const shownState = motionState ?? state;
   const picture = duoMascotImage(shownState, size, globalThis.devicePixelRatio ?? 1);
+  const mask = duoMascotMask(shownState, size, globalThis.devicePixelRatio ?? 1);
+  const tint = custom ?? (UNTINTED.has(color) ? undefined : DUO_COLORS[color]);
   const pose = duoPoseFor(shownState);
   useEffect(() => {
     if (motion === "none" || animated === false) return;
@@ -200,7 +221,7 @@ function GradientAvatarComponent(
       {...avatarMarks(kind, "mascot")}
       className="inline-flex shrink-0"
     >
-      {picture && <MascotPictureAvatar ref={inner} size={size} picture={picture} pose={pose} gradient={paint} state={shownState} animated={live} label={label ?? null} />}
+      {picture && <MascotPictureAvatar ref={inner} size={size} picture={picture} mask={mask} tint={tint} pose={pose} gradient={paint} state={shownState} animated={live} label={label ?? null} />}
     </span>
   );
 }
