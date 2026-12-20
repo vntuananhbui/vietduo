@@ -1,17 +1,27 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer } from "../scripts/control-vietduo.ts";
 import { createAdminClient, createMonitorClient, createPlatformClient, createSessionClient, createTenantRouter } from "../packages/vietduo-sdk/src/index.ts";
 import { CLOUD_HOST, launchCloudSendFixture } from "../scripts/testing/cloud-send-fixture.ts";
+import { removeTempDir } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { tenantLicence } from "./testing/tenant-licence.ts";
 
 const context = { subject: "staff-27", resource: "case-18" };
 const request = { idempotencyKey: "case-18-message-1" };
 
-async function setup(mode: "happy" | "hang") {
-  const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_VERSION: "2.1.284", FAKE_CLAUDE_MODE: mode });
+/** The test of a licence's tenant limit signs a test licence the enterprise layer verifies: skipped without the folder. */
+const layer = existsSync(join(import.meta.dirname, "..", "enterprise", "server", "index.ts"));
+
+/** `tenants`: a test licence allowing that many tenants, where the enterprise layer exists. VietDuo has none and no tenant
+ * cap, so there the server runs without a licence and still holds every tenant. */
+async function setup(mode: "happy" | "hang", tenants?: number) {
+  const licence = tenants === undefined || !layer ? undefined : tenantLicence(tenants);
+  const launched = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_VERSION: "2.1.284", FAKE_CLAUDE_MODE: mode }, undefined, undefined,
+    undefined, licence);
+  const fixture = { ...launched, close: async () => { try { await launched.close(); } finally { if (licence) await removeTempDir(licence.dir); } } };
   const { url } = fixture.info;
   const admin = async (path: string, body?: object, status = 200) => {
     const res = await fetch(url + path, { method: body ? "POST" : "GET", headers: { origin: url, "content-type": "application/json" },
@@ -35,6 +45,45 @@ async function setup(mode: "happy" | "hang") {
     return { fixture, admin, bots, create };
   } catch (error) { await fixture.close(); throw error; }
 }
+
+it("holds more than one tenant without a licence, since VietDuo has no tenant cap", async () => {
+  const { fixture, admin, create } = await setup("happy");
+  try {
+    await create("North", "north");
+    await create("North two", "north");
+    await create("South", "south");
+    // Installations without a tenant are one more tenant beside the named ones.
+    await create("Unnamed");
+    expect(await admin("/api/license")).toMatchObject({ tenants: null, tenantsUsed: 3 });
+    const label = "SDK operator";
+    const { code } = await admin("/api/auth/pairing", { label, scopes: ["admin", "client"], tokenTtlMs: 3_600_000 });
+    const { token } = await admin("/api/auth/pair", { label, code });
+    const sdk = createAdminClient({ endpoint: fixture.info.url, token });
+    await expect(sdk.bots.provision({ id: "east0001", name: "East", tenant: "east" })).resolves.toMatchObject({ bot: { id: "east0001" } });
+    expect(await admin("/api/license")).toMatchObject({ tenantsUsed: 4 });
+  } finally { await fixture.close(); }
+}, hostTimeout(120_000));
+
+it.skipIf(!layer)("admits exactly one of two new tenants installed at once with one place left", async () => {
+  const { fixture, admin, create } = await setup("happy", 2);
+  try {
+    await create("North", "north");
+    const paths = [];
+    for (const name of ["East", "West"]) {
+      const { bot } = await admin("/api/bots", { name }, 201);
+      await admin("/api/bots/" + bot.id + "/bot-api", { enabled: true });
+      paths.push("/api/bots/" + bot.id + "/bot-api/platform");
+    }
+    const answers = await Promise.all(paths.map(async (path, at) => {
+      const res = await fetch(fixture.info.url + path, { method: "POST", headers: { origin: fixture.info.url, "content-type": "application/json" },
+        body: JSON.stringify({ action: "enable", tenant: at ? "west" : "east" }) });
+      return { status: res.status, body: await res.json() as Record<string, unknown> };
+    }));
+    expect(answers.map(answer => answer.status).sort()).toEqual([200, 409]);
+    expect(answers.find(answer => answer.status === 409)!.body).toEqual({ error: "tenant_limit", limit: 2, used: 2 });
+    expect(await admin("/api/license")).toMatchObject({ valid: true, tenants: 2, tenantsUsed: 2 });
+  } finally { await fixture.close(); }
+}, hostTimeout(120_000));
 
 it("runs the public SDK against two isolated installations and resumes only a scoped conversation", async () => {
   const { fixture, admin, create, bots } = await setup("happy");
@@ -164,7 +213,7 @@ it("limits a Team Cloud installation to admins and accepts the installation key 
 }, hostTimeout(180_000));
 
 it("routes identical subject, resource and request IDs to different tenant bots and denies cross-tenant reads", async () => {
-  const { fixture, create, admin } = await setup("happy");
+  const { fixture, create, admin } = await setup("happy", 2);
   try {
     const north = await create("North", "north");
     const south = await create("South", "south");
@@ -213,7 +262,7 @@ it("routes identical subject, resource and request IDs to different tenant bots 
 }, hostTimeout(120_000));
 
 it("provisions bots, controls same-tenant handoffs and runs private headless jobs", async () => {
-  const { fixture, admin: bootstrap } = await setup("happy");
+  const { fixture, admin: bootstrap } = await setup("happy", 2);
   try {
     const label = "SDK operator";
     const { code } = await bootstrap("/api/auth/pairing", { label, scopes: ["admin", "client"], tokenTtlMs: 3_600_000 });

@@ -112497,7 +112497,22 @@
       "keys.purpose.hindsight": "652091cd0f3d89c16399bbb9aedb86c55e0d2f444a43236546afc489e259ccc2",
       "hindsightOffer.title": "3ca18a6258de990995c53425e9bdb1a2d39a498380dc081895d79701be1868a7",
       "hindsightOffer.body": "dc35369e74ba2b7d167cd7c7a34d3f61a3f0cdb64e2d3ddf0fd190cd5438694e",
-      "hindsightOffer.setUp": "4da10f1fbb17cac25e9e78536d4104cb4b2fbbc436dbc37dee5450f22c2accda"
+      "hindsightOffer.setUp": "4da10f1fbb17cac25e9e78536d4104cb4b2fbbc436dbc37dee5450f22c2accda",
+      "botPanel.jobs.title": "2c492928ba31eafec54807238f92c34d6de948113feb764f31ee2d2fdcf3a515",
+      "botPanel.jobs.prompt": "3901ea0f942b7e3cf3b86e0decea2a135e474450e732676d2abda53fa4fac4d0",
+      "voice.microphone": "186352a881d0550e2da1f74e5c317770702bc2a0f9c3da69a10e27c14a217bac",
+      "voice.microphone.help": "baf6354636d6ff12d311e1aa73bcfb489276583e5fa5b39da6fcd5e2ee675ede",
+      "voice.microphone.default": "b0459211f9f76871059135050a2afd9a01e7e41dc32ea58006c51483b9ceab6d",
+      "voice.microphone.unnamed": "60f81dcc3c6c70628e6ef22e1fb71babbb10d708a3b1eef0d09590a81b1171a2",
+      "voice.microphone.notConnected": "e34e0f11db351e6e66a9429e8ba5035d87efd99482c17834ac7efe4ab12b7f4a",
+      "voice.microphone.chosen": "ba6c7c037720eab43351c725911e19fc29001e40c43d371e66a5706bf1bbe1db",
+      "voice.microphone.listFailed": "345a176210a70d9f2776f32c5341c3340aed24de1b7755009f646bed04976b67",
+      "voice.microphone.showNames": "6b368d69a93b2d1dc805d78c1a91a0d94bcaae6549b36b6cf7e80c67cf87d693",
+      "voice.microphone.missing": "2bc69764f84f16d412bf14814e53b30a160d1b0364de3e1381c62802abb64fb2",
+      "voice.microphone.fishUnsupported": "a5172930959972027985d7473104049724b51d01620efc57c842e7b14b8e7a58",
+      "voice.microphone.helperUnsupported": "eef49f8a9241d93414cb0aca822fdc0ee92cbe0b1d65bc390623a5c742365647",
+      "approval.fileOnce": "2ce4561c8ee3cfa83f6f8c36635a05ff1f26b46c65bc5aec4c9ecc8cb35a0f74",
+      "serverError.emailDraft.sendTooLarge": "2026d8e88e771a5492c8099972deb82a459f7f21184c47ee438a6b7006d849d7"
     },
     "pl": {
       "grokMove.connector.title": "af5ed108322636c217826664e1240a8e3d05c32a6be19d3ca7206493f6412217",

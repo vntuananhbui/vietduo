@@ -123,6 +123,7 @@ export interface LicenseState {
   customer: string | null;
   plan: string | null;
   seats: number | null;
+  tenants: number | null;
   features: string[];
   expiresAt: string | null;
   expiresInDays: number | null;
@@ -133,9 +134,15 @@ export interface LicenseState {
 
 export function licenseState(_now: number = Date.now()): LicenseState {
   return {
-    valid: false, source: null, customer: null, plan: null, seats: null, features: [],
+    valid: false, source: null, customer: null, plan: null, seats: null, tenants: null, features: [],
     expiresAt: null, expiresInDays: null, graceEndsAt: null, graceDaysLeft: null, notice: null,
   };
+}
+
+/** How many embedded-platform tenants this server may hold. This build has no licence layer, so, like seats, there is no
+ * cap: a number no server reaches, so license-tenants.ts never refuses a new tenant. */
+export function licensedTenants(_now: number = Date.now()): number | null {
+  return Number.MAX_SAFE_INTEGER;
 }
 
 /** Whether this server reads licence files: never, in this build. */

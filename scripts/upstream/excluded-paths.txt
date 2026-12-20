@@ -32,6 +32,7 @@ server/drivers/agents-mausbot-tools.test.ts
 server/hosted-access.test.ts
 server/license-expiry-api.test.ts
 server/license-refresh.test.ts
+server/license-tenants.test.ts
 server/model-providers-docs.test.ts
 server/spend-cap-api.test.ts
 server/spend-cap-goal.e2e.test.ts
