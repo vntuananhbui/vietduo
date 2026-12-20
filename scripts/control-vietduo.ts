@@ -193,6 +193,8 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // The limits of a turn nobody is watching (server/host/unattended-turns.ts), brought within a test's reach.
   for (const key of ["VIETDUO_UNATTENDED_TURN_MAX_MS", "VIETDUO_UNATTENDED_TURN_MAX_REQUESTS", "VIETDUO_UNATTENDED_TURN_MAX_DENIALS", "VIETDUO_LOOP_GUARD_UNATTENDED_STOP_AT"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
   if (parentEnv.VIETDUO_GOAL_WAIT_MAX_MS) childEnv.VIETDUO_GOAL_WAIT_MAX_MS = parentEnv.VIETDUO_GOAL_WAIT_MAX_MS;
+  // Hindsight at a stand-in on this machine (server/hindsight/hindsight.ts accepts only https or loopback http).
+  if (parentEnv.VIETDUO_HINDSIGHT_API_URL) childEnv.VIETDUO_HINDSIGHT_API_URL = parentEnv.VIETDUO_HINDSIGHT_API_URL;
   // Warm summaries' minutes as seconds (server/warm-summary.ts), and the switch that turns them off.
   for (const key of ["VIETDUO_WARM_SUMMARY_TIME_SCALE", "VIETDUO_WARM_SUMMARY"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
   // A headless server's usage caps (server/usage-caps.ts).
