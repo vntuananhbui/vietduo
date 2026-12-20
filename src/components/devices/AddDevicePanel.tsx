@@ -1,3 +1,4 @@
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronLeft, Cloud, Laptop, Server, Smartphone } from "lucide-react";
 import { productName } from "@/lib/brand";
@@ -245,7 +246,8 @@ export function AddDevicePanel(props: AddDeviceProps) {
 
   const savedAddresses = devices.flatMap((device) => (device.address ? [device.address] : []));
   const modeOptions: ModeOption[] = [
-    { kind: "phone", title: t("devicesPage.add.phone"), subtitle: t("devicesPage.add.phoneLine", { app: productName() }), icon: <Smartphone size={16} /> },
+    // VietDuo: no phone app yet (src/lib/vietduo-features.ts).
+    ...(CLOUD_FEATURES_ENABLED ? [{ kind: "phone" as const, title: t("devicesPage.add.phone"), subtitle: t("devicesPage.add.phoneLine", { app: productName() }), icon: <Smartphone size={16} /> }] : []),
     { kind: "computer", title: t("devicesPage.add.computer"), subtitle: t("devicesPage.add.computerLine"), icon: <Laptop size={16} /> },
     { kind: "server", title: t("devicesPage.add.server"), subtitle: t("devicesPage.add.serverLine"), icon: <Server size={16} /> },
     ...(onGetCloud ? [{ kind: "cloud" as const, title: t("devicesPage.add.cloud"), subtitle: t("devicesPage.add.cloudAlwaysOn"), icon: <Cloud size={16} /> }] : []),

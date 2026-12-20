@@ -14,7 +14,7 @@ import { OrganizationSettings } from "../../OrganizationSettings";
 import { useSheetOffered } from "../../AccountMenu";
 import { PlacesTogetherSwitch } from "../../PlacesTogetherSwitch";
 import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsRows } from "../../SettingsPrimitives";
-import { UpdatesConsentRow } from "../../UpdatesConsent";
+import { UpdatesConsentRow, updatesConsentBridge } from "../../UpdatesConsent";
 import { useAccountSummary, useYou } from "../account-summary";
 import { useSettingsShell } from "../settings-shell";
 import { SpentRow } from "../plan-parts";
@@ -81,7 +81,7 @@ export function AccountPage() {
         <SettingsRows><InertRow title={t("settings.account.orgSignIn")} control={<button type="button" className="ui-button" tabIndex={-1}>{t("settings.account.signIn")}</button>} /></SettingsRows>
       </SettingsGroup>
     )}
-    {ctx.desktop && !ctx.client && window.ogb?.updatesConsent && (
+    {ctx.desktop && !ctx.client && updatesConsentBridge() && (
       <SettingsGroup label={t("settings.account.emails", { app: productName() })} block="emails">
         <SettingsRows><UpdatesConsentRow /></SettingsRows>
       </SettingsGroup>

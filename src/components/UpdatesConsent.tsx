@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { Layer } from "./Layer";
 import { productName } from "@/lib/brand";
 import { SettingRow, Switch } from "./SettingsPrimitives";
+import { UPDATES_CONSENT_ENABLED } from "@/lib/vietduo-features";
 
 export const UPDATES_CONSENT_POPUP = "[data-updates-consent-popup]";
 const TITLE = "updates-consent-title";
@@ -13,6 +14,7 @@ const PRIMARY = "inline-flex min-h-10 items-center justify-center gap-1.5 rounde
 const SECONDARY = "inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-[14px] text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 export function updatesConsentBridge(): UpdatesConsentBridge | undefined {
+  if (!UPDATES_CONSENT_ENABLED) return undefined; // VietDuo: no updates emails yet (src/lib/vietduo-features.ts)
   return window.ogb?.remoteClient?.active === true ? undefined : window.ogb?.updatesConsent;
 }
 

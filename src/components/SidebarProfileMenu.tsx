@@ -1,3 +1,4 @@
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -287,7 +288,8 @@ export function phoneDevicesItem(state: PhonePlaceState, place: string, onSelect
   return {
     key: "phone-devices",
     label: t("settings.page.devices"),
-    subtitle: phoneDevicesSubtitle(state, place),
+    // VietDuo: without a phone app the phone's state says nothing here (src/lib/vietduo-features.ts).
+    subtitle: CLOUD_FEATURES_ENABLED ? phoneDevicesSubtitle(state, place) : undefined,
     icon: <Smartphone size={16} />,
     trailing: dot ? <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dot)} /> : undefined,
     onSelect,
@@ -296,6 +298,7 @@ export function phoneDevicesItem(state: PhonePlaceState, place: string, onSelect
 
 /** Under Devices: straight to the code a phone scans. Not where this place can't pair a phone. */
 export function connectPhoneItem(state: PhonePlaceState, onSelect: () => void): SidebarMenuItem | null {
+  if (!CLOUD_FEATURES_ENABLED) return null; // VietDuo: no phone app yet (src/lib/vietduo-features.ts)
   if (state.kind === "managed" || state.kind === "chat-only" || state.kind === "portal") return null;
   return { key: "connect-phone", label: t("sidebar.menu.connectPhone"), icon: <QrCode size={16} />, onSelect };
 }

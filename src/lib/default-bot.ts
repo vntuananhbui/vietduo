@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { api } from "@/state/api";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { chiefScope, type OwnedBot } from "../../shared/bot-owner";
 import { defaultBotPerson, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
 
@@ -76,8 +77,9 @@ export function setupSteps(input: { aiReady: boolean; ownBots: number; onCloud: 
   const fresh = input.ownBots === 0;
   return [
     ...(input.aiReady ? [] : ["ai" as const]),
-    ...(fresh ? ["bots" as const, "apps" as const, "phone" as const] : []),
-    ...(fresh && !input.onCloud && !input.remote && input.promotions ? ["cloud" as const] : []),
+    ...(fresh ? ["bots" as const, "apps" as const] : []),
+    ...(fresh && CLOUD_FEATURES_ENABLED ? ["phone" as const] : []), // VietDuo: no phone app yet (src/lib/vietduo-features.ts)
+    ...(fresh && CLOUD_FEATURES_ENABLED && !input.onCloud && !input.remote && input.promotions ? ["cloud" as const] : []),
   ];
 }
 
@@ -112,9 +114,9 @@ export function introChips(input: IntroFacts): IntroChip[] {
     ...(input.aiReady ? [] : ["ai" as const]),
     ...(fresh && !input.appsConnected ? ["apps" as const] : []),
     ...(fresh && input.importFound ? ["import" as const] : []),
-    ...(fresh && !input.phonePaired ? ["phone" as const] : []),
+    ...(fresh && CLOUD_FEATURES_ENABLED && !input.phonePaired ? ["phone" as const] : []),
     ...(fresh && input.notificationsOff ? ["notify" as const] : []),
-    ...(fresh && !input.onCloud && !input.remote && input.promotions ? ["cloud" as const] : []),
+    ...(fresh && CLOUD_FEATURES_ENABLED && !input.onCloud && !input.remote && input.promotions ? ["cloud" as const] : []),
   ];
 }
 

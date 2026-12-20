@@ -4,6 +4,7 @@ import { teamPeoplePage } from "@/lib/app-links";
 import { TEAMS_NOTICE } from "@/lib/notices";
 import { startTeamUrl, whatsNewAudience } from "@/lib/whats-new";
 import type { WelcomeViewer } from "@/lib/onboarding";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 
 /** The Team plan's checkout on the Cloud website, tagged for this popup on the Cloud's funnel. */
 export const TEAMS_SOURCE = "app_whats_new_teams";
@@ -28,6 +29,7 @@ export function teamsAction({ team, viewer, account, canAddCloud }: {
   /** The app's Add a Cloud can open here. */
   canAddCloud: boolean;
 }): TeamsAction {
+  if (!CLOUD_FEATURES_ENABLED) return { kind: "got-it" }; // VietDuo: no Team plans yet (src/lib/vietduo-features.ts)
   if (team) {
     const admin = viewer?.teamRole === "owner" || viewer?.teamRole === "admin" || (viewer?.teamRole === undefined && viewer?.canSave === true);
     const url = admin ? teamPeoplePage(team, "invite") : null;
@@ -50,7 +52,7 @@ export function createTeamAction({ team, account, canAddCloud, branded, organiza
   promotions: boolean;
   remote: boolean;
 }): { inApp: true; source: typeof TEAM_MENU_SOURCE } | { inApp: false; url: string } | null {
-  if (team || branded || organization !== false || !promotions || remote) return null;
+  if (!CLOUD_FEATURES_ENABLED || team || branded || organization !== false || !promotions || remote) return null;
   const action = teamsAction({ team: null, viewer: null, account, canAddCloud });
   if (action.kind !== "start") return null;
   return action.inApp ? { inApp: true, source: TEAM_MENU_SOURCE } : { inApp: false, url: startTeamUrl(account?.staging === true, TEAM_MENU_SOURCE) };

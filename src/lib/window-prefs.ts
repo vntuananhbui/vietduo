@@ -23,6 +23,7 @@ import { latestWebPanels, setWebPanels } from "./web-panel-preferences";
 import { newWebPanelId, validateWebPanel, type WebPanel } from "./web-panels";
 import { onWindowPrefChanged } from "./window-pref-changes";
 import { serverFetch } from "./relay-server";
+import { UPDATES_CONSENT_ENABLED } from "./vietduo-features";
 
 type Pref<I extends WindowPrefId> = { read(): unknown; write(value: WindowPrefValue<I>): unknown };
 const ogb = () => (typeof window === "undefined" ? undefined : window.ogb);
@@ -93,7 +94,7 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
     write: (change) => ogb()?.talkShortcut?.set(change),
   },
   "account.productEmails": {
-    read: async () => { const state = await ogb()?.updatesConsent?.state(); return state?.available ? state.status === "opted_in" : undefined; },
+    read: async () => { const state = UPDATES_CONSENT_ENABLED ? await ogb()?.updatesConsent?.state() : undefined; return state?.available ? state.status === "opted_in" : undefined; },
     write: (on) => ogb()?.updatesConsent?.choose({ status: on ? "opted_in" : "withdrawn" }),
   },
   "remote.wifi": route("wifi"),

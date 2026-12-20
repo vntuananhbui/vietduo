@@ -1,3 +1,4 @@
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 import { ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { useRef } from "react";
 
@@ -114,7 +115,7 @@ export function SidebarFooter({ density, simple = false, owner = null, archived,
       {toolsOpen && <SidebarFooterNav density={density} collapsed={toolsCollapsed} onToggleCollapsed={onToggleTools} />}
       {icons ? (
         <>
-          <SidebarPhoneButton density={density} onOpen={() => dispatch(phoneSettingsAction())} />
+          {CLOUD_FEATURES_ENABLED && <SidebarPhoneButton density={density} onOpen={() => dispatch(phoneSettingsAction())} />}
           <div className="flex flex-col items-center justify-center gap-1">
             <UpdateIndicator />
             <SidebarProfileMenu iconOnly />
