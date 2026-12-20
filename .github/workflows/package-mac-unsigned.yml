@@ -28,11 +28,27 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Package (no signing, no notarization)
+      # Ad-hoc signed ("-"), not left unsigned: electron-builder changes the app after Electron's own linker
+      # signature, so an unsigned build carries a broken seal and macOS says the downloaded app "is damaged and
+      # can't be opened". An ad-hoc signature is valid, so macOS instead asks once and offers "Open Anyway" in
+      # Privacy & Security. The entitlements already carry disable-library-validation, which ad-hoc needs.
+      - name: Package (ad-hoc signed, no notarization)
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: pnpm package:prepare && pnpm build:speech && pnpm build:pointer && pnpm build:cua && pnpm exec electron-builder --mac --publish never -c.mac.notarize=false -c.mac.identity=null
+        run: pnpm package:prepare && pnpm build:speech && pnpm build:pointer && pnpm build:cua && pnpm exec electron-builder --mac --publish never -c.mac.notarize=false -c.mac.identity=- -c.dmg.sign=false
+      - name: "Gate: every app's signature verifies"
+        run: |
+          for app in release/mac-arm64/VietDuo.app release/mac/VietDuo.app; do
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -dv "$app" 2>&1 | grep -q "Signature=adhoc" || { echo "::error::$app is not ad-hoc signed"; exit 1; }
+          done
+          for dmg in release/VietDuo-*.dmg; do
+            mnt=$(mktemp -d)
+            hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" > /dev/null
+            codesign --verify --deep --strict "$mnt/VietDuo.app" || { hdiutil detach "$mnt" -quiet; echo "::error::$dmg holds an app whose signature does not verify"; exit 1; }
+            hdiutil detach "$mnt" -quiet
+          done
       - name: Add version-free copies for stable download links
         run: |
           version=$(node -p "require('./package.json').version")
@@ -45,6 +61,7 @@ jobs:
           path: |
             release/*.dmg
             release/*.zip
+            release/latest-mac.yml
           if-no-files-found: error
           retention-days: 14
       - name: Publish the GitHub Release
