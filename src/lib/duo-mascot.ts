@@ -5,6 +5,12 @@ import type { CursorState } from "@/components/CursorAvatar";
 // group of mascot states.
 const files = import.meta.glob<string>("../assets/duo-mascot/*.webp", { eager: true, query: "?url", import: "default" });
 
+/** Whether a bot on this body shows the Duo picture: the default body (none saved, or "cursor"). The picture has no
+ * drawn face or surface, so the face colour and finish pickers hide for it. */
+export function showsDuoPicture(bodyId: string | null | undefined): boolean {
+  return !bodyId || bodyId === "cursor";
+}
+
 export const DUO_POSES = ["idle", "thinking", "working", "success", "waiting", "apologetic"] as const;
 export type DuoPose = (typeof DUO_POSES)[number];
 

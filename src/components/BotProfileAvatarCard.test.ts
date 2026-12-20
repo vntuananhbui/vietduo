@@ -38,6 +38,22 @@ function renderCard(bot: Bot) {
   );
 }
 
+describe("BotProfileAvatarCard face colour and finish", () => {
+  it("hides both rows on the default body, which shows the Duo picture", () => {
+    for (const bot of [makeBot({ mascotFaceColor: "white", mascotMaterial: "metallic" }), makeBot({ mascotBody: "cursor" })]) {
+      const markup = renderCard(bot);
+      expect(markup).not.toContain("data-avatar-face-color");
+      expect(markup).not.toContain("data-avatar-material");
+    }
+  });
+
+  it("shows both rows on another engine-drawn body", () => {
+    const markup = renderCard(makeBot({ mascotBody: "star" }));
+    expect(markup).toContain("data-avatar-face-color");
+    expect(markup).toContain("data-avatar-material");
+  });
+});
+
 describe("BotProfileAvatarCard body picker", () => {
   it("renders one option per body catalog entry, labeled by name", () => {
     const markup = renderCard(makeBot());

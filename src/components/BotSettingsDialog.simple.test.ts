@@ -675,7 +675,7 @@ describe("the avatar editor", () => {
   });
 
   it("edits facial feature color without changing body color or expression", () => {
-    const props = ofType(editor(makeBot({ mascotFaceColor: "black" })), MascotFaceColorPicker)!.props;
+    const props = ofType(editor(makeBot({ mascotBody: "blob", mascotFaceColor: "black" })), MascotFaceColorPicker)!.props;
     const choices = segment(capture(() => MascotFaceColorPicker(props as Parameters<typeof MascotFaceColorPicker>[0])), "data-avatar-face-color");
     expect(choices.value).toBe("black");
     expect(choices.options.map((option) => option.value)).toEqual(["white", "black"]);
@@ -683,16 +683,23 @@ describe("the avatar editor", () => {
     expect(patch).toHaveBeenLastCalledWith({ mascotFaceColor: "white" });
   });
 
-  it("offers the finishes only on an engine-drawn body, the default cursor included, and Flat clears one", () => {
+  it("hides the face colour and finish rows on the default body, which shows the Duo picture", () => {
+    for (const bot of [makeBot({ mascotFaceColor: "white", mascotMaterial: "metallic" }), makeBot({ mascotBody: "cursor" })]) {
+      fresh();
+      const tree = editor(bot);
+      const face = ofType(tree, MascotFaceColorPicker)!.props as Parameters<typeof MascotFaceColorPicker>[0];
+      expect(capture(() => MascotFaceColorPicker(face)).html).toBe("");
+      const finish = ofType(tree, MascotMaterialPicker)!.props as Parameters<typeof MascotMaterialPicker>[0];
+      expect(capture(() => MascotMaterialPicker(finish)).html).toBe("");
+    }
+  });
+
+  it("offers the finishes only on an engine-drawn body other than the default, and Flat clears one", () => {
     const fur = (bot: Bot) => {
       const props = ofType(editor(bot), MascotMaterialPicker)!.props as Parameters<typeof MascotMaterialPicker>[0];
       return capture(() => MascotMaterialPicker(props));
     };
     expect(fur(makeBot({ mascotBody: "pumpkin" })).html).toBe("");
-    fresh();
-    expect(fur(makeBot()).html).toContain(">Finish<");
-    fresh();
-    expect(fur(makeBot({ mascotBody: "cursor" })).html).toContain(">Finish<");
     fresh();
     const bare = fur(makeBot({ mascotBody: "blob" }));
     expect(bare.html).toContain(">Finish<");

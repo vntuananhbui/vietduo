@@ -23,7 +23,7 @@ import { useFestivalDress, wornBody } from "@/lib/festival-dress";
 import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
-import { duoMascotImage, duoPoseFor } from "@/lib/duo-mascot";
+import { duoMascotImage, duoPoseFor, showsDuoPicture } from "@/lib/duo-mascot";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
@@ -121,7 +121,7 @@ function DuoAvatarComponent(props: DuoAvatarProps, ref: React.Ref<DuoAvatarHandl
   const definition = engineBody(bodyId);
   const material = mascotMaterialSchema.safeParse(props.material).data;
   // The default body is the QACI Duo character picture, whatever finish was saved for it.
-  const flatCursor = !bodyId || bodyId === "cursor";
+  const flatCursor = showsDuoPicture(bodyId);
   if (definition && !flatCursor) {
     return (
       <ObjectAvatar
