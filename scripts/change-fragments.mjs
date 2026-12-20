@@ -5,6 +5,8 @@ import { join } from "node:path";
 export const FRAGMENT_DIR = "changes";
 export const TYPES = ["feature", "fix", "security", "performance", "internal"];
 const FIELDS = ["type", "area", "work-item", "user-facing", "data-format", "flag"];
+// Optional: "release-note: no" keeps a fragment's line out of the published note; the release still consumes it.
+const OPTIONAL = ["release-note"];
 const YES_NO = ["yes", "no"];
 
 const SECTIONS = [
@@ -35,14 +37,14 @@ export function parseFragment(text, name = "fragment") {
       problems.push(`${name}: front matter line "${line}" is not "key: value"`);
       continue;
     }
-    if (!FIELDS.includes(pair[1])) problems.push(`${name}: unknown field "${pair[1]}"; the fields are ${FIELDS.join(", ")}`);
+    if (!FIELDS.includes(pair[1]) && !OPTIONAL.includes(pair[1])) problems.push(`${name}: unknown field "${pair[1]}"; the fields are ${[...FIELDS, ...OPTIONAL].join(", ")}`);
     fields[pair[1]] = pair[2].trim();
   }
   for (const field of FIELDS) if (!(field in fields)) problems.push(`${name}: missing "${field}:"`);
   if (fields.type !== undefined && !TYPES.includes(fields.type)) problems.push(`${name}: type "${fields.type}" is not one of ${TYPES.join(", ")}`);
   if (fields.area !== undefined && !/^[a-z][a-z0-9-]*$/.test(fields.area)) problems.push(`${name}: area "${fields.area}" is not one lowercase word, such as chat`);
   if (fields["work-item"] !== undefined && !/^(?:\d+|none)$/.test(fields["work-item"])) problems.push(`${name}: work-item "${fields["work-item"]}" is not a number or none`);
-  for (const field of ["user-facing", "data-format"]) {
+  for (const field of ["user-facing", "data-format", "release-note"]) {
     if (fields[field] !== undefined && !YES_NO.includes(fields[field])) problems.push(`${name}: ${field} "${fields[field]}" is not yes or no`);
   }
   if (fields.flag !== undefined && !/^(?:none|[A-Za-z][\w.-]*)$/.test(fields.flag)) problems.push(`${name}: flag "${fields.flag}" is not none or a flag name`);
@@ -73,6 +75,7 @@ export function renderReleaseNote(version, fragments) {
   const upgrade = [];
   const internal = [];
   for (const { fields, lines } of fragments) {
+    if (fields["release-note"] === "no") continue;
     const flagged = fields.flag && fields.flag !== "none";
     for (const line of lines) {
       if (fields["data-format"] === "yes") upgrade.push(line);

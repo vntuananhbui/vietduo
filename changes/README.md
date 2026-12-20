@@ -30,6 +30,7 @@ Composer không còn treo khi trình duyệt tự dịch trang.
 | `user-facing` | `yes`, `no` | `no` puts the line under the internal notes, whatever its `type`. |
 | `data-format` | `yes`, `no` | `yes` when the change touches what is stored on disk (see CONTRIBUTING.md, "Changing how data is stored"). The release note then warns about it. |
 | `flag` | `none`, or the feature flag's name | A change behind a flag that is off by default. |
+| `release-note` (optional) | `yes` (default), `no` | `no` keeps the line out of the published release note entirely. The release still consumes the fragment. Use it only for changes that must not be announced; reviewers still read the line. |
 
 ## The text
 
@@ -39,4 +40,5 @@ Composer không còn treo khi trình duyệt tự dịch trang.
 - No file names, PR numbers, commit ids or names of people.
 - No upstream project names or upstream PR numbers.
 - A purely internal change still gets a fragment, with `user-facing: no`, so
-  the release lists everything that went in.
+  the release lists it under the internal notes. A change that must not appear
+  in the note at all adds `release-note: no`.

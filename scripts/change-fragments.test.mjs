@@ -33,6 +33,11 @@ describe("parseFragment", () => {
     expect(problems.join("\n")).toMatch(/no release note line/);
   });
 
+  it("accepts release-note yes or no and nothing else", () => {
+    expect(parseFragment(fragment({ "release-note": "no" })).problems).toEqual([]);
+    expect(parseFragment(fragment({ "release-note": "skip" })).problems.join("\n")).toMatch(/release-note "skip"/);
+  });
+
   it("refuses PR numbers in the note and a file without front matter", () => {
     expect(parseFragment(fragment({}, "Sửa lỗi trong PR 530")).problems).toHaveLength(1);
     expect(parseFragment(fragment({}, "Sửa #530")).problems).toHaveLength(1);
@@ -58,6 +63,7 @@ describe("renderReleaseNote", () => {
       fragment({ type: "internal", "user-facing": "no" }, "Nội bộ D"),
       fragment({ type: "feature", flag: "cloud" }, "Cloud E"),
       fragment({ type: "fix", "data-format": "yes" }, "Dữ liệu F"),
+      fragment({ type: "internal", "user-facing": "no", "release-note": "no" }, "Không ghi G"),
     ].map((text) => parseFragment(text));
     expect(renderReleaseNote("1.0.3", parsed)).toBe([
       "# VietDuo 1.0.3",
