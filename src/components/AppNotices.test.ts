@@ -39,7 +39,7 @@ vi.mock("@/components/EngineLibrary", () => ({ engineReady: (instance: { snapsho
 import { AppNotices } from "./AppNotices";
 import { Select } from "./Select";
 import { TwoPlacesCard } from "./TwoPlacesCard";
-import { ADPLUG_CARD_NOTICE, CLOUD_INTRO, CLOUD_OFFER_NOTICE, EARLIER_WHATS_NEW_NOTICE, GROK_MOVE_NOTICE, launchNotice, localDay, MODELGO_CARD_NOTICE, MODELGO_OFFER_NOTICE, OLDER_WHATS_NEW_NOTICE, PREVIOUS_WHATS_NEW_NOTICE, PRODUCT_HUNT_NOTICE, PRODUCT_HUNT_UNTIL, PRODUCT_HUNT_URL, STAR_NOTICE, TEAMS_NOTICE, WHATS_NEW_NOTICE, TEAM_NEWS_NOTICE } from "@/lib/notices";
+import { ADPLUG_CARD_NOTICE, HINDSIGHT_CARD_NOTICE, CLOUD_INTRO, CLOUD_OFFER_NOTICE, EARLIER_WHATS_NEW_NOTICE, GROK_MOVE_NOTICE, launchNotice, localDay, MODELGO_CARD_NOTICE, MODELGO_OFFER_NOTICE, OLDER_WHATS_NEW_NOTICE, PREVIOUS_WHATS_NEW_NOTICE, PRODUCT_HUNT_NOTICE, PRODUCT_HUNT_UNTIL, PRODUCT_HUNT_URL, STAR_NOTICE, TEAMS_NOTICE, WHATS_NEW_NOTICE, TEAM_NEWS_NOTICE } from "@/lib/notices";
 import { track } from "@/lib/analytics";
 import { takeServerSetup } from "@/lib/server-setup-request";
 import { ADVANCED_MODE_KEY, setAdvancedMode } from "@/lib/interface-mode";
@@ -228,10 +228,10 @@ describe("the card after the update", () => {
     expect(track).toHaveBeenCalledWith("cloud_card_shown", { variant: "free" });
   });
 
-  it("needs a trial: without one it waits (the star may show), and without money-back from the Admin it says none", async () => {
+  it("needs a trial: without one it waits (and no star card takes its place), and without money-back from the Admin it says none", async () => {
     returning(); offer = { ...PLAIN_OFFER };
     let html = await launch();
-    expect(html).not.toContain(INTRO); expect(html).toContain(STAR);
+    expect(html).not.toContain(INTRO); expect(html).not.toContain(STAR);
     expect(storage.get(`${CLOUD_INTRO}:days`)).toBeUndefined();
     offer = null; expect(await relaunch()).not.toContain(INTRO);
     offer = { ...TRIAL_OFFER, refundDays: undefined, creditUsd: undefined };
@@ -264,7 +264,7 @@ describe("the card after the update", () => {
     f.brand = "default";
     (window.ogb as Record<string, unknown>).organization = { state: async () => ({ status: "connected", organization: { id: "o", name: "Acme" } }), onState: () => () => {} };
     const org = await launch();
-    expect(org).not.toContain(INTRO); expect(org).toContain(STAR);
+    expect(org).not.toContain(INTRO); expect(org).not.toContain(STAR);
   });
 
   it("Start free trial opens the Add a Cloud dialog from the card, and the card is done for good", async () => {
@@ -311,7 +311,7 @@ describe("the card after the update", () => {
     for (let day = 0; day < 3; day++) { now = NOW + day * DAY; expect(await relaunch(), `day ${day}`).toContain(INTRO); }
     now = NOW + 3 * DAY;
     const after = await relaunch();
-    expect(after).not.toContain(INTRO); expect(after).toContain(STAR);
+    expect(after).not.toContain(INTRO); expect(after).not.toContain(STAR);
     storage.clear(); launchCardsSeen(); f.state.config.onboarding.hintsSeen = [...withTourFinished(undefined), "pro-introduction-dismissed-v3"];
     now = NOW + 10 * DAY; expect(await relaunch()).toContain(INTRO);
     now = NOW + 11 * DAY; expect(await relaunch()).not.toContain(INTRO);
@@ -324,7 +324,7 @@ describe("the card after the update", () => {
       for (let day = 0; day < 3; day++) {
         now = NOW + day * DAY;
         const html = await launch();
-        expect(html, `${state.status} day ${day}`).not.toContain(INTRO); expect(html, `${state.status} day ${day}`).toContain(STAR);
+        expect(html, `${state.status} day ${day}`).not.toContain(INTRO); expect(html, `${state.status} day ${day}`).not.toContain(STAR);
       }
     }
     expect(storage.get(`${CLOUD_INTRO}:days`)).toBeUndefined();
@@ -405,16 +405,14 @@ describe("the first conversation after meeting the Chief", () => {
   });
 });
 
-describe("This computer's Cloud sign-in card and the star", () => {
-  it("an ended sign-in on a paid plan asks to sign in again; the star comes last and is for good", async () => {
+describe("This computer's Cloud sign-in card, and no star card", () => {
+  it("an ended sign-in on a paid plan asks to sign in again; no Star on GitHub card follows it", async () => {
     account = { status: "reauth-required", message: "expired", lastPlan: { tier: "pro", active: true } }; returning();
     expect(await launch()).toContain("Sign in again to reach the Cloud");
     press("Sign in again"); await flush();
     expect(bridges.cloud.signInAgain).toHaveBeenCalledOnce();
     account = { ...free }; offer = { ...PLAIN_OFFER };
-    expect(await relaunch()).toContain(STAR);
-    press("Not now");
-    expect(storage.get(STAR_NOTICE)).toBe("1"); expect(await relaunch()).toBe("");
+    expect(await relaunch()).not.toContain(STAR);
   });
 });
 
@@ -614,7 +612,7 @@ describe("What's new after the update", () => {
     expect(slidesOf(await relaunch()), "back online").toEqual(["server", "pro", "team"]);
   });
 
-  it("one promo a launch: What's new first; the star card waits for the next launch, a reload in this one included", async () => {
+  it("one promo a launch: What's new first; nothing after it, and no star card in the next launch", async () => {
     returning(); storage.delete(STAR_NOTICE); storage.set(CLOUD_INTRO, "1"); desk.saved = null; offer = { ...PLAIN_OFFER };
     const first = await launch();
     expect(on(first)).toBe("server"); expect(first).not.toContain(STAR);
@@ -622,8 +620,8 @@ describe("What's new after the update", () => {
     expect(render(), "nothing else after it in this launch").toBe("");
     expect(await launch(), "a reload is the same launch").toBe("");
     const next = await relaunch();
-    expect(on(next)).toBeNull(); expect(next).toContain(STAR);
-    expect(launchNotice()).toBe(STAR_NOTICE);
+    expect(on(next)).toBeNull(); expect(next).not.toContain(STAR);
+    expect(launchNotice()).not.toBe(STAR_NOTICE);
     expect(steps().map(props => props.action)).toEqual(["seen", "not_now"]);
   });
 
@@ -875,8 +873,8 @@ describe("no Use my Mac popup", () => {
     const asked: unknown[] = [];
     desk.handlers.set("cloud-lending:due", async () => true);
     desk.handlers.set("cloud-lending:ask", (_event: unknown, language: unknown) => { asked.push(language); return Promise.resolve(); });
-    returning(); storage.set(CLOUD_INTRO, "1");
-    expect(await launch()).toContain(STAR);
+    returning();
+    expect(await launch()).toContain(INTRO);
     snapshot = { status: "none" }; viewer = { hosted: false, canSave: true, cloudHome: true }; f.state.config.cloudHome = true;
     f.state.config.onboarding.hintsSeen = [...withTourFinished(undefined), "cloud-setup-hidden"]; showWindow(MY_CLOUD);
     await launch();
@@ -1535,12 +1533,12 @@ describe("cards from the announcements file", () => {
   });
 
   it("a card left up keeps the corner: a card that arrives meanwhile waits for it to close", async () => {
-    returning(); storage.delete(STAR_NOTICE); storage.set(CLOUD_INTRO, "1"); feed = [];
-    expect(await launch()).toContain("Enjoying VietDuo?");
+    returning(); feed = [];
+    expect(await launch()).toContain(INTRO);
     feed = [card("phone-app")]; forgetAnnouncementCards();
     const still = await settle();
-    expect(still, "the star took the launch and is still up").toContain("Enjoying VietDuo?"); expect(still).not.toContain("Title of phone-app");
-    press("Not now"); await flush();
+    expect(still, "the Cloud card took the launch and is still up").toContain(INTRO); expect(still).not.toContain("Title of phone-app");
+    press("Sign in to your Cloud plan"); await flush();
     expect(await settle()).toContain("Title of phone-app");
   });
 
@@ -2245,6 +2243,66 @@ describe("AdPlug's partner card, once for everyone after the update", () => {
     const welcome = vi.mocked(api).mock.calls.filter(([path]) => path === "/api/me/welcome").map(([, init]) => JSON.parse(String((init as RequestInit).body)));
     expect(welcome).toEqual([{ hints: [ADPLUG_CARD_NOTICE] }]);
     expect(await relaunch()).not.toContain(TITLE);
+  });
+});
+
+describe("Hindsight's memory card, once for an admin who has not turned it on", () => {
+  const TITLE = "Give your bots long-term memory", CARD = 'data-notice="hindsight-offer"';
+  const events = () => vi.mocked(track).mock.calls.filter(([name]) => name === "hindsight_offer").map(([, props]) => props);
+  const gone = async () => {
+    expect(render()).toBe("");
+    expect(storage.get(HINDSIGHT_CARD_NOTICE)).toBe("1"); expect(hints()).toContain(HINDSIGHT_CARD_NOTICE); expect(desk.saved?.seen).toContain(HINDSIGHT_CARD_NOTICE);
+    expect(await relaunch(), "a later launch").not.toContain(TITLE);
+  };
+  beforeEach(() => { storage.delete(HINDSIGHT_CARD_NOTICE); f.state.config.hindsight = { enabled: false, configured: false }; });
+
+  it("shows once: the logo, the line, Partner, Set up and Not now", async () => {
+    const shown = await launch();
+    for (const text of [TITLE, "Hindsight, our partner,", "Partner", "Set up", "Not now"]) expect(shown).toContain(text);
+    expect(shown).toContain(CARD); expect(shown).toMatch(/<img[^>]+logo/);
+    expect(launchNotice()).toBe(HINDSIGHT_CARD_NOTICE);
+    expect(events()).toEqual([{ action: "shown" }]);
+  });
+
+  it("Set up opens Settings at External memory, and ends it for good", async () => {
+    await launch(); press("Set up"); await flush();
+    expect(f.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "externalMemory" });
+    expect(events().at(-1)).toEqual({ action: "set_up" });
+    await gone();
+  });
+
+  it("Not now ends it for good", async () => {
+    await launch(); press("Not now"); await flush();
+    expect(events().at(-1)).toEqual({ action: "not_now" });
+    await gone();
+  });
+
+  it("never before an AI is ready, once Hindsight is on, where the server offers none, to someone who can't save, or with promotional messages off", async () => {
+    const instances = f.state.instances;
+    f.state.instances = [];
+    expect(await launch(), "no AI ready").not.toContain(TITLE);
+    f.state.instances = instances;
+    f.state.config.hindsight = { enabled: true, configured: false };
+    expect(await relaunch(), "already on").not.toContain(TITLE);
+    delete f.state.config.hindsight;
+    expect(await relaunch(), "a Team Cloud").not.toContain(TITLE);
+    f.state.config.hindsight = { enabled: false, configured: false };
+    viewer = { ...LOCAL_VIEWER, canSave: false };
+    expect(await relaunch(), "a member").not.toContain(TITLE);
+    viewer = LOCAL_VIEWER;
+    f.state.config.features = { promotions: false };
+    expect(await relaunch(), "promotional messages off").not.toContain(TITLE);
+    delete f.state.config.features;
+    expect(await relaunch()).toContain(TITLE);
+  });
+
+  it("one partner card a launch: with AdPlug's due too, AdPlug takes this launch and Hindsight the next", async () => {
+    storage.delete(ADPLUG_CARD_NOTICE);
+    const first = await launch();
+    expect(first).toContain('data-notice="adplug-offer"'); expect(first).not.toContain(CARD);
+    press("Not now"); await flush();
+    expect(render(), "no second card in its launch").toBe("");
+    expect(await relaunch()).toContain(CARD);
   });
 });
 

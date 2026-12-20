@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { productName } from "@/lib/brand";
-import { FEEDBACK_URL, HELP_CENTER_URL, desktopAppVersion, openExternalLink } from "@/lib/app-links";
+import { FEEDBACK_FORM_READY, HELP_CENTER_URL, desktopAppVersion, openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { useStoreDispatch } from "@/state/store-select";
 import { AboutDialog } from "../../AboutDialog";
+import { FeedbackDialog } from "../../FeedbackDialog";
 import { askUpdateAllWhenShown } from "../../devices/UpdateAll";
 import { DailyCheckinRow, OffTheGridRow, UsageDataRow } from "../../PrivacyRows";
 import { ChatTextSizeRow, ChatWidthRow, FontRow, SidebarToolsLayoutRow, UsageIndicatorRow } from "../../AppearanceSelectRows";
@@ -42,6 +43,7 @@ export function AppPage() {
   const { ctx } = useSettingsShell();
   const dispatch = useStoreDispatch();
   const [about, setAbout] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   const desk = ctx.desktop && !ctx.client;
   const computer = useSwitchToComputer();
   const appVersionLine = versionLine(desktopAppVersion());
@@ -79,7 +81,7 @@ export function AppPage() {
       <SettingsRows>
         <SettingsLinkRow title={t("sidebar.menu.help")} external onClick={() => void openExternalLink(HELP_CENTER_URL)} />
         {/* Simple keeps the Help card short (feedback and shortcuts are in the outer menu's Help too), with the file for support. */}
-        {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.feedback")} external onClick={() => void openExternalLink(FEEDBACK_URL)} />}
+        {ctx.advanced && FEEDBACK_FORM_READY && <SettingsLinkRow title={t("sidebar.menu.feedback")} onClick={() => setFeedback(true)} />}
         {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.shortcuts")} onClick={() => { dispatch({ type: "toggleAppSettings", open: false }); dispatch({ type: "toggleShortcuts", open: true }); }} />}
         {ctx.advanced && !ctx.client && <ReplayTourRow />}
         {desk && (window.ogb?.exportDiagnostics ? <DiagnosticsRow simple /> : ctx.advanced && <InertRow title={t("settings.app.diagnostics")}
@@ -90,6 +92,7 @@ export function AppPage() {
       </SettingsRows>
     </SettingsGroup>
     <AboutDialog open={about} onClose={() => setAbout(false)} />
+    <FeedbackDialog open={feedback} onClose={() => setFeedback(false)} />
   </>;
 }
 

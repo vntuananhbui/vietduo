@@ -131,6 +131,7 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   react: "activity.tool.team.react",
   check_app_hosting: "activity.tool.team.checkAppHosting",
   publish_app: "activity.tool.team.publishApp",
+  register_desktop_app: "activity.tool.team.registerDesktopApp",
   publish_page: "activity.tool.team.publishPage",
   raise_escalation: "activity.tool.team.raiseEscalation",
   report_bug: "activity.tool.team.reportBug",

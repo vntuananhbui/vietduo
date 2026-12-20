@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CreditCard, LifeBuoy, Megaphone, UsersRound } from "lucide-react";
 
-import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, openExternalLink } from "@/lib/app-links";
+import { FEEDBACK_FORM_READY, HELP_CENTER_URL, RELEASES_URL, openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { meterBand, type MeterBand } from "@/lib/usage-meter";
@@ -9,7 +9,7 @@ import { initialState, StoreContext } from "@/state/store";
 import { useStoreDispatch } from "@/state/store-select";
 
 import { useAnnouncements } from "./announcements/use-announcements";
-import { AboutDialog } from "./lazy-views";
+import { AboutDialog, FeedbackDialog } from "./lazy-views";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
 import { helpMenuItems, simpleUpdateTop, usePlanEntry, useSessionState, useUpdateEntry, type PlanEntry } from "./SidebarProfileMenu";
 
@@ -78,7 +78,7 @@ function FootButtons({ view }: { view: FootView }) {
 }
 
 /** What the foot asks the page beside it to open; main accepts only these (RAIL_ACTIONS, electron/chrome-rail.mjs). */
-type RailAction = "team-map" | "plan" | "announcements" | "shortcuts" | "about";
+type RailAction = "team-map" | "plan" | "announcements" | "shortcuts" | "about" | "feedback";
 const railAct = (action: RailAction) => void window.ogb?.rail?.act?.(action)?.catch(() => {});
 
 /** The window rail's foot, on the rail's own page: what it opens, it asks the page beside it to open (RailFootRelay), and
@@ -102,7 +102,7 @@ function RailFootButtons({ onMenu }: { onMenu: (open: boolean) => void }) {
     onShortcuts: () => railAct("shortcuts"),
     onAbout: () => railAct("about"),
     onHelp: () => void openExternalLink(HELP_CENTER_URL),
-    onFeedback: () => void openExternalLink(FEEDBACK_URL),
+    ...(FEEDBACK_FORM_READY ? { onFeedback: () => railAct("feedback") } : {}),
     onWhatsNew: () => void openExternalLink(RELEASES_URL),
   });
   return unread === null ? null : <FootButtons view={{ plan, unread, help, onHelpOpen: onMenu }} />;
@@ -113,13 +113,18 @@ export function RailFootRelay() {
   const dispatch = useStoreDispatch();
   const { unread } = useAnnouncements();
   const [about, setAbout] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   useEffect(() => window.ogb?.rail?.onAct?.((action) => {
     if (action === "team-map") dispatch({ type: "showTeamMap" });
     else if (action === "plan") dispatch({ type: "toggleAppSettings", open: true, section: "plan" });
     else if (action === "announcements") dispatch({ type: "showAnnouncements" });
     else if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
+    else if (action === "feedback") setFeedback(true);
     else setAbout(true);
   }), [dispatch]);
   useEffect(() => { void window.ogb?.rail?.setUnread?.(unread)?.catch(() => {}); }, [unread]);
-  return about ? <AboutDialog open onClose={() => setAbout(false)} /> : null;
+  return <>
+    {about && <AboutDialog open onClose={() => setAbout(false)} />}
+    {feedback && <FeedbackDialog open onClose={() => setFeedback(false)} />}
+  </>;
 }

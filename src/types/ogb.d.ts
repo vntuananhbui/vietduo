@@ -474,6 +474,20 @@ const __APP_VERSION__: string;
         openWindow(id: string): Promise<boolean>;
         openChat(link: string): Promise<boolean>;
       };
+      /** A published app, open in a window of its own at its real address — never this app's own page, and never
+       * with any bridge to it. `id` is the published app's own id. Absent in older desktop builds and on any other
+       * page. */
+      siteApps?: {
+        openWindow(id: string): Promise<boolean>;
+      };
+      /** Native apps a bot registered for this computer (register_desktop_app): this app's own page only. Listing
+       * marks a record `missing` when its file is no longer there; open and reveal act on the file at `path`. */
+      desktopApps?: {
+        list(): Promise<Array<{ key: string; botId: string; name: string; description?: string; version?: string; path: string; notes?: string; addedAt: number; missing: boolean }>>;
+        open(key: string): Promise<{ ok: true } | { ok: false; reason: "not-found" | "missing" | "failed" }>;
+        reveal(key: string): Promise<boolean>;
+        forget(key: string): Promise<boolean>;
+      };
       /** The desktop shell's app-menu Preferences… item was activated; open
        * app Settings. Every server's page in the window receives it, and the
        * bridge is absent in the browser. "cloud" is the
@@ -554,7 +568,7 @@ const __APP_VERSION__: string;
       credentialStore?: { unreadable(): Promise<boolean>; reset(): Promise<"reset" | "cancelled" | "quitting" | "failed" | "readable"> };
       /** Save a provider credential through Electron's OS-backed store. */
       setCredential?(
-        name: "openaiApiKey" | "anthropicApiKey" | "openrouterApiKey" | "mistralApiKey" | "minimaxApiKey" | "cerebrasApiKey" | "groqApiKey" | "greenferenceApiKey" | "modelgoApiKey" | "metaApiKey" | "deepseekApiKey" | "openaiCompatApiKey" | "composioApiKey" | "xaiApiKey" | "boxToken" | "opencodeGoApiKey" | "ttsKey" | "fishAudioKey" | "geminiTtsKey" | "cartesiaTtsKey" | "jevApiKey" | "openrouterDeciderKey" | "workersAiToken" | "customDeciderKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "tregApiKey" | "postizApiKey" | "geminiImageApiKey",
+        name: "openaiApiKey" | "anthropicApiKey" | "openrouterApiKey" | "mistralApiKey" | "minimaxApiKey" | "cerebrasApiKey" | "groqApiKey" | "greenferenceApiKey" | "modelgoApiKey" | "metaApiKey" | "deepseekApiKey" | "openaiCompatApiKey" | "composioApiKey" | "xaiApiKey" | "boxToken" | "opencodeGoApiKey" | "ttsKey" | "fishAudioKey" | "geminiTtsKey" | "cartesiaTtsKey" | "jevApiKey" | "openrouterDeciderKey" | "workersAiToken" | "customDeciderKey" | "openaiImageApiKey" | "customImageApiKey" | "openaiLiveKey" | "tregApiKey" | "postizApiKey" | "hindsightApiKey" | "geminiImageApiKey",
         value: string,
         options?: { everyClaudeBot?: false },
       ): Promise<ConfigStatus>;
@@ -620,6 +634,19 @@ const __APP_VERSION__: string;
         /** `desktop`: its icon is on the Desktop too (absent in older desktop builds). */
         list(): Promise<{ available: boolean; apps: Array<{ id: string; name: string; path: string | null; desktop?: boolean }> }>;
         /** `ids`: every saved app's id; launchers of any other app are removed. Absent in older desktop builds. */
+        cleanup?(ids: string[]): Promise<string[]>;
+      };
+      /** A published app installed as a launcher of its own on this computer, the same way as appInstall, opening
+       * vietduo://site/<key>?window=1 at its real address instead of this app's own page. The page names only an
+       * id; the url and title installed always come from main's own fresh read of the published apps list, never
+       * from this call. Absent in older desktop builds and on any other page. */
+      siteInstall?: {
+        install(input: { id: string; iconPng?: Uint8Array }): Promise<
+          | { ok: true; site: { key: string; id: string; name: string; path: string | null; url: string } }
+          | { ok: false; reason: "unavailable" | "invalid-id" | "invalid-key" | "invalid-url" | "not-installable" | "taken" | "failed" }>;
+        uninstall(id: string): Promise<{ ok: true; removed: boolean; left?: string[] } | { ok: false; reason: "invalid-key" }>;
+        list(): Promise<{ available: boolean; sites: Array<{ key: string; id: string; name: string; path: string | null; url: string }> }>;
+        /** `ids`: every published app's id this page's server still lists; launchers of any other site are removed. */
         cleanup?(ids: string[]): Promise<string[]>;
       };
       /** On a server's page from the Server menu: asks for this app's own update, from the person's click. The page

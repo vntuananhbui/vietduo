@@ -18,4 +18,5 @@ export const GroupCall = lazyScreen("GroupCall", async () => (await import("./Gr
 export const SearchResults = lazyScreen("SearchResults", async () => (await import("./SearchResults")).SearchResults);
 export const NewRoomPanel = lazyScreen("NewRoomPanel", async () => (await import("./SidebarNewRoomPanel")).NewRoomPanel);
 export const AboutDialog = lazyScreen("AboutDialog", async () => (await import("./AboutDialog")).AboutDialog);
+export const FeedbackDialog = lazyScreen("FeedbackDialog", async () => (await import("./FeedbackDialog")).FeedbackDialog);
 export const SignOutConfirm = lazyScreen("SignOutConfirm", async () => (await import("./settings/SignOutConfirm")).SignOutConfirm);

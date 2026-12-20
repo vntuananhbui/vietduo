@@ -27,7 +27,7 @@ import {
   updateLabel,
   updatePhase,
 } from "./SidebarProfileMenu";
-import { DOCS_URL, FEEDBACK_URL, HELP_CENTER_URL, platformLabel } from "@/lib/app-links";
+import { DOCS_URL, HELP_CENTER_URL, platformLabel } from "@/lib/app-links";
 import { profileForSession } from "@/lib/session";
 import {
   cloudPhoneDestination,
@@ -204,8 +204,9 @@ describe("outward links", () => {
     expect(DOCS_URL).toBe("https://github.com/vntuananhbui/vietduo/tree/main/docs");
   });
 
-  it("sends Send Feedback to the Discord community", () => {
-    expect(FEEDBACK_URL).toBe("https://discord.gg/9Wb8MEpXRs");
+  it("leaves Send feedback out of Help when there is no way to send it", () => {
+    const noop = () => {};
+    expect(helpMenuItems({ update: null, onShortcuts: noop, onAbout: noop, onHelp: noop }).map((item) => item.key)).toEqual(["help", "shortcuts", "about"]);
   });
 });
 

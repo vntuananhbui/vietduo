@@ -30,6 +30,7 @@ import { callBurstTool } from "./agents-burst-tool.ts";
 import { callComputerAskTool, COMPUTER_ASK_TOOL_NAMES } from "./agents-computer-ask-tool.ts";
 import { callMediaTool, MEDIA_TOOL_NAMES } from "./agents-media-tools.ts";
 import { callHostingTool, HOSTING_TOOL_NAMES } from "./agents-hosting-tools.ts";
+import { callDesktopTool, DESKTOP_TOOL_NAMES } from "./agents-desktop-tools.ts";
 import { callMeetingTool, MEETING_TOOL_NAMES } from "./agents-meeting-tools.ts";
 import { callVietDuoTool, VIETDUO_TOOL_NAMES } from "./agents-vietduo-tools.ts";
 import { callPageTool, PAGE_TOOL_NAMES } from "./agents-pages-tools.ts";
@@ -218,6 +219,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (name === WHAT_CHANGED_TOOL) return callWhatChangedTool(args, context);
   if (MEDIA_TOOL_NAMES.has(name)) return callMediaTool(name, args, context);
   if (HOSTING_TOOL_NAMES.has(name)) return callHostingTool(name, args, context);
+  if (DESKTOP_TOOL_NAMES.has(name)) return callDesktopTool(name, args, context);
   if (MEETING_TOOL_NAMES.has(name)) return callMeetingTool(name, args, context);
   if (VIETDUO_TOOL_NAMES.has(name)) return callVietDuoTool(name, args, context);
   if (PAGE_TOOL_NAMES.has(name)) return callPageTool(name, args, context);

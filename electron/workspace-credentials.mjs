@@ -29,6 +29,7 @@ export const WORKSPACE_CREDENTIALS = [
   { section: "live", field: "key", name: "openaiLiveKey", env: "VIETDUO_OPENAI_LIVE_KEY" },
   { section: "treg", field: "key", name: "tregApiKey", env: "VIETDUO_TREG_KEY" },
   { section: "postiz", field: "key", name: "postizApiKey", env: "VIETDUO_POSTIZ_API_KEY" },
+  { section: "hindsight", field: "key", name: "hindsightApiKey", env: "VIETDUO_HINDSIGHT_API_KEY" },
   { section: "opencodeGo", field: "apiKey", name: "opencodeGoApiKey", env: "OPENCODE_API_KEY" },
 ];
 

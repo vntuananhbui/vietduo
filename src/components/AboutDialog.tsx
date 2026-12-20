@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
 
 import {
-  APP_NAME,
-  APP_REPOSITORY,
+  COPYRIGHT_NOTICE,
   DOCS_URL,
-  LICENSE_URL,
   RELEASES_URL,
   appVersion,
   openExternalLink,
@@ -67,13 +65,12 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
         <p className="mt-1 text-[13px] text-ink-secondary">{version}</p>
         {connected && <p className="mt-0.5 text-[13px] text-ink-secondary">{connected}</p>}
         <p className="mt-3 text-[13px] leading-relaxed text-ink-secondary">
-          {t("about.tagline", { app: APP_NAME })}
+          {t("about.summary")}
         </p>
+        {COPYRIGHT_NOTICE && <p className="mt-2 text-[12px] text-ink-tertiary">{COPYRIGHT_NOTICE}</p>}
         <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[13px]">
-          <AboutLink href={APP_REPOSITORY} label="GitHub" />
           <AboutLink href={DOCS_URL} label={t("about.docs")} />
           <AboutLink href={RELEASES_URL} label={t("about.releases")} />
-          <AboutLink href={LICENSE_URL} label={t("about.license")} />
         </div>
         <button
           ref={closeRef}
