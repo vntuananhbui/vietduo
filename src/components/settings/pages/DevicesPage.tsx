@@ -493,7 +493,7 @@ export function DevicesPage() {
           ? <ReachSection c={c} state={state} simple={!ctx.advanced} moreWaysAsked={anchor === "more-ways"} managedBy={blocked} onPair={startPhone} />
           : <SettingsGroup label={t(reachTitle())} block="reach"><SettingsSkeletonCard place={place.name} /><span data-settings-block="more-ways" className="contents" /></SettingsGroup>}
         {state
-          ? <AlwaysOnHomeSection c={c} state={state} blocked={blocked} onAddPhone={() => startPhone(null)}
+          ? <AlwaysOnHomeSection c={c} state={state} blocked={blocked} onAddPhone={CLOUD_FEATURES_ENABLED ? () => startPhone(null) : null}
             onAddComputer={() => startAdding("computer", "[data-always-on-add-computer]")} onConnect={() => startAdding("server", "[data-always-on-connect]")} />
           : <span data-settings-block="always-on" className="contents" />}
         {canShare && <AccessList version={accessVersion} onChanged={() => { accessChanged(); refresh(); }}

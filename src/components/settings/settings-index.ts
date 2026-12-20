@@ -6,6 +6,7 @@ import {
 import type { LocaleKey } from "@/locales";
 import type { AppSettingsSection, SettingsPageId } from "@/state/store";
 import { CLOUD_FEATURES_ENABLED, UPDATES_CONSENT_ENABLED } from "@/lib/vietduo-features";
+import { reachTitle } from "@/lib/reach-title";
 
 export type { SettingsPageId };
 export type SettingsOwner = "place" | "account" | "app";
@@ -209,9 +210,9 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "pair", page: "devices", when: () => CLOUD_FEATURES_ENABLED, anchor: "phones", labelKey: "devicesPage.addGroup.phone", sectionKey: "devicesPage.group.phonesTablets", topFor: ["phone", "pair", "pairing", "qr", "iphone", "android", "this server", "pair a device", "connect your phone"],
     synonyms: ["code", "mobile", "tablet", "companion", "get the phone app"] },
   { id: "paired", page: "devices", when: () => CLOUD_FEATURES_ENABLED, anchor: "phones", labelKey: "devicesPage.group.phonesTablets", synonyms: ["paired", "phones", "remove", "revoke", "pair again"] },
-  { id: "wifi", page: "devices", anchor: "reach", labelKey: "devices.route.wifi", sectionKey: "phone.reach.title", when: hereOnly, synonyms: ["wifi", "wi-fi", "lan", "local network"] },
-  { id: "relay", page: "devices", anchor: "reach", labelKey: "devices.route.relay", sectionKey: "phone.reach.title", when: (ctx) => CLOUD_FEATURES_ENABLED && hereOnly(ctx), synonyms: ["anywhere", "relay", "away"] },
-  { id: "keep-awake", page: "devices", anchor: "reach", labelKey: "remote.keepAwake", sectionKey: "phone.reach.title", when: hereOnly, synonyms: ["sleep", "awake", "overnight", "scheduled"] },
+  { id: "wifi", page: "devices", anchor: "reach", labelKey: "devices.route.wifi", get sectionKey() { return reachTitle(); }, when: hereOnly, synonyms: ["wifi", "wi-fi", "lan", "local network"] },
+  { id: "relay", page: "devices", anchor: "reach", labelKey: "devices.route.relay", get sectionKey() { return reachTitle(); }, when: (ctx) => CLOUD_FEATURES_ENABLED && hereOnly(ctx), synonyms: ["anywhere", "relay", "away"] },
+  { id: "keep-awake", page: "devices", anchor: "reach", labelKey: "remote.keepAwake", get sectionKey() { return reachTitle(); }, when: hereOnly, synonyms: ["sleep", "awake", "overnight", "scheduled"] },
   { id: "wake-automations", page: "devices", labelKey: "settings.search.wakeAutomations", jump: "automations", when: hereOnly, topFor: ["sleep", "overnight", "scheduled"], synonyms: ["awake"] },
   { id: "always-on", page: "devices", anchor: "always-on", labelKey: "alwaysOn.title", macLabelKey: "alwaysOn.titleMac", sectionKey: "alwaysOn.section", when: hereOnly,
     topFor: ["always on", "always-on", "home server", "spare computer", "mac mini"], synonyms: ["mini", "server at home", "run all day", "24/7", "open at login", "awake"] },

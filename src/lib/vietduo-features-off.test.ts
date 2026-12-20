@@ -8,6 +8,9 @@ import { whatsNewCarousel } from "@/lib/whats-new";
 import { initialState, reducer } from "@/state/store";
 import { connectPhoneItem } from "@/components/SidebarProfileMenu";
 import { updatesConsentBridge } from "@/components/UpdatesConsent";
+import { reachAwakeLine, reachAwakeNeedsRoute, reachFoldLine, reachTitle } from "@/lib/reach-title";
+import { SETTINGS_INDEX } from "@/components/settings/settings-index";
+import { t, setLocale } from "@/lib/i18n";
 
 const allDue = (): NoticeFacts => Object.fromEntries(NOTICES.map(id => [id, false])) as NoticeFacts;
 
@@ -36,6 +39,15 @@ describe("VietDuo with the Cloud and the updates question off", () => {
   it("has no Connect your phone in the account menu, and Add a Cloud opens nothing", () => {
     expect(connectPhoneItem({ kind: "none" } as never, () => {})).toBeNull();
     expect(reducer(initialState, { type: "openCloudAdd", source: "app_settings" })).toBe(initialState);
+  });
+
+  it("titles the reach section Remote access, and none of its lines or search entries names a phone", () => {
+    setLocale("en");
+    expect(reachTitle()).toBe("remote.title");
+    for (const key of [reachFoldLine(), reachAwakeLine(), reachAwakeNeedsRoute()]) expect(t(key)).not.toMatch(/phone/i);
+    const reach = SETTINGS_INDEX.filter(entry => entry.anchor === "reach");
+    expect(reach.length).toBeGreaterThan(0);
+    for (const entry of reach) expect(entry.sectionKey).toBe("remote.title");
   });
 
   it("never asks for updates emails", () => {

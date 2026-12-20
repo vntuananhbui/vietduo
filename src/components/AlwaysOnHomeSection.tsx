@@ -75,7 +75,7 @@ const isMac = () => ogb()?.platform === "darwin";
 
 /** On the spare computer: one switch, what it did, and the next step (pair a phone, then another computer). */
 function ThisComputerHome({ home, setHome, c, state, onAddPhone, onAddComputer, blocked }: {
-  home: AlwaysOnHomeState; setHome: (next: AlwaysOnHomeState) => void; c: PhoneSetupController; state: CompanionState; onAddPhone: () => void; onAddComputer: () => void; blocked: string | null;
+  home: AlwaysOnHomeState; setHome: (next: AlwaysOnHomeState) => void; c: PhoneSetupController; state: CompanionState; onAddPhone: (() => void) | null; onAddComputer: () => void; blocked: string | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -119,7 +119,7 @@ function SystemSettings({ lines }: { lines: LocaleKey[] }) {
   );
 }
 
-function AlwaysOnDetails({ home, c, onAddPhone, onAddComputer, blocked }: { home: AlwaysOnHomeState; c: PhoneSetupController; onAddPhone: () => void; onAddComputer: () => void; blocked: string | null }) {
+function AlwaysOnDetails({ home, c, onAddPhone, onAddComputer, blocked }: { home: AlwaysOnHomeState; c: PhoneSetupController; onAddPhone: (() => void) | null; onAddComputer: () => void; blocked: string | null }) {
   const system = systemSettingLines(home.platform);
   return (
     <div data-always-on-details="" className="flex flex-col gap-3 px-4 py-3">
@@ -133,8 +133,9 @@ function AlwaysOnDetails({ home, c, onAddPhone, onAddComputer, blocked }: { home
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] leading-[18px] text-ink">{t("alwaysOn.next")}</span>
-        <button type="button" className="ui-button ui-button-primary" data-always-on-add-phone="" disabled={c.busy || Boolean(blocked)} title={blocked ?? undefined} onClick={onAddPhone}>{t("alwaysOn.addPhone")}</button>
-        <button type="button" className="ui-button" data-always-on-add-computer="" disabled={c.busy || Boolean(blocked)} title={blocked ?? undefined}
+        {/* VietDuo: no phone app yet, so no Add your phone (src/lib/vietduo-features.ts); Add a computer leads then. */}
+        {onAddPhone && <button type="button" className="ui-button ui-button-primary" data-always-on-add-phone="" disabled={c.busy || Boolean(blocked)} title={blocked ?? undefined} onClick={onAddPhone}>{t("alwaysOn.addPhone")}</button>}
+        <button type="button" className={onAddPhone ? "ui-button" : "ui-button ui-button-primary"} data-always-on-add-computer="" disabled={c.busy || Boolean(blocked)} title={blocked ?? undefined}
           onClick={onAddComputer}>{t("alwaysOn.addComputer")}</button>
       </div>
       {blocked && <p role="status" className="text-[12px] leading-4 text-ink-secondary">{blocked}</p>}
@@ -218,7 +219,7 @@ function AddAlwaysOnComputer({ onConnect }: { onConnect: () => void }) {
 
 /** The section: this computer as a home, and adding another computer as one. The second is left out while this one is a home. */
 export function AlwaysOnHomeSection({ c, state, onAddPhone, onAddComputer, onConnect, blocked = null }: {
-  c: PhoneSetupController; state: CompanionState; onAddPhone: () => void; onAddComputer: () => void; onConnect: () => void;
+  c: PhoneSetupController; state: CompanionState; onAddPhone: (() => void) | null; onAddComputer: () => void; onConnect: () => void;
   /** the organization's policy keeps remote access off: nothing here turns a way in on */
   blocked?: string | null;
 }) {
