@@ -11,15 +11,16 @@ import { COMMUNITY_REPOSITORY_URL, type TemplateDetails } from "../../shared/sha
 import type { Routine } from "@/lib/routines";
 import { openExternalLink } from "@/lib/app-links";
 import { api, type Bot, type Group } from "@/state/store";
-import { ArrowLeft, Check, ExternalLink, Github, Loader2, Search, X } from "lucide-react";
+import { Check, Loader2, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { catalogFolderLink, catalogMatches, type TeamCatalog, type TeamCatalogEntry } from "@/lib/team-catalog";
+import { catalogCopy, catalogFolderLink, catalogMatches, type TeamCatalog, type TeamCatalogEntry } from "@/lib/team-catalog";
 
+import { LibraryDetail, LibraryExplore } from "./LibraryExplore";
+import { LibraryTopBar, type LibraryTab } from "./LibraryTopBar";
 import { ReadyBotGallery } from "./ReadyBotGallery";
-import { TeamCatalogCard } from "./TeamCatalogCard";
+import type { CatalogBusy } from "./TeamCatalogCard";
 import { OrgLibraryTab } from "./TeamLibraryPanelOrg";
-import { TemplateDetailsBody } from "./TemplateCard";
 
 export interface TeamImportResult {
   name: string;
@@ -31,12 +32,13 @@ export interface TeamImportResult {
 /** What the preview is of: a community template folder (added through Import, as its link), an older community team
  * (its file, added as a file) or a package from the organization's library. */
 type Pending =
-  | { details: TemplateDetails; link: string; manifest?: undefined; org?: undefined }
-  | { details: TemplateDetails; manifest: unknown; link?: undefined; org?: undefined }
-  | { details: TemplateDetails; manifest?: undefined; link?: undefined; org: OrgLibraryPackage };
+  | { details: TemplateDetails; entry: TeamCatalogEntry; link: string; manifest?: undefined; org?: undefined }
+  | { details: TemplateDetails; entry: TeamCatalogEntry; manifest: unknown; link?: undefined; org?: undefined }
+  | { details: TemplateDetails; entry?: undefined; manifest?: undefined; link?: undefined; org: OrgLibraryPackage };
 
-/** Templates: one gallery of ready-made bots, the organization's library and the community teams. Import and Share
- * live elsewhere ("+" → Import…, a department's Share). */
+/** Templates, laid out as a store: the organization's library, Explore (a featured template, categories and the
+ * community templates) and the ready-made bots, each template with its own detail page. Import and Share live elsewhere
+ * ("+" → Import…, a department's Share). */
 export function TeamLibraryPanel({
   onClose,
   onImported,
@@ -48,11 +50,14 @@ export function TeamLibraryPanel({
 }) {
   const dispatch = useStoreDispatch();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const galleryErrorRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const tabChosen = useRef(false);
+  const [tab, setTab] = useState<LibraryTab>("explore");
   const [catalog, setCatalog] = useState<TeamCatalog | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
-  const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [busy, setBusy] = useState<CatalogBusy>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [importing, setImporting] = useState(false);
   const [search, setSearch] = useState("");
@@ -80,15 +85,23 @@ export function TeamLibraryPanel({
     void loadCatalog();
   }, [loadCatalog]);
 
-  // A failed Add shows its message above the cards, out of view when the card was further down.
+  // A failed Add shows its message under the cards, out of view when the card was further up.
   useEffect(() => {
-    if (error) galleryErrorRef.current?.scrollIntoView({ block: "nearest" });
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
   }, [error]);
+
+  // A detail page, and the listing it returns to, start at the top.
+  useEffect(() => {
+    scrollRef.current?.scrollTo?.({ top: 0 });
+  }, [pending, tab]);
 
   const loadOrgLibrary = useCallback(async () => {
     try {
       // SAFETY: this endpoint is owned by the app and returns OrgLibraryListing.
-      setOrgListing((await api("/api/org-library")) as OrgLibraryListing);
+      const listing = (await api("/api/org-library")) as OrgLibraryListing;
+      setOrgListing(listing);
+      // The organization's own library comes first, unless the person already picked a tab.
+      if (listing.organization && !tabChosen.current) setTab("org");
     } catch {
       setOrgListing({ organization: null, packages: [] });
     }
@@ -103,13 +116,18 @@ export function TeamLibraryPanel({
     return () => returnFocusRef.current?.focus();
   }, [returnFocusRef]);
 
+  const back = useCallback(() => {
+    setPending(null);
+    setError("");
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (nestedDialog || imeComposing(event)) return;
       if (event.key === "Escape" && !importing) {
         event.preventDefault();
         event.stopPropagation();
-        if (pending) setPending(null);
+        if (pending) back();
         else onClose();
         return;
       }
@@ -133,24 +151,33 @@ export function TeamLibraryPanel({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [importing, onClose, pending, nestedDialog]);
+  }, [back, importing, onClose, pending, nestedDialog]);
+
+  const chooseTab = (next: LibraryTab) => {
+    tabChosen.current = true;
+    setTab(next);
+    setError("");
+  };
+
+  /** Where a community template is read from: a folder goes through Import, which adds a one-bot template without
+   * making it a department; an older team's file goes through the team import. */
+  const libraryLink = (entry: TeamCatalogEntry) => (catalog ? catalogFolderLink(catalog.repositoryUrl, entry) : null);
 
   const loadLibraryTeam = async (entry: TeamCatalogEntry) => {
-    setBusySlug(entry.slug);
+    setBusy({ slug: entry.slug, action: "details" });
     setError("");
     try {
-      // A folder goes through Import, which adds a one-bot template without making it a department.
-      const link = catalog ? catalogFolderLink(catalog.repositoryUrl, entry) : null;
+      const link = libraryLink(entry);
       if (link) {
-        setPending({ details: await previewImport({ url: link }), link });
+        setPending({ details: await previewImport({ url: link }), entry, link });
         return;
       }
       const manifest: unknown = await api(`/api/team-library/teams/${entry.slug}`);
-      setPending({ details: templateDetailsOf(manifest), manifest });
+      setPending({ details: templateDetailsOf(manifest), entry, manifest });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
-      setBusySlug(null);
+      setBusy(null);
     }
   };
 
@@ -180,6 +207,22 @@ export function TeamLibraryPanel({
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
       setImporting(false);
+    }
+  };
+
+  /** Add on a card or the banner: straight in, without the detail page. The server keeps the same rules: new records
+   * only, skills off, routines paused. */
+  const addLibraryTeam = async (entry: TeamCatalogEntry) => {
+    setBusy({ slug: entry.slug, action: "add" });
+    setError("");
+    try {
+      const link = libraryLink(entry);
+      // SAFETY: this endpoint is owned by the app and returns the template's manifest.
+      await importTeam(link ? { link } : { manifest: await api(`/api/team-library/teams/${entry.slug}`) }, catalogCopy(entry).name);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -240,7 +283,29 @@ export function TeamLibraryPanel({
 
   const normalizedSearch = search.trim().toLowerCase();
   const visibleTeams = (catalog?.teams ?? []).filter((entry) => !normalizedSearch || catalogMatches(entry, normalizedSearch));
-  const primary = "flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-[14px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-60";
+  const org = orgListing?.organization ?? null;
+  const shownTab = tab === "org" && !org ? "explore" : tab;
+  const wide = "flex w-full items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-[14px] font-semibold";
+
+  const addPanel = pending && (
+    <>
+      {pending.org && orgCardAction(pending.org) !== "add" ? (
+        <div className={`${wide} bg-success/10 font-medium text-success`}><Check size={15} aria-hidden="true" />{t("orgLibrary.added")}</div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void (pending.org ? addOrgPackage(pending.org) : importTeam(pending.link ? { link: pending.link } : { manifest: pending.manifest }, pending.details.name))}
+          disabled={importing}
+          {...(pending.org ? { "aria-label": t("orgLibrary.addAria", { name: pending.org.name }) } : {})}
+          className={`${wide} bg-accent text-accent-ink hover:bg-accent/90 disabled:opacity-60`}
+        >
+          {importing ? <Loader2 size={15} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Plus size={15} aria-hidden="true" />}
+          {importing ? (pending.org ? t("orgLibrary.adding") : t("templates.importing")) : pending.org ? t("orgLibrary.add") : t("market.addToTeam")}
+        </button>
+      )}
+      {error && <div role="alert" className="mt-2.5 rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</div>}
+    </>
+  );
 
   return createPortal(
     // Dim only: a full-window backdrop blur is redrawn every frame without a GPU and keeps the page laggy while it is open.
@@ -255,136 +320,71 @@ export function TeamLibraryPanel({
         aria-labelledby="team-library-title"
         tabIndex={-1}
         onKeyDown={(event) => { if (imeComposing(event.nativeEvent) && event.key === "Escape") event.stopPropagation(); }}
-        className="animate-pop-in flex h-[min(780px,calc(100dvh-2rem))] w-full max-w-[1040px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
+        className="animate-pop-in flex h-[min(900px,calc(100dvh-2rem))] w-full max-w-[1240px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
       >
-        <header className="flex items-start justify-between gap-4 px-6 pb-3 pt-6 sm:px-8 sm:pt-7">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              {pending && (
-                <button
-                  onClick={() => { setPending(null); setError(""); }}
-                  disabled={importing}
-                  className="rounded-lg p-1.5 text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-50"
-                  aria-label={t("templates.back")}
-                >
-                  <ArrowLeft size={18} />
-                </button>
-              )}
-              <h2 id="team-library-title" className="truncate text-[20px] font-semibold tracking-[-0.01em] text-ink">
-                {pending ? pending.details.name : t("templates.title")}
-              </h2>
-            </div>
-            {!pending && <p className="mt-1 text-[13px] text-ink-secondary">{t("templates.subtitle")}</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {!pending && (
-              <button
-                onClick={() => void openExternalLink(catalog?.repositoryUrl || COMMUNITY_REPOSITORY_URL).catch(() => {})}
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-secondary hover:bg-raised hover:text-ink"
-                title={t("templates.openRepository")}
-              >
-                <Github size={16} />
-                <span className="max-sm:hidden">{t("templates.communityRepo")}</span>
-                <ExternalLink size={12} />
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              disabled={importing}
-              className="rounded-lg p-2 text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-50"
-              aria-label={t("templates.close")}
-            >
-              <X size={21} />
-            </button>
-          </div>
-        </header>
-
-        {pending ? (
-          <>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-4 sm:px-8">
-              <div className="max-w-2xl"><TemplateDetailsBody details={pending.details} /></div>
-              {error && <div role="alert" className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</div>}
-            </div>
-            <footer className="flex items-center justify-end gap-3 border-t border-hairline/35 px-6 py-4 sm:px-8">
-              {pending.org ? (
-                orgCardAction(pending.org) === "add" ? (
-                  <button onClick={() => void addOrgPackage(pending.org!)} disabled={importing} aria-label={t("orgLibrary.addAria", { name: pending.org.name })} className={primary}>
-                    {importing && <Loader2 size={15} className="animate-spin" />}
-                    {importing ? t("orgLibrary.adding") : t("orgLibrary.add")}
-                  </button>
-                ) : (
-                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-raised px-4 py-2 text-[13px] text-ink-secondary">
-                    <Check size={14} className="text-success" />{t("orgLibrary.added")}
-                  </span>
-                )
-              ) : (
-                <button onClick={() => void importTeam(pending.link ? { link: pending.link } : { manifest: pending.manifest }, pending.details.name)} disabled={importing} className={primary}>
-                  {importing && <Loader2 size={15} className="animate-spin" />}
-                  {importing ? t("templates.importing") : t("templates.addTeam")}
-                </button>
-              )}
-            </footer>
-          </>
-        ) : (
-          <>
-            <div className="px-6 pb-2 pt-3 sm:px-8">
-              <label className="flex h-9 w-full items-center gap-2.5 rounded-lg bg-inset px-3 sm:w-[320px]">
-                <Search size={16} className="shrink-0 text-ink-secondary" />
-                <input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder={t("templates.search")}
-                  aria-label={t("templates.search")}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-tertiary focus:outline-none"
-                />
-              </label>
-            </div>
-            <div data-template-gallery className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-4 sm:px-8">
-              {orgListing?.organization && (
-                <section className="mb-8" aria-label={t("orgLibrary.tab", { name: orgListing.organization.name })}>
-                  <div className="mb-2 text-[12px] font-medium text-ink-tertiary">{t("orgLibrary.tab", { name: orgListing.organization.name })}</div>
-                  <OrgLibraryTab
-                    listing={orgListing as OrgLibraryListing & { organization: { id: string; name: string } }}
-                    busy={orgBusy}
-                    notice={orgNotice}
-                    error={orgError}
-                    onAdd={(entry) => void addOrgPackage(entry)}
-                    onDetails={(entry) => void loadOrgDetails(entry)}
-                  />
-                </section>
-              )}
-              <ReadyBotGallery search={search} onDialog={setNestedDialog} onAdded={onClose} />
-              <div className="mb-3 text-[12px] font-medium text-ink-tertiary">
-                {search ? t("templates.searchResults") : t("templates.communityTemplates")}
-              </div>
-              {error && <div ref={galleryErrorRef} role="alert" className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</div>}
+        <LibraryTopBar
+          tab={shownTab}
+          onChoose={chooseTab}
+          listing={!pending}
+          {...(org ? { org: org.name } : {})}
+          search={search}
+          onSearch={setSearch}
+          onRepository={() => void openExternalLink(catalog?.repositoryUrl || COMMUNITY_REPOSITORY_URL).catch(() => {})}
+          closing={importing}
+          onClose={onClose}
+        />
+        <div ref={scrollRef} data-template-gallery className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-5 sm:px-8">
+          {pending ? (
+            <LibraryDetail
+              details={pending.details}
+              {...(pending.entry ? { entry: pending.entry } : {})}
+              {...(pending.org && org ? { author: org.name } : {})}
+              onBack={back}
+              addPanel={addPanel}
+            />
+          ) : shownTab === "org" && org ? (
+            <OrgLibraryTab
+              listing={orgListing as OrgLibraryListing & { organization: { id: string; name: string } }}
+              busy={orgBusy}
+              notice={orgNotice}
+              error={orgError}
+              onAdd={(entry) => void addOrgPackage(entry)}
+              onDetails={(entry) => void loadOrgDetails(entry)}
+            />
+          ) : shownTab === "ready" ? (
+            <ReadyBotGallery search={search} onDialog={setNestedDialog} onAdded={onClose} />
+          ) : (
+            <>
               {catalogLoading && (
                 <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-ink-secondary">
-                  <Loader2 size={16} className="animate-spin" /> {t("templates.loading")}
+                  <Loader2 size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> {t("templates.loading")}
                 </div>
               )}
               {!catalogLoading && catalogError && (
                 <div className="rounded-xl bg-danger/10 p-4 text-[13px] text-danger">
                   <p>{catalogError}</p>
-                  <button onClick={() => void loadCatalog()} className="mt-3 rounded-full bg-raised px-3.5 py-2 text-ink hover:bg-raised-hover">{t("common.tryAgain")}</button>
+                  <button type="button" onClick={() => void loadCatalog()} className="mt-3 rounded-full bg-raised px-3.5 py-2 text-ink hover:bg-raised-hover">{t("common.tryAgain")}</button>
                 </div>
               )}
-              {!catalogLoading && catalog && (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {visibleTeams.map((entry) => (
-                    <TeamCatalogCard key={entry.slug} entry={entry} busy={busySlug === entry.slug} disabled={busySlug !== null} onAdd={() => void loadLibraryTeam(entry)} />
-                  ))}
-                </div>
+              {!catalogLoading && catalog && visibleTeams.length > 0 && (
+                <LibraryExplore
+                  teams={visibleTeams}
+                  searching={Boolean(normalizedSearch)}
+                  busy={busy}
+                  onDetails={(entry) => void loadLibraryTeam(entry)}
+                  onAdd={(entry) => void addLibraryTeam(entry)}
+                />
               )}
+              {error && <div ref={errorRef} role="alert" className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</div>}
               {!catalogLoading && catalog && visibleTeams.length === 0 && (
                 <div className="flex min-h-56 flex-col items-center justify-center text-center">
-                  <div className="text-[13px] font-medium text-ink">{t("templates.noneFound")}</div>
+                  <div className="text-[14px] font-medium text-ink">{t("templates.noneFound")}</div>
                   <div className="mt-1 text-[13px] text-ink-secondary">{t("templates.tryDifferentSearch")}</div>
                 </div>
               )}
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>,
     document.body,

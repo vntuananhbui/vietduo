@@ -67,3 +67,12 @@ export function catalogFaces(entry: TeamCatalogEntry): TemplateAvatar[] {
 /** The GitHub folder link Import reads a template folder from. */
 export const catalogFolderLink = (repositoryUrl: string, entry: TeamCatalogEntry): string | null =>
   entry.folder ? `${repositoryUrl}/tree/main/${entry.folder}` : null;
+
+/** The card's two lines: what the template does and what you get. The built-in teams' localized copy repeats the
+ * outcome as their summary, so the catalog's own summary stands in, and an outcome that only repeats the summary is
+ * left out. */
+export function catalogBlurb(entry: TeamCatalogEntry): { summary: string; outcome?: string } {
+  const copy = catalogCopy(entry);
+  const summary = copy.outcome && copy.summary === copy.outcome ? entry.summary : copy.summary;
+  return copy.outcome && copy.outcome !== summary ? { summary, outcome: copy.outcome } : { summary };
+}

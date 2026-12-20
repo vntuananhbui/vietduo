@@ -8,7 +8,7 @@ const entry: TeamCatalogEntry = {
   slug: "launch-crew", name: "Launch Crew", summary: "Ships launches.", category: "Marketing",
   manifest: "teams/launch-crew/team.vietduoteam.json", readme: "teams/launch-crew/README.md", members: 2, skills: [], requires: { apps: [] },
 };
-const shown = (author?: string) => renderToStaticMarkup(createElement(TeamCatalogCard, { entry: { ...entry, ...(author === undefined ? {} : { author }) }, busy: false, disabled: false, onAdd: () => {} }));
+const shown = (author?: string) => renderToStaticMarkup(createElement(TeamCatalogCard, { entry: { ...entry, ...(author === undefined ? {} : { author }) }, busy: null, onDetails: () => {}, onAdd: () => {} }));
 
 describe("a community template's card", () => {
   it("says who published it, and names nobody for a placeholder credit", () => {
