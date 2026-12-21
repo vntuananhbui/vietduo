@@ -75,7 +75,7 @@ function requireUpdaterTarget(resources, label) {
   const updateFile = path.join(resources, "app-update.yml");
   requireFile(updateFile);
   const update = readFileSync(updateFile, "utf8");
-  if (!/^owner: vntuananhbui$/m.test(update) || !/^repo: VietDuo$/m.test(update)) {
+  if (!/^owner: vntuananhbui$/m.test(update) || !/^repo: vietduo$/m.test(update)) {
     fail(`${label} app-update.yml does not point at vntuananhbui/vietduo`);
   }
 }

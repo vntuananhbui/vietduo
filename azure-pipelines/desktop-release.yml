@@ -1,0 +1,40 @@
+# Builds the desktop installers on Microsoft-hosted Windows and macOS agents. With publish on, uploads them to
+# Azure Blob Storage: desktop/v<version>/ keeps every build, desktop/stable/ is what download links and the update
+# feed read. Run by hand from the branch to release; nothing triggers it.
+trigger: none
+pr: none
+
+parameters:
+  - name: publish
+    displayName: Upload to Blob Storage (desktop/v<version>/ and desktop/stable/)
+    type: boolean
+    default: false
+
+stages:
+  - template: /ci/desktop-stages.yml
+
+  - ${{ if eq(parameters.publish, true) }}:
+      - stage: publish
+        displayName: Upload to Blob Storage
+        dependsOn: build
+        # Holds VIETDUO_BLOB_ACCOUNT, VIETDUO_BLOB_CONTAINER and the secret VIETDUO_BLOB_KEY.
+        variables:
+          - group: vietduo-release-blob
+        jobs:
+          - job: upload
+            pool:
+              vmImage: ubuntu-latest
+            steps:
+              - checkout: self
+                fetchDepth: 1
+                persistCredentials: false
+              - download: current
+                artifact: windows
+              - download: current
+                artifact: macos
+              - bash: bash ci/publish-blob.sh "$(Pipeline.Workspace)"
+                displayName: Upload installers, then update feeds
+                env:
+                  AZURE_STORAGE_ACCOUNT: $(VIETDUO_BLOB_ACCOUNT)
+                  AZURE_STORAGE_KEY: $(VIETDUO_BLOB_KEY)
+                  VIETDUO_BLOB_CONTAINER: $(VIETDUO_BLOB_CONTAINER)

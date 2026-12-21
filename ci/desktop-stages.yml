@@ -1,0 +1,90 @@
+parameters:
+  - name: nodeVersion
+    type: string
+    default: "24.x"
+
+stages:
+  - stage: build
+    displayName: Build installers
+    jobs:
+      - job: windows
+        displayName: Windows (NSIS)
+        pool:
+          vmImage: windows-latest
+        # Azure DevOps free hosted jobs stop at 60 minutes.
+        timeoutInMinutes: 60
+        steps:
+          - template: steps/setup-node.yml
+            parameters:
+              nodeVersion: ${{ parameters.nodeVersion }}
+          - bash: rm -rf dist dist-server release
+            displayName: Clean build outputs
+          - bash: pnpm package:win
+            displayName: Package
+          - bash: node scripts/smoke-browser-bundle.mjs --resources "$(Build.SourcesDirectory)/release/win-unpacked/resources"
+            displayName: Verify the bundled browser with an empty home
+          - bash: node scripts/smoke-packaged-server.mjs --browser-bundle "$(Build.SourcesDirectory)/release/win-unpacked/resources/browser-engine"
+            displayName: Verify the packaged server discovers its browser
+            env:
+              VIETDUO_SMOKE_DIST: $(Build.SourcesDirectory)/release/win-unpacked/resources/server
+          - bash: bash ci/verify-win-tree.sh
+            displayName: Verify the packaged tree
+          - bash: |
+              set -euo pipefail
+              version=$(node -p "require('./package.json').version")
+              mkdir -p "$(Build.ArtifactStagingDirectory)/out"
+              cp "release/VietDuo-$version-setup.exe" "release/VietDuo-$version-setup.exe.blockmap" release/latest.yml "$(Build.ArtifactStagingDirectory)/out/"
+              cp "release/VietDuo-$version-setup.exe" "$(Build.ArtifactStagingDirectory)/out/VietDuo-setup.exe"
+              ls -lh "$(Build.ArtifactStagingDirectory)/out"
+            displayName: Collect installers
+          - publish: $(Build.ArtifactStagingDirectory)/out
+            artifact: windows
+
+      - job: macos
+        displayName: macOS (ad-hoc signed dmg + zip)
+        pool:
+          vmImage: macos-latest
+        timeoutInMinutes: 60
+        steps:
+          # The Pointer helper needs Swift 6.2, which ships with Xcode 26.
+          - bash: |
+              set -euo pipefail
+              xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+              [ -n "$xcode" ] || { echo "##vso[task.logissue type=error]no Xcode 26 on this image"; ls -d /Applications/Xcode*.app; exit 1; }
+              sudo xcode-select -s "$xcode"
+              xcrun swift --version
+            displayName: Use Xcode 26
+          - template: steps/setup-node.yml
+            parameters:
+              nodeVersion: ${{ parameters.nodeVersion }}
+          # Ad-hoc signed ("-"): an unsigned build keeps a broken seal and macOS calls the downloaded app "damaged".
+          - bash: pnpm package:prepare && pnpm build:speech && pnpm build:pointer && pnpm build:cua && pnpm exec electron-builder --mac --publish never -c.mac.notarize=false -c.mac.identity=- -c.dmg.sign=false
+            displayName: Package (ad-hoc signed, no notarization)
+            env:
+              CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          - bash: |
+              set -euo pipefail
+              for app in release/mac-arm64/VietDuo.app release/mac/VietDuo.app; do
+                codesign --verify --deep --strict --verbose=2 "$app"
+                codesign -dv "$app" 2>&1 | grep -q "Signature=adhoc" || { echo "##vso[task.logissue type=error]$app is not ad-hoc signed"; exit 1; }
+              done
+              for dmg in release/VietDuo-*.dmg; do
+                mnt=$(mktemp -d)
+                hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" > /dev/null
+                codesign --verify --deep --strict "$mnt/VietDuo.app" || { hdiutil detach "$mnt" -quiet; echo "##vso[task.logissue type=error]$dmg holds an app whose signature does not verify"; exit 1; }
+                hdiutil detach "$mnt" -quiet
+              done
+            displayName: "Gate: every app's signature verifies"
+          - bash: |
+              set -euo pipefail
+              version=$(node -p "require('./package.json').version")
+              out="$(Build.ArtifactStagingDirectory)/out"
+              mkdir -p "$out"
+              cp release/VietDuo-$version-*.dmg release/VietDuo-$version-*.zip release/latest-mac.yml "$out/"
+              cp release/VietDuo-$version-*.blockmap "$out/" 2>/dev/null || true
+              cp "release/VietDuo-$version-arm64.dmg" "$out/VietDuo-arm64.dmg"
+              cp "release/VietDuo-$version-x64.dmg" "$out/VietDuo-x64.dmg"
+              ls -lh "$out"
+            displayName: Collect installers
+          - publish: $(Build.ArtifactStagingDirectory)/out
+            artifact: macos
