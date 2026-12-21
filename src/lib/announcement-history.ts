@@ -9,6 +9,7 @@ import { CLOUD_INTRO, dismissNotices, EARLIER_WHATS_NEW_NOTICE, GROK_MOVE_NOTICE
 import type { LocaleKey } from "@/locales";
 import type { ConfigStatus } from "@/state/config-status";
 import { api } from "@/state/store";
+import { GROK_MOVE_ENABLED } from "@/lib/vietduo-features"; // VietDuo: no Move from Grok Bot
 import { ANNOUNCEMENTS_READ_HINT, announcementsReadAt as readMarkOf } from "../../shared/cloud-hints";
 import { MODELGO_URL } from "../../shared/modelgo";
 import { compareVersions, type AnnouncementCard } from "../../shared/announcements";
@@ -65,7 +66,7 @@ export const BUILT_IN_ANNOUNCEMENTS: readonly BuiltInAnnouncement[] = [
   { id: MODELGO_OFFER_NOTICE, date: "2026-11-11", title: "modelgoOffer.title", body: "modelgoOffer.line", mark: "modelgo", for: facts => facts.sponsors && facts.modelgo && !facts.branded,
     open: { buttons: [{ label: "modelgoOffer.getKey", action: { open_url: MODELGO_URL } }] } },
   { id: GROK_MOVE_NOTICE, date: "2026-11-04", title: "settings.import.grokTitle", body: "grokMove.popup.body", mark: "grok",
-    for: facts => everywhere(facts) && !facts.remote && facts.canSave && !facts.team, open: { modal: "grok-move" } },
+    for: facts => GROK_MOVE_ENABLED && everywhere(facts) && !facts.remote && facts.canSave && !facts.team, open: { modal: "grok-move" } },
   { id: EARLIER_WHATS_NEW_NOTICE, date: "2026-10-31", title: "whatsNew.cloud.title", body: "whatsNew.cloud.body", mark: "cloud",
     for: facts => everywhere(facts) && facts.cloudSale, open: { modal: "whats-new" } },
   { id: PRODUCT_HUNT_NOTICE, date: "2026-10-13", title: "productHunt.title", body: "productHunt.body", mark: "product-hunt",

@@ -1,5 +1,5 @@
 import { hintSeen, hintSeenPatch, type OnboardingStatus } from "@/lib/onboarding";
-import { CLOUD_FEATURES_ENABLED, UPDATES_CONSENT_ENABLED } from "@/lib/vietduo-features";
+import { CLOUD_FEATURES_ENABLED, GROK_MOVE_ENABLED, UPDATES_CONSENT_ENABLED } from "@/lib/vietduo-features";
 
 /** "VietDuo is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
  * surface but a branded build or an organization's desktop. On a Team Cloud its record is each person's (TEAM_PERSONAL_HINTS). */
@@ -103,7 +103,8 @@ export const MUST_ACT: readonly NoticeId[] = [GROK_MOVE_NOTICE, PHONE_UPDATE_NOT
 const CLOUD_ONLY_NOTICES: readonly NoticeId[] = [TEAMS_NOTICE, TEAM_NEWS_NOTICE, PHONE_UPDATE_NOTICE, CLOUD_OFFER_NOTICE, TWO_PLACES_NOTICE,
   CLOUD_INTRO, CLOUD_TRIAL_NOTICE, CLOUD_NOTICE, TOGETHER_NOTICE];
 export function noticeHidden(id: NoticeId): boolean {
-  return (!CLOUD_FEATURES_ENABLED && CLOUD_ONLY_NOTICES.includes(id)) || (!UPDATES_CONSENT_ENABLED && id === UPDATES_CONSENT_NOTICE);
+  return (!CLOUD_FEATURES_ENABLED && CLOUD_ONLY_NOTICES.includes(id)) || (!UPDATES_CONSENT_ENABLED && id === UPDATES_CONSENT_NOTICE)
+    || (!GROK_MOVE_ENABLED && id === GROK_MOVE_NOTICE);
 }
 
 /** `launch`: the notice this launch already showed (launchNotice), the only one besides FOLLOWERS that may show again in it.

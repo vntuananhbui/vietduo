@@ -13,6 +13,7 @@ import { detectionCount, detectionSources, type SetupDetection, type SetupImport
 import { GrokBotMark } from "./GrokBotMark";
 import { HermesMark } from "./HermesMark";
 import { GrokMoveDialog } from "./lazy-screens";
+import { GROK_MOVE_ENABLED } from "@/lib/vietduo-features"; // VietDuo: no Move from Grok Bot
 import { OpenClawMark } from "./OpenClawMark";
 import { ClaudeMark, CodexMark, CursorMark, PresetProviderMark } from "./ProviderIcons";
 
@@ -250,7 +251,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   if (useContext(SettingsLook)) {
     return (
       <SettingsRows>
-        <GrokImportSection />
+        {GROK_MOVE_ENABLED && <GrokImportSection />}
         <AiAppsImport client={client} local={localSetupImport(cloudHome)} />
         {children}
       </SettingsRows>
@@ -258,7 +259,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   }
   return (
     <div className="flex flex-col gap-4">
-      <GrokImportSection />
+      {GROK_MOVE_ENABLED && <GrokImportSection />}
       <AiAppsImport client={client} local={localSetupImport(cloudHome)} />
       {children}
     </div>
