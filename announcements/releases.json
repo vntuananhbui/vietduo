@@ -1,8 +1,29 @@
 {
   "$schema": "./releases.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-21T01:36:54Z",
+  "updatedAt": "2026-12-21T04:16:57Z",
   "releases": [
+    {
+      "version": "1.0.6",
+      "date": "2026-12-21T04:16:57Z",
+      "sections": [
+        {
+          "title": "New features",
+          "items": [
+            "**Publishing on your own Netlify:** ask a bot to publish a page and it goes to your own Netlify account, or becomes a link only you can open. No VietDuo account needed.",
+            "**Published apps:** every site a bot puts on your Netlify account shows up there, including older ones.",
+            "**Desktop Apps:** a desktop app a bot builds for you is installed and added to Desktop Apps right away. The earlier copy is kept so it can be restored."
+          ]
+        },
+        {
+          "title": "Fixes",
+          "items": [
+            "**Move from Grok Bot** is no longer offered anywhere in the app.",
+            "**Your account:** the VietDuo sign-in that did nothing is gone from Settings."
+          ]
+        }
+      ]
+    },
     {
       "version": "1.0.5",
       "date": "2026-12-21T01:36:54Z",
