@@ -1,8 +1,20 @@
 {
   "$schema": "./releases.schema.json",
   "version": 1,
-  "updatedAt": "2026-12-20T15:59:45Z",
+  "updatedAt": "2026-12-21T01:36:54Z",
   "releases": [
+    {
+      "version": "1.0.5",
+      "date": "2026-12-21T01:36:54Z",
+      "sections": [
+        {
+          "title": "Fixes",
+          "items": [
+            "**Desktop Apps on Mac:** opening the Desktop Apps tab no longer closes VietDuo."
+          ]
+        }
+      ]
+    },
     {
       "version": "1.0.4",
       "date": "2026-12-20T15:51:35Z",
