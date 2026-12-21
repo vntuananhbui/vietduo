@@ -6,7 +6,7 @@ import test from "node:test";
 
 import { installDesktopApps } from "./desktop-apps-ipc.mjs";
 
-function fixture(records = {}, { missingPaths = new Set(), getFileIcon } = {}) {
+function fixture(records = {}, { missingPaths = new Set(), getFileIcon, platform = "darwin", home = "/Users/test" } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "vd-desktop-apps-ipc-"));
   const file = path.join(dataDir, "desktop-apps", "desktop-apps.json");
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -27,8 +27,8 @@ function fixture(records = {}, { missingPaths = new Set(), getFileIcon } = {}) {
     },
     dataDir: () => dataDir,
     exists: (p) => !missingPaths.has(p),
-    platform: "darwin",
-    home: "/Users/test",
+    platform,
+    home,
     ...(getFileIcon ? { getFileIcon } : {}),
   });
   const call = (channel, event, ...args) => handlers.get(channel)(event, ...args);
@@ -70,6 +70,27 @@ test("reveal shows the app's own folder; forget removes only that one record", a
 test("reads a present app's own OS icon as a data URL", async () => {
   const { call } = fixture({ abc123: RECORD }, { getFileIcon: async (p) => ({ isEmpty: () => false, toDataURL: () => `data:image/png;base64,${p}` }) });
   assert.equal(await call("desktop-apps:icon", fromMain, "abc123"), "data:image/png;base64,/Applications/Example.app");
+});
+
+test("never asks for a large icon on macOS, where Electron's large size crashes the app", async () => {
+  const sizes = [];
+  const getFileIcon = async (_p, options) => { sizes.push(options?.size); return { isEmpty: () => false, toDataURL: () => "data:image/png;base64,x" }; };
+  const { call } = fixture({ abc123: RECORD }, { getFileIcon, platform: "darwin" });
+  await call("desktop-apps:icon", fromMain, "abc123");
+  assert.deepEqual(sizes, ["normal"]);
+});
+
+test("still asks for a large icon on Windows and Linux", async () => {
+  for (const [platform, home, appPath] of [
+    ["linux", "/home/test", "/opt/Example/example"],
+    ["win32", "C:\\Users\\test", "C:\\Program Files\\Example\\example.exe"],
+  ]) {
+    const sizes = [];
+    const getFileIcon = async (_p, options) => { sizes.push(options?.size); return { isEmpty: () => false, toDataURL: () => "data:image/png;base64,x" }; };
+    const { call } = fixture({ abc123: { ...RECORD, path: appPath } }, { getFileIcon, platform, home });
+    assert.equal(await call("desktop-apps:icon", fromMain, "abc123"), "data:image/png;base64,x", platform);
+    assert.deepEqual(sizes, ["large"], platform);
+  }
 });
 
 test("has no icon for an unknown key, a missing file, an empty icon, or a path outside allowed roots", async () => {

@@ -77,7 +77,9 @@ export function installDesktopApps({
     const app = readFile(file()).apps[typeof key === "string" ? key : ""];
     if (!app || !withinRoots(app.path, allowed()) || !exists(app.path)) return null;
     try {
-      const icon = await getFileIcon(app.path, { size: "large" });
+      // Electron supports size "large" only on Windows and Linux. On macOS it hits a NOTREACHED in Chromium's
+      // icon loader (IconLoader::ReadIcon) and the whole app quits, which no try/catch here can stop.
+      const icon = await getFileIcon(app.path, { size: platform === "darwin" ? "normal" : "large" });
       return icon.isEmpty() ? null : icon.toDataURL();
     } catch (error) {
       log(`desktop app icon failed: ${error?.message ?? error}`);
