@@ -13,7 +13,7 @@ that stays the same when you change the site.
 
 | The person wants | Use |
 |---|---|
-| A page, report or dashboard to look at or share (static files, up to 5 MB and 200 files) | `show_html`, and `publish_page` for a link. Nothing to set up. |
+| A page, report or dashboard to look at or share (static files, up to 5 MB and 200 files) | `show_html`, and `publish_page` for a link. Nothing to set up. If `publish_page` says public links aren't available here, use Netlify (below). |
 | A site or app for people outside, a bigger site, or a link to keep changing over time | `publish_app` when you have that tool, else Netlify with `deploy.mjs` (both below). |
 | Forms that save, sign-up lists, an API, a database, a backend | Netlify with its command line (see "Functions, a database, a backend"). |
 
@@ -123,7 +123,10 @@ Give the call an 8-minute `timeout`: a new site's first deploy can take Netlify 
 - The first run creates a site on the person's account and writes `.netlify-site.json` in the project folder (the
   site's id, name, addresses, title, your name and when it was published; never the token). Keep that file and
   don't edit it by hand: with it, every later run updates the same link, and VietDuo lists what you published from
-  it. If it is gone, a new run makes a second site with a new link.
+  it (Published apps), so add it yourself, without asking. If it is gone, a new run makes a second site with a new link.
+- A site on their account with no record here (deployed with Netlify's command line or API, or earlier): from its
+  project folder run `node "<root>/deploy.mjs" --adopt <site name> --token-file <the secret file's path> --title "<title>"`.
+  It only writes the record; it creates, opens and deploys nothing. Never make a second site for one that exists.
 - `--name my-site` asks for that address (`my-site.netlify.app`) on the first run; names are shared by all of
   Netlify, so it may be taken. Without it Netlify picks a name.
 - `--project <folder>` when the project folder is not the current one. `--draft` publishes a preview at its own

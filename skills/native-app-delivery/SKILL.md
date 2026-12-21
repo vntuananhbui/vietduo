@@ -13,8 +13,10 @@ for this skill only once you are sure the sandbox genuinely cannot do the job: r
 
 ## This is for sharing, not for the person's own copy
 
-The person's own, already-installed app needs nothing from you: it lives in Applications like any other app on their
-machine. Reach for this skill only when they also want to **give the link to someone else**, or want a persistent
+The person's own copy needs no question and no page: once it is built and checked, install it yourself on their
+computer (Applications on a Mac; move an earlier copy aside, such as `<name> (previous).app`, so it can be restored),
+open it once to see it starts, and call `register_desktop_app` so it shows in Desktop Apps. Say in your reply that you
+did, and where the earlier copy is. Reach for this skill only when they also want to **give the link to someone else**, or want a persistent
 page to come back to and redownload the file later (a file dropped only in chat is easy to lose, and a native binary
 has no page of its own in VietDuo the way a `show_html` app does). Publish a short **intro page** with `publish_page`
 or, when the app file itself is too big for that (see below), alongside it in the same `publish_app`/Netlify project.

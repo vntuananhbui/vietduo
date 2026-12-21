@@ -19,6 +19,7 @@ import { useAccountSummary, useYou } from "../account-summary";
 import { useSettingsShell } from "../settings-shell";
 import { SpentRow } from "../plan-parts";
 import { profileLabel } from "@/lib/profile-name";
+import { CLOUD_FEATURES_ENABLED } from "@/lib/vietduo-features";
 
 export function AccountPage() {
   const { ctx, place, go } = useSettingsShell();
@@ -44,7 +45,9 @@ export function AccountPage() {
           : <SettingsLinkRow title={t("settings.account.nameRow")} badge={<PlaceBadge place={place} size={14} />} value={profileLabel(profile)} onClick={() => go("bots", "about-you")} data={{ "data-account-name-row": "" }} />}
       </SettingsRows>
     </SettingsGroup>
-    {bridge && <CloudAccountSettings part="account" advanced={ctx.advanced} linkRequest={linkRequest} avatar={<YouAvatar size={32} />}
+    {/* VietDuo: no VietDuo Cloud to sign in to yet, and its Sign in opens nothing (store.tsx openCloudAdd), so the card
+        is left out while CLOUD_FEATURES_ENABLED is off (src/lib/vietduo-features.ts). */}
+    {bridge && CLOUD_FEATURES_ENABLED && <CloudAccountSettings part="account" advanced={ctx.advanced} linkRequest={linkRequest} avatar={<YouAvatar size={32} />}
       onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />}
     {elsewhere && (
       <SettingsGroup label={t("settings.account.vietduo", { app: productName() })} block="vietduo-account">

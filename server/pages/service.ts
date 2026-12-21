@@ -4,6 +4,7 @@ import type { PublishedPageCard } from "../../shared/published-page.ts";
 import type { ChatApps } from "../chat-apps.ts";
 import { createPagesInternalRoutes, createPublishedPageRoutes } from "../routes/published-pages.ts";
 import type { Store } from "../store.ts";
+import { CLOUD_FEATURES_ENABLED } from "../../src/lib/vietduo-features.ts";
 import { applyIncludedPagesMessage, pagesAccess, pagesNotOffered } from "./access.ts";
 import { createPagesClient } from "./client.ts";
 import { PublishedPageFiles } from "./owner-files.ts";
@@ -40,7 +41,7 @@ export function createPublishedPages(options: {
   const files = new PublishedPageFiles(join(options.dataDir, "owner-pages"));
   const links = createOwnerPageLinks({ files, ownerPage: (pageId) => store.get(pageId)?.visibility === "owner", ...(options.pageOrigin ? { pageOrigin: options.pageOrigin } : {}) });
   const client = createPagesClient({ access: () => pagesAccess(options.cloudHome), notOffered: () => pagesNotOffered(options.cloudHome),
-    selfHosted: options.selfHosted === true,
+    selfHosted: options.selfHosted === true, publicLinks: CLOUD_FEATURES_ENABLED,
     ...(options.fetch ? { fetch: options.fetch } : {}) });
   const apps = options.apps;
   const pageRow = (threadId: string, messageId: string) => apps?.store.messagesFor(threadId).find((message) => message.id === messageId && message.kind === "app");

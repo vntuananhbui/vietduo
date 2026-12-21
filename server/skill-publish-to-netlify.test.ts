@@ -671,6 +671,49 @@ describe("publish-to-netlify helper, end to end against a stand-in on loopback",
     });
   });
 
+  describe("adopting a site deployed some other way (VietDuo)", () => {
+    it("records an existing site by its name, without creating, opening or deploying anything, and later runs update it", async () => {
+      const folder = join(home, "workspace", "travel");
+      mkdirSync(join(folder, "dist"), { recursive: true });
+      writeFileSync(join(folder, "dist", "index.html"), "<h1>Travel</h1>");
+      const first = await run(["--dir", "dist", "--token-file", tokenFile, "--name", "travel-psl"], {}, folder);
+      expect(first.json).toMatchObject({ ok: true, created: true, name: "travel-psl" });
+      rmSync(join(folder, helper.SITE_FILE)); // as after a deploy with Netlify's command line: no record
+      const before = fake.requests.length;
+
+      const adopted = await run(["--adopt", "travel-psl.netlify.app", "--token-file", tokenFile, "--title", "Travel app", "--bot-name", "Mira"], { VIETDUO_BOT_ID: "bot_1" }, folder);
+      expect(adopted).toMatchObject({ code: 0, json: { ok: true, adopted: true, siteId: first.json.siteId, name: "travel-psl", url: first.json.url, live: true, access: "public" } });
+      const made = fake.requests.slice(before);
+      expect(made.filter((request) => !request.startsWith("GET "))).toEqual([]);
+      const record = JSON.parse(readFileSync(join(folder, helper.SITE_FILE), "utf8")) as Record<string, string>;
+      expect(record).toMatchObject({ version: 1, siteId: first.json.siteId, name: "travel-psl", title: "Travel app", botName: "Mira", botId: "bot_1",
+        deployId: first.json.deployId, deployState: "ready", access: "public" });
+      expect(JSON.stringify(record)).not.toContain(TOKEN);
+
+      writeFileSync(join(folder, "dist", "index.html"), "<h1>Travel v2</h1>");
+      const again = await run(["--dir", "dist", "--token-file", tokenFile], {}, folder);
+      expect(again.json).toMatchObject({ ok: true, created: false, siteId: first.json.siteId });
+      expect(fake.requests.slice(before).filter((request) => request === "POST /api/v1/sites")).toEqual([]);
+      expect(await (await fetch(String(first.json.url))).text()).toBe("<h1>Travel v2</h1>");
+    });
+
+    it("refuses a name it can't find, another site's folder, and options that don't go with it", async () => {
+      const folder = join(home, "workspace", "travel");
+      const unknown = await run(["--adopt", "no-such-site", "--token-file", tokenFile], {}, join(home, "workspace"));
+      expect(unknown).toMatchObject({ code: 1, json: { ok: false } });
+      expect(String(unknown.json.error)).toMatch(/no site named no-such-site/);
+      expect(readdirSync(join(home, "workspace"))).not.toContain(helper.SITE_FILE);
+
+      const other = await run(["--adopt", "bakery-elsewhere", "--token-file", tokenFile], {}, folder);
+      expect(String(other.json.error)).toMatch(/already records another site \(travel-psl\)/);
+
+      const mixed = await run(["--adopt", "travel-psl", "--dir", "dist", "--token-file", tokenFile], {}, folder);
+      expect(String(mixed.json.error)).toMatch(/--adopt takes only --token-file, --project, --title and --bot-name/);
+      const odd = await run(["--adopt", "../etc", "--token-file", tokenFile], {}, folder);
+      expect(String(odd.json.error)).toMatch(/--adopt takes the site's Netlify name/);
+    });
+  });
+
   it("needs an index.html at the top of the published folder", async () => {
     const empty = await run(["--dir", "dist/assets", "--token-file", tokenFile]);
     expect(String(empty.json.error)).toMatch(/has no index\.html at its top/);

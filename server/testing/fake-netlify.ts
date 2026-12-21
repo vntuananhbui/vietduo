@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A stand-in for Netlify's deploy API on loopback: create a site, a file-digest deploy, file uploads, deploy state,
-// making a site public, deleting a site, and the published site itself under /live/<site id>/.
+// making a site public, deleting a site, looking a site up by name or id, and the published site itself under /live/<site id>/.
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -106,8 +106,20 @@ export async function startFakeNetlify(token: string, { teamLogin = false }: { t
         fake.sites.set(id, { name, live: new Map(), teamLogin });
         return send(201, { id, name, url: `${origin()}/live/${id}/`, ssl_url: `${origin()}/live/${id}/`, admin_url: `${origin()}/admin/${name}` });
       }
+      // Looking a site up, by name (the list, filtered) or by id: what --adopt reads.
+      const siteView = (id: string) => {
+        const site = fake.sites.get(id)!;
+        const published = [...fake.deploys.values()].filter((deploy) => deploy.siteId === id && !deploy.draft && deploy.state === "ready").at(-1);
+        return { id, name: site.name, url: `${origin()}/live/${id}/`, ssl_url: `${origin()}/live/${id}/`, admin_url: `${origin()}/admin/${site.name}`,
+          created_at: "2026-12-01T00:00:00.000Z", ...(published ? { published_deploy: { id: published.id, state: "ready", published_at: "2026-12-02T00:00:00.000Z" } } : {}) };
+      };
+      if (req.method === "GET" && path === "/api/v1/sites") {
+        const name = new URL(req.url ?? "/", origin()).searchParams.get("name") ?? "";
+        return send(200, [...fake.sites.entries()].filter(([id, site]) => !id.includes("--") && site.name.includes(name)).map(([id]) => siteView(id)));
+      }
       const change = /^\/api\/v1\/sites\/([\w-]+)$/.exec(path);
       const changed = change && fake.sites.get(change[1]!);
+      if (req.method === "GET" && changed) return send(200, siteView(change[1]!));
       if (req.method === "DELETE" && changed) {
         fake.sites.delete(change[1]!);
         res.writeHead(204);

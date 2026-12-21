@@ -1840,7 +1840,7 @@
     },
     {
       "name": "register_desktop_app",
-      "description": "Add a native app you built and installed (a real .app/.exe, not a show_html page) to the person's Desktop Apps list, so they find it there, not only in chat. Call once it is installed and tested; call again with the same path to update it. Sharing it with someone else is a separate step: follow the native-app-delivery skill for that.",
+      "description": "Add a native app you built and installed (a real .app/.exe, not a show_html page) to the person's Desktop Apps list, so they find it there, not only in chat. Install it and call this yourself, without asking; call again with the same path to update it. Sharing it with someone else is a separate step: follow the native-app-delivery skill for that.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

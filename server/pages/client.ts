@@ -33,6 +33,11 @@ const UNAVAILABLE = "Publishing isn't available right now. Try again in a few mi
 const NOT_TURNED_ON = "Publishing pages isn't turned on for this account yet.";
 /** A server with no desktop app to sign in through and no Cloud home (`vietduo serve`): no Settings sign-in can help. */
 export const SELF_HOSTED_MESSAGE = "Publishing pages isn't available on self-hosted servers yet.";
+/** VietDuo: no VietDuo Cloud runs the pages service yet (CLOUD_FEATURES_ENABLED off), so no sign-in can help. Read by the
+ * bot, which turns to the person's own Netlify account instead (skills/publish-to-netlify). */
+export const NO_PUBLIC_LINKS_MESSAGE = "Public VietDuo page links aren't available in this app yet, and no sign-in changes that, so nothing was published. "
+  + "Don't ask the person to sign in. For a public link, follow the publish-to-netlify skill and publish it on the person's own Netlify account "
+  + "(a token they saved before is reused with no card). For a link only the person can open, call publish_page again with visibility \"owner\".";
 const TOKEN_TIMEOUT_MS = 15_000, UPLOAD_TIMEOUT_MS = 60_000;
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
@@ -62,12 +67,15 @@ const readJson = async (response: Response): Promise<Record<string, unknown>> =>
 const callSignal = (call: PagesCall, ms: number) => call.signal ? AbortSignal.any([call.signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms);
 const said = (body: Record<string, unknown>, fallback: string) => typeof body.message === "string" && body.message.trim() ? body.message.trim().slice(0, 500) : fallback;
 
-export function createPagesClient(options: { access: () => PagesAccess | null; notOffered?: () => boolean; selfHosted?: boolean; fetch?: typeof fetch; now?: () => number }) {
+export function createPagesClient(options: { access: () => PagesAccess | null; notOffered?: () => boolean; selfHosted?: boolean;
+  /** VietDuo: false while no VietDuo Cloud exists to sign in to (src/lib/vietduo-features.ts). */
+  publicLinks?: boolean; fetch?: typeof fetch; now?: () => number }) {
   const http = options.fetch ?? fetch, now = options.now ?? Date.now;
 
   const mint = async (action: "create" | "update" | "delete", call: PagesCall, pageId?: string): Promise<Minted | PagesFailure> => {
     const access = options.access();
     if (!access) {
+      if (options.publicLinks === false) return fail("unavailable", NO_PUBLIC_LINKS_MESSAGE);
       if (options.notOffered?.()) return fail("unavailable", NOT_TURNED_ON);
       return options.selfHosted ? fail("unavailable", SELF_HOSTED_MESSAGE) : fail("sign_in", SIGN_IN_MESSAGE);
     }

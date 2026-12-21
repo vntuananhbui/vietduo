@@ -154,7 +154,7 @@ class NetlifyError extends Error {
 }
 
 function parseArgs(argv) {
-  const args = { draft: false, public: false, keepPrivate: false, check: false, delete: false };
+  const args = { draft: false, public: false, keepPrivate: false, check: false, delete: false, adopt: null };
   for (let at = 0; at < argv.length; at += 1) {
     const flag = argv[at];
     if (flag === "--draft") args.draft = true;
@@ -162,13 +162,16 @@ function parseArgs(argv) {
     else if (flag === "--keep-private") args.keepPrivate = true;
     else if (flag === "--check") args.check = true;
     else if (flag === "--delete") args.delete = true;
+    else if (flag === "--adopt" && argv[at + 1]) args.adopt = argv[(at += 1)];
     else if (["--dir", "--token-file", "--project", "--name", "--title", "--bot-name"].includes(flag) && argv[at + 1]) args[flag.slice(2)] = argv[(at += 1)];
     else throw new Error(`unknown or incomplete option ${flag}`);
   }
   if (args.delete && (args.dir || args.public || args.keepPrivate || args.check || args.draft)) throw new Error("--delete takes only --token-file and --project");
+  if (args.adopt && (args.dir || args.public || args.keepPrivate || args.check || args.draft || args.delete || args.name)) throw new Error("--adopt takes only --token-file, --project, --title and --bot-name");
+  if (args.adopt && !/^[\w-]{1,80}$/.test(args.adopt.replace(/\.netlify\.app\/?$/i, "").replace(/^https?:\/\//i, ""))) throw new Error("--adopt takes the site's Netlify name (my-site or my-site.netlify.app) or its id");
   if (args.public && args.keepPrivate) throw new Error("--make-public and --keep-private ask for opposite things; pass one");
-  if (!args["token-file"] || !(args.dir || args.public || args.check || args.delete)) {
-    throw new Error("usage: node deploy.mjs --dir <folder to publish> --token-file <secret file> [--project <folder>] [--name <site name>] [--title <title>] [--bot-name <your name>] [--draft] [--keep-private] | --check --token-file <secret file> | --make-public --token-file <secret file> | --delete --token-file <secret file>");
+  if (!args["token-file"] || !(args.dir || args.public || args.check || args.delete || args.adopt)) {
+    throw new Error("usage: node deploy.mjs --dir <folder to publish> --token-file <secret file> [--project <folder>] [--name <site name>] [--title <title>] [--bot-name <your name>] [--draft] [--keep-private] | --check --token-file <secret file> | --make-public --token-file <secret file> | --delete --token-file <secret file> | --adopt <site name or id> --token-file <secret file> [--title <title>] [--bot-name <your name>]");
   }
   return args;
 }
@@ -308,6 +311,29 @@ export async function publish(argv, env = process.env, { pollMs = 2000, waitMs =
       if (!draft) save({ url, deployState: state, ...(link.access ? record : {}), ...(firstLook ? { publishedAt: now().toISOString() } : {}) });
       return { ...common, ...link };
     };
+
+    if (args.adopt) {
+      // VietDuo: a site already on the person's Netlify account (deployed with Netlify's command line or API, or before
+      // this record existed) gets its record here, so Published apps lists it and later runs update the same link.
+      const wanted = args.adopt.replace(/^https?:\/\//i, "").replace(/\.netlify\.app\/?$/i, "");
+      if (site && site.siteId !== wanted && site.name !== wanted) throw new Error(`${siteFile} already records another site (${site.name ?? site.siteId}); adopt from that site's own project folder (--project)`);
+      const found = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(wanted)
+        ? await api("Finding the site", "GET", `/sites/${wanted}`)
+        : (await api("Finding the site", "GET", `/sites?name=${encodeURIComponent(wanted)}&filter=all`)).find?.((entry) => entry?.name === wanted);
+      if (!found?.id) throw new Error(`no site named ${wanted} on this Netlify account; check the name in Netlify, or publish with --dir to make a new one`);
+      const labels = {
+        ...(args.title ? { title: oneLine(args.title, 120) } : {}),
+        ...(args["bot-name"] ? { botName: oneLine(args["bot-name"], 80) } : {}),
+        ...(/^[\w-]{1,80}$/.test(env.VIETDUO_BOT_ID ?? "") ? { botId: env.VIETDUO_BOT_ID } : {}),
+      };
+      const published = found.published_deploy;
+      save({ siteId: found.id, name: found.name, url: found.ssl_url || found.url, adminUrl: found.admin_url, title: found.name,
+        createdAt: found.created_at ?? now().toISOString(), ...labels,
+        ...(published?.id ? { deployId: published.id, deployState: published.state ?? "ready", publishedAt: published.published_at ?? published.created_at } : {}) });
+      const { link, record } = await lookAt(site.url, { draft: false, open: false });
+      if (link.access) save(record);
+      return { ok: true, adopted: true, draft: false, siteId: site.siteId, name: site.name, url: site.url, adminUrl: site.adminUrl, ...link };
+    }
 
     if (args.delete) {
       if (!site) throw new Error(`${siteFile} is missing; there is no published site recorded in this folder`);
